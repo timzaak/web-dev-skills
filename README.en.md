@@ -8,7 +8,7 @@ A general Claude Code engineering workflow plugin for real projects: executable,
 Decision -> PRD / Tech Research -> Design -> Implementation / Testing -> Independent Acceptance -> Publish
 ```
 
-Read the [structure overview](human/structure.en.md), [intent template](human/speech-template.en.md), [generalization rationale](human/generalization.en.md), and [proposed project knowledge workflow](human/generalization-plan.en.md). The knowledge proposal has not been implemented as a new command.
+Read the [structure overview](human/structure.en.md), [intent template](human/speech-template.en.md), [generalization rationale](human/generalization.en.md), and [proposed project knowledge workflow](human/generalization-plan.en.md). The project-local knowledge loop is not implemented as a command yet; feeding lessons from real projects back into domain templates is provided by `t-harvest`.
 
 ## Why T-Tools
 
@@ -78,6 +78,7 @@ Close changes with `t-review --fix -> t-simplify -> t-push`. Repairs invalidatin
 | Documents and previews | [t-doc](skills/t-doc/SKILL.md), [t-html-show](skills/t-html-show/SKILL.md) |
 | Icon prompts | [t-icon-prompt](skills/t-icon-prompt/SKILL.md) |
 | Onboarding and release | [t-init](skills/t-init/SKILL.md), [t-release](skills/t-release/SKILL.md) |
+| Template harvest | [t-harvest](skills/t-harvest/SKILL.md), writes improvements proven in real projects back into optional domain templates |
 
 ## Optional domain templates
 
@@ -91,6 +92,8 @@ python scripts/export-template.py export pi-agent --output C:/code/ai/t-tools-pi
 ```
 
 Output must be outside this repository. --dry-run previews; repeated exports preserve user edits. Export combines domain sources with the template's pinned shared runtime, producing a standalone plugin loadable with claude --plugin-dir. Select the generic plugin or one template per session; do not mix phase/state versions. Templates are inactive by default. Fetch origin main, origin java or origin pi according to upstream_branch if pinned history is unavailable.
+
+Use `t-harvest <project-path>` to feed domain improvements proven in real projects (roles, guides, protocols, local script forks, recurring acceptance failures) back into the matching template: it collects evidence read-only, proposes candidates, writes into files/ after confirmation, then verifies by export. Harvesting leaves upstream_revision untouched; python scripts/template-drift.py lists a template's independent revisions against its pinned commit.
 
 ## Ongoing maintenance
 

@@ -8,7 +8,7 @@
 Decision -> PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> 发布
 ```
 
-先读 [结构说明](human/structure.md)，需求表达参考 [口述模板](human/speech-template.md)。泛化边界见 [generalization.md](human/generalization.md)，从项目沉淀领域知识的后续设计见 [方案](human/generalization-plan.md)；该方案尚未实现为新命令。
+先读 [结构说明](human/structure.md)，需求表达参考 [口述模板](human/speech-template.md)。泛化边界见 [generalization.md](human/generalization.md)，从项目沉淀领域知识的后续设计见 [方案](human/generalization-plan.md)；项目内闭环尚未实现为新命令，把真实项目经验回灌领域模板的入口是 `t-harvest`。
 
 ## 快速上手
 
@@ -72,6 +72,7 @@ Decision -> PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> �
 | 文档与预览 | [t-doc](skills/t-doc/SKILL.md)、[t-html-show](skills/t-html-show/SKILL.md) |
 | 图标提示词 | [t-icon-prompt](skills/t-icon-prompt/SKILL.md) |
 | 接入与发版 | [t-init](skills/t-init/SKILL.md)、[t-release](skills/t-release/SKILL.md) |
+| 领域模板回灌 | [t-harvest](skills/t-harvest/SKILL.md)，把真实项目中验证过的改进写回可选领域模板 |
 
 ## 可选领域模板
 
@@ -85,6 +86,8 @@ python scripts/export-template.py export pi-agent --output C:/code/ai/t-tools-pi
 ```
 
 导出目录位于本仓库之外；--dry-run 只预览，重复执行不覆盖用户修改。导出会从模板固定提交取得配套共享运行时，再加入模板领域文件，得到可由 claude --plugin-dir 加载的独立插件。同一会话只选择通用插件或一份模板，不混用不同版本的 phase/state。模板默认不加载，不改变通用主链路；缺少来源提交时先 按模板 upstream_branch 执行 git fetch origin main、git fetch origin java 或 git fetch origin pi。
+
+真实项目用出来的领域改进（角色、指南、协议、本地脚本分叉、反复出现的验收失败）用 `t-harvest <项目路径>` 回灌：只读采集证据并产出候选，经确认后写入对应模板的 files/，再导出验证。回灌不改变 upstream_revision；`python scripts/template-drift.py` 列出模板相对来源提交的独立修订。
 
 ## 持续维护
 

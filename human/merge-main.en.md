@@ -58,7 +58,7 @@ Compare the recorded old revision with the proposed complete commit using git di
 python -c "from pathlib import Path; import subprocess; p='agents/backend-dev.md'; dst=Path('templates/project-profiles/classic-stack/files')/p; dst.parent.mkdir(parents=True,exist_ok=True); dst.write_bytes(subprocess.check_output(['git','show','origin/main:'+p]))"
 ```
 
-Do not execute that overwrite when unreviewed template edits exist. Add new paths and reconcile upstream deletions in files/, source_paths and navigation. Set upstream_revision to the reviewed full git rev-parse origin/main result, then verify shared contracts, designs, entrypoints and script dependencies against that baseline. Changing the revision alone does not establish compatibility.
+Do not execute that overwrite when unreviewed template edits exist. Run python scripts/template-drift.py <template> first to list files differing from the current upstream_revision (modified, added) and unlisted payload files; content harvested by t-harvest is among them and must be preserved file by file when the baseline advances. Add new paths and reconcile upstream deletions in files/, source_paths and navigation. Set upstream_revision to the reviewed full git rev-parse origin/main result, then verify shared contracts, designs, entrypoints and script dependencies against that baseline. Changing the revision alone does not establish compatibility.
 
 For Java, fetch origin java and compare origin/java independently. The Java template may remain pinned while main advances. Merging main does not require merging origin/java. Rebasing Java behavior onto a newer main runtime requires a complete, separately verified port of Java scripts/contracts, not mixing state versions.
 

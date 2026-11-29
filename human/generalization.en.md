@@ -1,6 +1,6 @@
 # Generalizing T-Tools: workflow structure and domain knowledge
 
-Generalization separates reliable workflow structure from domain knowledge derived from real projects and confirmed by people. The general branch removes production stack presets, retaining generic implementation, optional web-demo and Figma. The [knowledge workflow](generalization-plan.en.md) remains a proposal, not an implemented capability.
+Generalization separates reliable workflow structure from domain knowledge derived from real projects and confirmed by people. The general branch removes production stack presets, retaining generic implementation, optional web-demo and Figma. The project-local [knowledge workflow](generalization-plan.en.md) remains a proposal, not an implemented capability; only feeding lessons from real projects back into optional domain templates is implemented, as `t-harvest`.
 
 ## Workflow structure
 
@@ -36,6 +36,6 @@ Migrated domain assets, including the Java branch backend, remain in the [catalo
 
 ## Future learning
 
-Extract facts, propose evidence-based alternatives, obtain a choice and publish minimal project-local rules. Actual failures and verification produce incremental candidates; source drift triggers re-evaluation. Cross-project experiences remain opt-in candidates instead of automatic plugin defaults.
+Extract facts, propose evidence-based alternatives, obtain a choice and publish minimal project-local rules. Actual failures and verification produce incremental candidates; source drift triggers re-evaluation. Cross-project experiences remain opt-in candidates instead of automatic plugin defaults; harvesting them into an existing template is the implemented `t-harvest` entry, which writes confirmed candidates only.
 
 See the [proposal](generalization-plan.en.md) for artifacts, confirmation, publication recovery, invalidation, integration and acceptance cases.

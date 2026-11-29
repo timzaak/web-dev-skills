@@ -74,7 +74,7 @@ git show HEAD:templates/project-profiles/classic-stack/files/agents/backend-dev.
 python -c "from pathlib import Path; import subprocess; p='agents/backend-dev.md'; dst=Path('templates/project-profiles/classic-stack/files')/p; dst.parent.mkdir(parents=True,exist_ok=True); dst.write_bytes(subprocess.check_output(['git','show','origin/main:'+p]))"
 ```
 
-模板已有独立修改时先比较，不能直接执行覆盖。新来源增加文件则补 source_paths；来源删除文件时检查模板是否仍需要，移除后同步清单与导航。清单列出的文件必须在 files/ 实际存在。
+模板已有独立修改时先比较，不能直接执行覆盖。先用 `python scripts/template-drift.py <模板>` 列出相对当前 upstream_revision 的独立修订（modified、added）与未登记文件（unlisted）；t-harvest 回灌的内容属于这些修订，推进基线时逐文件保留。新来源增加文件则补 source_paths；来源删除文件时检查模板是否仍需要，移除后同步清单与导航。清单列出的文件必须在 files/ 实际存在。
 
 选定新基线后，将 upstream_revision 更新为 git rev-parse origin/main 的完整提交。即使某些领域源文件未变化，也要验证新基线的共享协议、设计模板、执行入口和脚本依赖与它们兼容。不能仅修改这个字段就宣称模板升级完成。
 

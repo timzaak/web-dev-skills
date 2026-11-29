@@ -40,6 +40,8 @@ PRD、用户故事和技术预研的正式来源与候选来源边界见 `${CLAU
 
 模板原文中的 `${CLAUDE_PLUGIN_ROOT}` 在导出后指向独立插件根；通用链接检查不把未实例化的 files/ 当成当前插件文件，导出后须用 check-markdown-links.py --root 验证实际引用。维护模板来源或持续合并 main 时读取仓库 human/merge-main.md。
 
+把真实项目中验证过的领域改进写入模板 files/ 由 `t-harvest` 执行，来源项目只读，候选结构与确认状态见 `${CLAUDE_PLUGIN_ROOT}/protocols/template-harvest-contract.md`。写入只落在 source_paths 已登记或同步登记的文件，不改动 upstream_revision 和固定提交的共享契约。
+
 ## Script Entry Rules
 
 运行插件提供的测试和 Demo 工具时：
