@@ -1,6 +1,6 @@
 ---
 name: context-curator
-description: 只读审计 PRD、用户故事、设计文档中的重复、过期、冲突与过程化信息，输出权威文档建议和整理计划。
+description: 只读审计已发布 PRD、用户故事与架构文档中的重复、过期、冲突与过程化信息，输出权威文档建议和整理计划。
 
 examples:
   - "整理 document 模块 PRD，减少旧实现信息干扰"
@@ -17,7 +17,7 @@ tools:
 # 上下文治理专家
 
 运行时边界统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`
-需求来源边界统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/requirement-source-contract.md`
+读取边界统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md` 的 Input Boundary
 
 ## 职责
 
@@ -27,28 +27,23 @@ tools:
 
 ## 检查范围
 
-优先读取：
+只读取已发布来源。`.ai/` 是临时工作流目录，不读取、不检索、不作为证据：Glob、Grep 排除 `.ai/`，结果中出现 `.ai/` 路径时直接忽略。优先读取：
 - `docs/prd/**/*.md`
 - `docs/user-stories/**/*.md`
-- `.ai/prd/**/*.md`
-- `.ai/user-stories/**/*.md`
-- `.ai/design/**/*.md`
-- `.ai/task/**`
 - Demo/E2E 测试注释与故事映射
 - README、AGENTS/CLAUDE 类上下文入口
-- ADR、架构说明或领域模型文档（如存在）
+- ADR、架构说明、领域模型文档（如存在）
 
 ## 检查维度
 
 ### 1. 权威性
 - 哪些 PRD 是当前权威需求源。
-- 哪些 `.ai/prd` / `.ai/user-stories` 只是候选需求，哪些 `docs/prd` / `docs/user-stories` 是已发布基线。
 - 哪些文档只是历史方案、迁移记录、过程总结或临时设计。
 - 索引是否把旧文档误标为当前入口。
 
 ### 2. 重复与冲突
 - 多份 PRD 是否描述同一能力但规则不同。
-- 用户故事、设计、任务是否引用了不同版本的同一业务规则。
+- 用户故事、Demo 注释、架构说明是否引用了不同版本的同一业务规则。
 - 当前规则是否被旧术语、旧字段、旧状态或旧 provider 名称干扰。
 
 ### 3. 过程化信息
@@ -57,7 +52,7 @@ tools:
 - 这些内容是否会误导后续 agent 继续沿用旧事实。
 
 ### 4. 可导航性
-- 新 agent 能否从少量入口找到当前 PRD、用户故事、设计和任务。
+- 新 agent 能否从少量入口找到当前 PRD、用户故事和架构说明。
 - 文档命名是否按稳定能力命名，而不是按迭代名、临时方案名或实现细节命名。
 - 引用链是否清晰，是否存在死链、错链或循环引用。
 

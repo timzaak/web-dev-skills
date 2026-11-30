@@ -1,6 +1,6 @@
 ---
 name: t-dream
-description: Organize and realign PRDs, user stories, design/task docs, implementation facts, and project structure so the target project keeps a clean current context instead of accumulating stale or misleading information. Use when asked to audit documentation drift, structure drift, traceability gaps, whether PRD/code/test/demo directory organization and module boundaries are reasonable, or to get PRD governance recommendations (merge/archive/rewrite/reference fixes) as read-only report output. Use --phase <phase> to check PRD/story versus implementation-or-demo consistency for one delivery phase at phase wrap-up.
+description: Organize and realign published PRDs, user stories, implementation facts, and project structure so the target project keeps a clean current context instead of accumulating stale or misleading information. Audits published docs and code only; never reads the temporary .ai/ workflow directory. Use when asked to audit documentation drift, structure drift, traceability gaps, whether PRD/code/test/demo directory organization and module boundaries are reasonable, or to get PRD governance recommendations (merge/archive/rewrite/reference fixes) as read-only report output. Use --phase <phase> to check published PRD/story versus implementation-or-demo consistency for one delivery phase at phase wrap-up.
 allowed-tools:
   - Read
   - Glob
@@ -14,15 +14,14 @@ allowed-tools:
 # 上下文整理与工程事实重组
 
 运行时边界：`${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`（写报告或调用目标项目脚本前读）
-需求来源边界：`${CLAUDE_PLUGIN_ROOT}/protocols/requirement-source-contract.md`（区分草稿与已发布需求来源时读）
-候选问题结构、评分权重、报告结构和模式写入边界：`${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md`（构造 subagent 输出、计算评分或写报告前读）
+读取边界、候选问题结构、评分权重、报告结构和模式写入边界：`${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md`（确定检查范围、构造 subagent 输出、计算评分或写报告前读）
 锚点语法、校验状态与脚本契约：`${CLAUDE_PLUGIN_ROOT}/protocols/doc-anchor-contract.md`（校验或建议 `t-anchor` 锚点时读）
 
 ## 目标
 - 识别 PRD、用户故事、设计、任务、Demo 注释、实现事实和项目结构中偏离当前可信上下文的问题，并给出收敛建议。
 - 识别并减少错误信息累积：重复 PRD、历史过程文档、过期术语、失效设计、冲突业务规则、错误能力承诺和误导性实现说明。
-- 评估 PRD 目录、代码目录、模块边界、测试布局、Demo 布局、`.ai/` 运行时产物组织是否合理，是否支持后续 AI agent 快速定位、窄范围修改和可靠验证。
-- 建立 PRD -> 用户故事 -> 设计/任务 -> 代码 -> 测试/Demo 的 traceability 视图，指出断链、错链、重复链和缺失证据。
+- 评估 PRD 目录、代码目录、模块边界、测试布局、Demo 布局是否合理，是否支持后续 AI agent 快速定位、窄范围修改和可靠验证。
+- 建立 PRD -> 用户故事 -> 代码 -> 测试/Demo 的 traceability 视图，指出断链、错链、重复链和缺失证据。
 - 对比 PRD 与实现事实，检查能力边界、模型约束、校验、权限、业务逻辑、前端可见行为和 Demo 覆盖事实的差异。
 - 通过专用 subagent 和多个 `general_agent` 按维度并行检查，主流程只负责编排、验证、合并、裁决和必要写入。
 - 输出可追溯证据、差异分级和应修正文档还是实现的建议。
@@ -40,13 +39,13 @@ allowed-tools:
 `t-dream` 所有模式都只读，不修改目标项目文档或代码；PRD 治理内容（合并、归档、重写、改引用）只作为报告建议输出，见"PRD 治理建议"。未传入 `[feature]` 或 `--all` 时，先提示可用模块来源是 `docs/prd/**/*.md`，再建议用户指定范围。
 
 ## 输入范围
+只读取已发布的长期事实。`.ai/` 是临时工作流目录，任何模式都不读取其内容，也不作为证据；Glob、Grep 和 shell 检索一律排除 `.ai/`。边界与后果见 `${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md` 的 Input Boundary。
+
 - PRD：`docs/prd/**/*.md`（排除模板、索引和说明文件）
-- 用户故事：`docs/user-stories/**/*.md`、`.ai/user-stories/**/*.md`
-- PRD 草稿：`.ai/prd/**/*.md`
-- 设计与任务：`.ai/design/**/*.md`、`.ai/task/**`
+- 用户故事：`docs/user-stories/**/*.md`
 - Demo 测试：Web 为 `demo/e2e/**/*.e2e.ts`，Flutter 为 `patrol_test/**/*_test.dart`
 - 实现代码：按目标项目真实结构定位 backend、frontend、extension、miniapp、flutter、shopify（应用本体与 `extensions/`）、demo 相关实现
-- 项目结构：`docs/`、`.ai/`、各交付端与 test 目录、README、AGENTS/CLAUDE 类上下文入口、ADR 或架构说明（如存在）
+- 项目结构：`docs/`、各交付端与 test 目录、README、AGENTS/CLAUDE 类上下文入口、ADR 或架构说明（如存在）
 
 ## 执行模型
 
@@ -62,7 +61,7 @@ allowed-tools:
 - `--phase`（阶段一致性模式）适合对应交付阶段收口，只输出该阶段一致性结论，不输出上下文治理或结构组织结论；阶段必须是目标项目真实存在的交付端，不得为满足命令而编造检查范围。
 
 `--all` 预算策略：
-- 默认先做索引级健康扫描：PRD 文件、标题、索引引用、用户故事引用、draft story 引用、设计/任务入口、明显重复/过期关键词和结构入口。
+- 默认先做索引级健康扫描：PRD 文件、标题、索引引用、用户故事引用、明显重复/过期关键词和结构入口。
 - 只对高风险模块深挖。高风险信号包括：索引缺失、同名/近义 PRD 重复、用户故事或 Demo 指向旧 PRD、PRD 声明和代码关键词明显错位、权限/租户/状态规则冲突信号。
 - 若用户要求全量深挖，必须显式使用 `--all --deep`。
 
@@ -81,7 +80,7 @@ allowed-tools:
 | 维度 | subagent 任务 |
 |---|---|
 | PRD 上下文治理 | 使用 `context-curator` 识别重复、过期、冲突、过程化和非权威 PRD 内容 |
-| 结构组织评估 | 使用 `structure-review` 评估 PRD、代码、测试、Demo、`.ai/` 目录和模块边界是否合理 |
+| 结构组织评估 | 使用 `structure-review` 评估 PRD、代码、测试、Demo 和模块边界是否合理 |
 | PRD 描述准确性 | 使用 `general_agent` 提取关键 PRD 声明，并核对是否被实现事实支撑；默认 audit 只做高风险声明抽样 |
 | 用户故事与验收描述 | 核对用户故事、GWT、验收标准是否与 PRD 和实现一致 |
 | Demo 描述与覆盖事实 | 核对 Demo 测试注释、故事映射、断言和实际覆盖是否准确（web-demo / extension-demo / flutter-demo 阶段的一致性维度） |
@@ -90,7 +89,7 @@ allowed-tools:
 | 扩展实现一致性 | 核对入口、消息、存储、权限与 PRD/故事描述是否一致 |
 | 小程序实现一致性 | 核对页面、平台能力与 PRD/故事描述是否一致 |
 | Flutter 实现一致性 | 核对 View、状态、数据层与 PRD/故事描述是否一致 |
-| Traceability | 核对 PRD -> 用户故事 -> 设计/任务 -> 代码 -> 测试/Demo 链路是否存在断链、错链或重复链 |
+| Traceability | 核对 PRD -> 用户故事 -> 代码 -> 测试/Demo 链路是否存在断链、错链或重复链 |
 | 候选问题验证 | 复核各维度候选问题是否有文件定位、真实证据、合理分级和修复方向 |
 
 `--phase` 只启动该阶段对应的一致性维度和"候选问题验证"，阶段与维度的映射、一致性对象和证据定位以 `${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md` 的 Phase Consistency 为准。`--phase backend` 按模块调用 `backend-consistency` 做专项深度检查；`--deep` 在非 phase 模式下于"后端实现一致性"之外，额外按模块调用 `backend-consistency`。`backend-consistency` 在 `t-dream` 调用下必须只返回结构化结果，不自行写入独立一致性报告。
@@ -105,7 +104,8 @@ allowed-tools:
 - 检查范围：`[feature]` / `--all` / `--phase` / `--deep`。
 - PRD 文件列表和目标模块列表。
 - 相关用户故事、Demo 测试和实现检索路径。
-- 设计、任务、README、AGENTS/CLAUDE、ADR 或架构说明路径（如存在）。
+- README、AGENTS/CLAUDE、ADR 或架构说明路径（如存在）。
+- 读取排除项：`.ai/` 不读取、不检索、不作为证据，按 `${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md` 的 Input Boundary 执行。
 - 上下文健康判定规则、结构组织判定规则、描述准确性判定规则、P0/P1/P2/P3 分级规则和 `${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md` 报告格式要求。
 - 当前目标是整理和重组当前工程上下文。
 
@@ -117,15 +117,15 @@ allowed-tools:
 - 创建 `.ai/quality/`（如不存在）。
 - `--all`：扫描 `docs/prd/**/*.md` 自动提取模块名；默认先做索引级健康扫描，只对高风险模块继续深挖。
 - `[feature]`：优先匹配 PRD 文件名；若不存在精确文件，按标题、路径、模块名、用户故事引用和测试注释进行模糊定位。
-- 校验 PRD 存在；不存在时记录 P1，并列出可用 PRD 来源。
+- 校验 PRD 存在；不存在时按"失败处理"的"找不到 PRD"处理，不进入后续步骤。
 
 ### 2. 构造共享上下文包
 主线程先做轻量扫描，不做最终判断：
 
-- 收集 PRD、用户故事、Demo 测试和候选实现文件路径。
-- 收集设计、任务、README、AGENTS/CLAUDE、ADR 或架构说明路径。
+- 收集 PRD、用户故事、Demo 测试和候选实现文件路径，检索时排除 `.ai/`。
+- 收集 README、AGENTS/CLAUDE、ADR 或架构说明路径。
 - 提取模块名、角色名、故事引用、测试引用和关键词。
-- 提取目录结构摘要：PRD 分组、backend/frontend/demo/test 主要模块、`.ai/design` 与 `.ai/task` 对应关系。
+- 提取目录结构摘要：PRD 分组、backend/frontend/demo/test 主要模块。
 - 对检查范围内的已发布文档（`docs/prd/**`、`docs/user-stories/**`）运行锚点校验，按 `${CLAUDE_PLUGIN_ROOT}/protocols/doc-anchor-contract.md` 的脚本契约执行（目标项目 `scripts/check-doc-anchors.py` 优先，插件脚本回退），把各锚点状态注入上下文包；脚本缺失或执行失败时记录原因，不阻塞。
 - 写明本次检查模式、排除项和无法定位的输入。
 - 将上下文包传给所有参与的 subagent。
@@ -133,8 +133,8 @@ allowed-tools:
 ### 3. 并行评估上下文与结构健康
 默认先启动两个专项只读 agent：
 
-- `context-curator`：判断 PRD、用户故事、设计、任务、Demo 注释中哪些是当前权威事实，哪些是历史过程、重复描述、冲突规则、过期术语或容易误导 agent 的上下文。
-- `structure-review`：判断文档目录、代码目录、模块边界、测试布局、Demo 布局和运行时产物是否支持快速定位、窄范围修改和可靠验证。
+- `context-curator`：判断 PRD、用户故事、Demo 注释中哪些是当前权威事实，哪些是历史过程、重复描述、冲突规则、过期术语或容易误导 agent 的上下文。
+- `structure-review`：判断文档目录、代码目录、模块边界、测试布局和 Demo 布局是否支持快速定位、窄范围修改和可靠验证。
 
 专项 agent 只输出候选问题和整理建议，不直接修改文件；主线程验证后只写入报告。
 
@@ -145,11 +145,10 @@ allowed-tools:
 逐项判断每个描述声明是否准确；差异的 P0/P1/P2 分级和"修正文档 / 修正实现 / 需确认"判定统一按 `${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md` 的"差异分级"执行。
 
 ### 6. Traceability 检查
-检查 PRD、用户故事、设计、任务、实现、测试、Demo 之间是否存在可追踪关系：
+检查 PRD、用户故事、实现、测试、Demo 之间是否存在可追踪关系：
 
-- PRD 中的核心能力应能找到用户故事、设计或任务承接；缺失时记录为 P1 或 P2。
+- PRD 中的核心能力应能找到用户故事承接；缺失时记录为 P1 或 P2。
 - 用户故事或 Demo 测试引用的能力应能找到当前权威 PRD；找不到或引用过期 PRD 时记录为 P1。
-- 设计/任务描述的模块和代码目录应能相互定位；无法定位时记录为 P1。
 - 测试或 Demo 覆盖应能回连到对应用户故事或验收目标；断链时记录为 P1 或 P2。
 - 重点检查产品能力、模块边界、验收路径和关键业务规则的追踪关系。
 
@@ -172,6 +171,7 @@ agent 失败时记录失败模块为 P1，并继续其他模块（`--all` 模式
 验证动作：
 - 脚本校验为 `drifted` / `missing-file` 的锚点直接作为已验证问题进入，`验证方式: 脚本`，不再重复读取核验；`ok` 锚点支撑的声明免于重复抽样。状态语义按 `${CLAUDE_PLUGIN_ROOT}/protocols/doc-anchor-contract.md`。
 - 重新读取关键文件片段，确认描述声明和实现事实是否真实存在。
+- 剔除以 `.ai/` 路径作为描述位置或证据的候选问题；可改用 `docs/` 已发布来源重新取证的，重新取证后再验证。
 - 过滤没有文件定位、证据不足、只属于风格偏好的候选问题。
 - 校准严重级别和置信度。
 - 合并重复问题，保留最具体的文件位置和证据。
@@ -195,7 +195,7 @@ agent 失败时记录失败模块为 P1，并继续其他模块（`--all` 模式
 ## 失败处理
 - 参数为空且无法确定范围：提示使用 `/t-dream [feature]`、`/t-dream [feature] --phase <phase>` 或 `/t-dream --all`。
 - `--phase` 交付端在目标项目不可识别：终止并列出可识别交付端，不编造检查范围。
-- 找不到 PRD：标记 P1，并列出检索路径。
+- 找不到 PRD（`[feature]` 模式）：标记 P1，列出检索路径和可用 PRD 来源，不回退读取 `.ai/` 草稿；不进入后续步骤，向用户说明后等待其确认范围。
 - 找不到相关用户故事或 Demo 测试：标记 P1，但继续检查 PRD 与实现。
 - 找不到实现证据：标记 P1 或 P2，并说明检索路径和关键词。
 - 任一 subagent 调用失败：记录对应维度为 P1，继续合并其他维度。
@@ -207,6 +207,7 @@ agent 失败时记录失败模块为 P1，并继续其他模块（`--all` 模式
 
 ## 质量门禁
 - 只读检查；除写入质量报告外，不修改目标项目代码或文档。
+- 不读取 `.ai/`；报告中的描述位置、实现证据和修复建议不得引用 `.ai/` 路径。
 - 所有差异项必须可定位到文件或 PRD 条目；所有统计项必须有数据来源。
 - 锚点验证结论只能来自脚本输出，不得由 subagent 或主线程手工推断哈希或状态。
 - 每个参与评分的维度必须有对应 subagent 输出；未执行时必须说明原因。

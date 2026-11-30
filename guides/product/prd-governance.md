@@ -4,7 +4,7 @@
 
 ## 治理原则
 
-- 先读全局：先读取目标目录的所有 PRD、`docs/prd/00-index.md`、总览/领域模型、相关已发布用户故事、相关 draft 用户故事和明显相关实现事实。
+- 先读全局：先读取目标目录的所有 PRD、`docs/prd/00-index.md`、总览/领域模型、相关已发布用户故事和明显相关实现事实。
 - 合并按稳定能力命名。例如 document 可收敛为 lifecycle / ingestion / retrieval-and-citations；infrastructure 可收敛为 storage / model-providers / observability / auth。
 - 权威 PRD 只写当前规则：用户价值、范围、业务规则、状态、API 用户可见约束、验收目标、参考资料。
 - 删除或压缩过程性内容：技术迁移步骤、依赖升级过程、旧实现替换流水账、已落地的临时方案、代码文件清单、数据库建表细节。
@@ -12,7 +12,7 @@
 - 代码现状只用于校验当前事实；产品规则仍以当前需求判断表达。
 - 冲突规则按更具体、更新、已实现或已被索引标为权威的来源裁决，并在新 PRD 中只保留裁决后的规则。
 - 保持链接可达：建议同步更新 `docs/prd/00-index.md`、总览、领域模型、相关 PRD 的参考和用户故事引用。
-- 整理建议中先区分 `.ai/user-stories` 候选来源与 `docs/user-stories` 已发布基线；不得把 draft story 静默当成已发布事实。
+- 整理建议只基于 `docs/` 已发布来源，不读取 `.ai/` 草稿；边界见 `${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md` 的 Input Boundary。
 
 ## 建议流程
 
