@@ -46,7 +46,7 @@ allowed-tools:
 
 ### 3. 选定模板
 
-`--template` 已给出则核对其 `template.json` 存在。否则读取 `${CLAUDE_PLUGIN_ROOT}/templates/index.md` 和各模板的 `template.json`，按项目的技术栈与模块匹配模板领域；无法唯一确定时用 AskUserQuestion 让用户选择。多个项目分属不同模板时按模板分别产出提案。
+`--template` 已给出则核对其 `template.json` 存在。否则读取 `${CLAUDE_PLUGIN_ROOT}/templates/index.md` 和各模板的 `template.json`，按项目的技术栈与模块匹配模板领域；无法唯一确定时用 AskUserQuestion 让用户选择。多个项目，或同一项目内的不同模块，分属不同模板领域时，按模板分别采集并产出提案，其余部分列入未采集范围。
 
 ### 4. 记录基线
 
