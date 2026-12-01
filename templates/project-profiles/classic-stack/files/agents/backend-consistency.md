@@ -23,7 +23,7 @@ tools:
 
 # 后端一致性检查专家
 
-运行时边界统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`。被 `t-dream` 调用时，候选问题字段统一参考 `${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md`。
+运行时边界统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`。被 `t-dream` 调用时，读取边界（Input Boundary）和候选问题字段统一参考 `${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md`。
 
 ## 职责
 
@@ -40,7 +40,7 @@ tools:
 
 确定目标模块名，优先使用调用方传入的 PRD 路径；未传入时，在 `docs/prd/**/*.md` 中按文件名、标题、模块名、用户故事引用和索引入口定位最匹配的 PRD。不要假设 PRD 平铺在 `docs/prd/${MODULE}.md`。
 
-PRD 缺失时按 `${CLAUDE_PLUGIN_ROOT}/protocols/requirement-source-contract.md` 查相关草稿与正式来源；纯技术任务以明确的技术输入为依据，业务验收目标缺失则交回调用方，不按名称豁免。
+PRD 缺失时交回调用方并说明检索路径，不回退读取 `.ai/` 草稿；纯技术任务以明确的技术输入为依据，业务验收目标缺失则交回调用方，不按名称豁免。
 
 ### 步骤 2：提取 PRD 需求清单
 
@@ -164,6 +164,7 @@ PRD 缺失时按 `${CLAUDE_PLUGIN_ROOT}/protocols/requirement-source-contract.md
 
 ## 注意事项
 - 只读分析，禁止修改代码。
+- 不读取 `.ai/`：检索时排除，结果中的 `.ai/` 路径不作为证据。
 - 结论必须附带文件位置。
 - 不要求 PRD 提供端点列表、请求响应 schema 或数据库建表细节。
 - 如发现接口说明或路由问题，单独记录，不要求回填 PRD。

@@ -41,7 +41,7 @@
 
 ### 同一 feature 草稿与正式来源并存的裁决
 
-消费需求来源的阶段（`/t-design`、`/t-super-run`、检查类 skill）按以下规则处理：
+消费需求来源的阶段（`/t-design`、`/t-super-run`、检查类 skill；`t-dream` 除外）按以下规则处理：
 
 - 草稿与正式来源一致，或草稿明确声明为增量/替换 → 继续工作，在产物中同时引用两者并给出差异摘要。
 - 在核心业务边界、角色、权限、业务状态或验收目标上冲突且无法确认覆盖关系 → 停止，提示先修正草稿；必要时运行 `/t-prd-check [feature]` 定位冲突。
@@ -54,7 +54,7 @@
 - `/t-prd-check` 只写质量报告，不写 `docs/prd` 或 `docs/user-stories`。
 - `/t-design`、`/t-super-run` 和 Demo 阶段可以读取 draft sources，不得把 draft user story 发布到 `docs/user-stories`。
 - `/t-prd-publish` 是把仍然成立的 PRD 草稿和 draft user stories 合并进 `docs/` 的标准入口。
-- `t-dream` 只读审计 PRD 和用户故事；治理建议只写入质量报告，它必须区分 draft sources 与 published sources，不执行任何写入。`t-dream` 可为已发布文档输出建议 `t-anchor` 锚点行（见 `${CLAUDE_PLUGIN_ROOT}/protocols/doc-anchor-contract.md`），同样只作为报告建议，不执行写入。
+- `t-dream` 只读审计 published sources，不读取 draft sources 和 `.ai/` 下其他内容（边界见 `${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md` 的 Input Boundary）；治理建议只写入质量报告，不执行任何写入。`t-dream` 可为已发布文档输出建议 `t-anchor` 锚点行（见 `${CLAUDE_PLUGIN_ROOT}/protocols/doc-anchor-contract.md`），同样只作为报告建议，不执行写入。
 
 ## Reference Rules
 

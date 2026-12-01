@@ -12,6 +12,16 @@
 
 `--all` 默认先做索引级健康扫描；只有 `--all --deep` 或高风险模块才进入深挖。
 
+## Input Boundary
+
+`t-dream` 与它派发的所有 subagent 只读取已发布的长期事实：`docs/`、目标项目代码与配置、测试与 Demo、README、AGENTS/CLAUDE 类上下文入口、ADR 或架构说明。
+
+目标项目 `.ai/` 是临时工作流目录，任何模式都不读取其内容：`.ai/prd`、`.ai/user-stories`、`.ai/design`、`.ai/task`、`.ai/decision-log` 等草稿与过程产物不作为审计对象，也不作为证据。唯一例外是按 Modes 写入报告。
+
+- Glob、Grep 和 shell 检索一律排除 `.ai/`；结果中出现的 `.ai/` 路径直接忽略。
+- 候选问题的描述位置、实现证据和修复方向不得指向 `.ai/`；验证时发现即剔除，或改用 `docs/` 已发布来源重新取证。
+- 范围内 feature 在 `docs/` 中没有已发布 PRD 时，按“找不到 PRD”处理：记录 P1 并列出检索路径，不回退读取草稿。未发布需求不属于 `t-dream` 的审计对象。
+
 ## Phase Consistency
 
 `--phase <phase>` 进入阶段一致性模式；解析时读取 `${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md` 的 Phases 获取支持值，且阶段必须是目标项目真实存在的交付端，否则停止并按该节提示可选阶段。

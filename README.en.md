@@ -58,7 +58,7 @@ Initialization establishes Playwright and logging infrastructure; smoke success 
 
 ## Figma
 
-`t-figma-assets` and `t-figma-impl` retain asset processing and block-based reconstruction in existing project files, without selecting a production framework. Assets may be prepared later but must be bound before delivery; developers perform page acceptance. See the [reconstruction guide](guides/figma/reconstruction.md), [asset guide](guides/figma/assets.md) and the [shared contract](protocols/figma-workflow-contract.md).
+`t-figma-assets` and `t-figma-impl` retain asset processing and block-based reconstruction in existing project files, without selecting a production framework. Assets may be prepared later but must be bound before delivery; developers perform page acceptance. See the [reconstruction guide](guides/figma/reconstruction.md), [banner/hero adaptation guide](guides/figma/banner-adaptation.md), [asset guide](guides/figma/assets.md) and the [shared contract](protocols/figma-workflow-contract.md).
 
 ## Quality chain and supporting commands
 

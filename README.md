@@ -52,7 +52,7 @@ Decision -> PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> �
 
 ## Figma
 
-保留 `t-figma-assets`、`t-figma-impl`，面向目标项目现有文件完成素材处理与分块还原；不指定生产框架。素材可延后准备，但交付前须绑定真实资产，页面由开发者验收。见[还原指南](guides/figma/reconstruction.md)、[素材指南](guides/figma/assets.md) 和 [共享契约](protocols/figma-workflow-contract.md)。
+保留 `t-figma-assets`、`t-figma-impl`，面向目标项目现有文件完成素材处理与分块还原；不指定生产框架。素材可延后准备，但交付前须绑定真实资产，页面由开发者验收。见[还原指南](guides/figma/reconstruction.md)、[Banner/Hero 适配指南](guides/figma/banner-adaptation.md)、[素材指南](guides/figma/assets.md) 和 [共享契约](protocols/figma-workflow-contract.md)。
 
 ## 质量链与辅助入口
 

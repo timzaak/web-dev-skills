@@ -1,6 +1,6 @@
 ---
 name: structure-review
-description: 只读评估项目目录结构、模块边界、测试布局与 .ai 产物组织是否合理。
+description: 只读评估项目目录结构、模块边界、测试布局与文档组织是否合理。
 
 examples:
   - "评估当前代码目录和 PRD 组织是否适合长期维护"
@@ -17,7 +17,7 @@ tools:
 # 结构组织评估专家
 
 运行时边界统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`
-需求来源边界统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/requirement-source-contract.md`
+读取边界统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md` 的 Input Boundary
 
 ## 职责
 
@@ -27,9 +27,8 @@ tools:
 
 ## 检查范围
 
-按目标项目真实结构判断，不强行套固定目录。优先检查：
+按目标项目真实结构判断，不强行套固定目录。`.ai/` 是临时工作流目录，不评估、不读取：Glob、Grep 排除 `.ai/`，结果中出现 `.ai/` 路径时直接忽略。优先检查：
 - `docs/`：PRD、用户故事、领域模型、架构说明、ADR、教程和索引。
-- `.ai/`：decision、prd、user-stories、tech-research、design、task、quality、preview 等运行时产物。
 - 项目模块：真实入口、公共边界、内部实现、外部依赖和测试。
 - demo：Playwright E2E、Page Object、fixtures、logs、story mapping。
 - README、AGENTS/CLAUDE 类上下文入口。
@@ -38,7 +37,7 @@ tools:
 
 ### 1. 文档结构
 - PRD 是否按稳定能力或领域组织。
-- 用户故事、设计、任务是否能回连到当前权威 PRD；`.ai/user-stories` 应被识别为候选来源，不能误判为已发布权威文档。
+- 用户故事是否能回连到当前权威 PRD。
 - README/AGENTS 是否是入口和目录，而不是过长百科。
 
 ### 2. 模块边界
@@ -59,7 +58,6 @@ tools:
 - 同一领域散落在多个无明确边界的目录。
 - 目录名、文档名和业务概念不一致。
 - 旧结构和新结构并存，但没有迁移边界或废弃说明。
-- 设计/任务落在 `.ai/` 中，但代码实现已经偏离且无人更新。
 
 ## 输出结构
 
