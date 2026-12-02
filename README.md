@@ -91,6 +91,8 @@ t-prd-publish user-management   # 验收通过后发布正式 PRD / 用户故事
 > pi coding agent 二次开发支持见 `pi` 分支。
 >
 > `general` 分支是[泛化方案](human/generalization.md)的落地：移除生产技术栈预设，改用通用 project 角色适配任意技术栈，移出的领域资产转为可选导出模板。
+>
+> [`pi-t-tools`](https://github.com/timzaak/pi-t-tools) 是 `general` 分支的全自动化版本，以 Pi extension 实现：`/workflow <feature> <目标>` 一条命令串起立项、按需预研、PRD、设计、实现、验收与提交推送，各阶段独立上下文，仅在需要人工裁决时暂停，中断后重跑同一命令恢复。
 
 ## 了解更多
 

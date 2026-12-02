@@ -91,6 +91,8 @@ For every command's parameters, preconditions, and next steps, run `t-how` for a
 > For pi coding agent customization support, see the `pi` branch.
 >
 > The `general` branch implements the [generalization plan](human/generalization.en.md): production tech-stack presets are removed in favor of generic project roles that fit any stack, and the extracted domain assets live on as optional exportable templates.
+>
+> [`pi-t-tools`](https://github.com/timzaak/pi-t-tools) is the fully automated edition of the `general` branch, built as a Pi extension: `/workflow <feature> <goal>` chains decision, on-demand tech research, PRD, design, implementation, acceptance, commit, and push in one command, with an independent context per stage; it pauses only for human adjudication, and rerunning the same command resumes after an interruption.
 
 ## Learn More
 
