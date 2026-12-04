@@ -14,7 +14,8 @@ allowed-tools:
 # 上下文整理与工程事实重组
 
 运行时边界：`${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`（写报告或调用目标项目脚本前读）
-读取边界、候选问题结构、评分权重、报告结构和模式写入边界：`${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md`（确定检查范围、构造 subagent 输出、计算评分或写报告前读）
+读取边界、评分权重、报告结构和模式写入边界：`${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md`（确定检查范围、计算评分或写报告前读）
+描述声明提取、实现事实定位、差异分级与候选问题字段：`${CLAUDE_PLUGIN_ROOT}/protocols/prd-code-consistency.md`（构造 subagent 输出、提取声明或分级候选问题前读）
 锚点语法、校验状态与脚本契约：`${CLAUDE_PLUGIN_ROOT}/protocols/doc-anchor-contract.md`（校验或建议 `t-anchor` 锚点时读）
 
 ## 目标
@@ -88,13 +89,13 @@ allowed-tools:
 | Traceability | 核对 PRD -> 用户故事 -> 代码 -> 测试/Demo 链路是否存在断链、错链或重复链 |
 | 候选问题验证 | 复核各维度候选问题是否有文件定位、真实证据、合理分级和修复方向 |
 
-`--phase` 的映射与范围从 dream-report-contract 的 Phase Consistency 获取；--deep 扩大到当前范围内全部项目模块，不绑定专用技术栈角色。
+`--phase` 只启动该阶段对应的一致性维度和"候选问题验证"，阶段模式的语义以 `${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md` 的 Phase Consistency 为准，各交付端的一致性对象和证据定位以 `${CLAUDE_PLUGIN_ROOT}/protocols/prd-code-consistency.md` 的实现事实定位为准。`--deep` 扩大到当前范围内全部项目模块，不绑定专用技术栈角色。
 
 ### subagent 调用要求
 - 使用 `Task` 或 `Agent` 启动 `subagent_type="context-curator"`、`subagent_type="structure-review"`、`subagent_type="general_agent"`；调用按 `${CLAUDE_PLUGIN_ROOT}/protocols/subagent-dispatch.md` 执行，`general_agent` 为内置 agent，按协议跳过注入。
 - 各 subagent 必须只读检查，不修改代码或文档；只输出候选问题，不直接决定最终报告结论。
 - 各 subagent 必须接收同一份共享上下文包，保持检查范围一致；并行执行时各维度结论互不污染，冲突由主线程在汇总阶段处理。
-- 候选问题字段、置信度阈值和"专项 agent 可增加的字段"以 `${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md` 为准；最终 P0/P1 必须经过验证且置信度不低于 80。
+- 候选问题字段以 `${CLAUDE_PLUGIN_ROOT}/protocols/prd-code-consistency.md` 为准；置信度阈值、修复方向扩展和"专项 agent 可增加的字段"以 `${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md` 为准；最终 P0/P1 必须经过验证且置信度不低于 80。
 
 共享上下文包必须包含：
 - 检查范围：`[feature]` / `--all` / `--phase` / `--deep`。
@@ -102,7 +103,7 @@ allowed-tools:
 - 相关用户故事、Demo 测试和实现检索路径。
 - README、AGENTS/CLAUDE、ADR 或架构说明路径（如存在）。
 - 读取排除项：`.ai/` 不读取、不检索、不作为证据，按 `${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md` 的 Input Boundary 执行。
-- 上下文健康判定规则、结构组织判定规则、描述准确性判定规则、P0/P1/P2/P3 分级规则和 `${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md` 报告格式要求。
+- 上下文健康判定规则、结构组织判定规则、描述准确性判定规则（含 P0/P1/P2/P3 分级，按 `${CLAUDE_PLUGIN_ROOT}/protocols/prd-code-consistency.md`）和 `${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md` 报告格式要求。
 - 当前目标是整理和重组当前工程上下文。
 
 ## 执行流程
@@ -135,10 +136,10 @@ allowed-tools:
 专项 agent 只输出候选问题和整理建议，不直接修改文件；主线程验证后只写入报告。
 
 ### 4. 并行提取"描述声明"与"实现事实"
-从 PRD、用户故事和 Demo 测试中提取可核验声明，并按目标项目真实结构定位实现。提取类别（能力边界、数据与状态、验证规则、权限与租户边界、业务流程、验收描述）、实现事实定位指引和模块检查的输入规则统一按 `${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md` 的"提取类别与差异分级"执行。
+从 PRD、用户故事和 Demo 测试中提取可核验声明，并按目标项目真实结构定位实现。提取类别、实现事实定位和差异分级统一按 `${CLAUDE_PLUGIN_ROOT}/protocols/prd-code-consistency.md` 执行。
 
 ### 5. 并行对比描述与事实
-逐项判断每个描述声明是否准确；差异的 P0/P1/P2 分级和"修正文档 / 修正实现 / 需确认"判定统一按 `${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md` 的"差异分级"执行。
+逐项判断每个描述声明是否准确；差异的 P0/P1/P2 分级和"修正文档 / 修正实现 / 需确认"判定统一按 `${CLAUDE_PLUGIN_ROOT}/protocols/prd-code-consistency.md` 的差异分级执行。
 
 ### 6. Traceability 检查
 检查 PRD、用户故事、实现、测试、Demo 之间是否存在可追踪关系：

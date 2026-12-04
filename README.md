@@ -78,6 +78,8 @@ Decision -> PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> �
 
 已移出的领域资产保留在 [templates/](templates/index.md)：[classic-stack](templates/project-profiles/classic-stack/index.md) 提供原 Rust/React、扩展、小程序、Flutter 与 Shopify 角色、实践、脚本和工程模板；[java-backend](templates/project-profiles/java-backend/index.md) 提供 java 分支的 Java/Spring Boot/Maven 后端内容；[pi-agent](templates/project-profiles/pi-agent/index.md) 提供 `pi` 分支的 extension/skill/package 工作流和 `t-init` 的 pi 开发设施场景初始化。
 
+[`pi-t-tools`](https://github.com/timzaak/pi-t-tools) 是 `general` 分支的全自动化版本，以 Pi extension 实现：`/workflow <feature> <目标>` 一条命令串起立项、按需预研、PRD、设计、实现、验收与提交推送，各阶段独立上下文，仅在需要人工裁决时暂停，中断后重跑同一命令恢复。
+
 ```powershell
 python scripts/export-template.py list
 python scripts/export-template.py export classic-stack --output C:/code/ai/t-tools-classic

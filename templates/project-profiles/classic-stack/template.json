@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "classic-stack",
   "description": "Optional Rust/React, extension, miniapp, Flutter and Shopify workflow template",
-  "upstream_revision": "f5cf2bc821223e2a76ee4e9cf42566ddcf37996b",
+  "upstream_revision": "c7d023483403396e048411d747836d5d9004c115",
   "source_paths": [
     "agents/backend-accept.md",
     "agents/backend-consistency.md",

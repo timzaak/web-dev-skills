@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import errno
 import importlib.util
 import io
 import json
@@ -318,6 +319,35 @@ class TransparencyTests(unittest.TestCase):
         self.assertFalse(self.manifest.exists())
         self.assertFalse(list(self.output.parent.glob(".*.tmp*")))
 
+    def test_intermediate_image_files_stay_out_of_output_directory(self) -> None:
+        self.fixture(baked=(30, 100, 180))
+        self.write_plan()
+        if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
+            self.skipTest("real FFmpeg/ffprobe required")
+        observed_paths: list[tuple[Path, Path]] = []
+
+        def inspect_tinify(source: Path, destination: Path, **_: object) -> None:
+            observed_paths.append((source, destination))
+            self.assertFalse(self.output.parent.exists())
+            self.fake_tinify(source, destination)
+
+        with patch.object(assets, "tinify_compress", inspect_tinify), patch.object(assets, "kyz_proxy_token", return_value=None):
+            code, _, error = self.cli("batch", str(self.plan))
+        self.assertEqual(code, 0, error)
+        self.assertEqual(len(observed_paths), 1)
+        upload_source, tinified_dst = observed_paths[0]
+        self.assertNotEqual(upload_source.parent, self.output.parent)
+        self.assertNotEqual(tinified_dst.parent, self.output.parent)
+        self.assertEqual(list(self.output.parent.iterdir()), [self.output])
+
+    def test_publish_file_falls_back_on_cross_device_replace(self) -> None:
+        staging = self.root / "staged.webp"
+        staging.write_bytes(b"payload")
+        with patch.object(assets.os, "replace", side_effect=OSError(errno.EXDEV, "cross-device link")):
+            assets.publish_file(staging, self.output)
+        self.assertEqual(self.output.read_bytes(), b"payload")
+        self.assertFalse(staging.exists())
+
 
 class SvgTypeTests(unittest.TestCase):
     def setUp(self) -> None:
@@ -410,6 +440,23 @@ class SvgTypeTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "TYPE_MISMATCH"):
             assets.optimize_svg(self.source, output, svgo_bin="fixture-svgo", runner=self.fixture_svgo)
         self.assertEqual(output.read_bytes(), b"existing")
+
+    def test_svg_optimization_writes_intermediate_outside_output_dir(self) -> None:
+        output = self.root / "assets" / "logo.svg"
+        observed: list[Path] = []
+
+        def inspect_svgo(command: list[str], **_: object) -> subprocess.CompletedProcess[str]:
+            out_path = Path(command[command.index("-o") + 1])
+            observed.append(out_path)
+            self.assertFalse(output.parent.exists())
+            shutil.copyfile(command[command.index("-i") + 1], out_path)
+            return subprocess.CompletedProcess(command, 0, "", "")
+
+        with redirect_stderr(io.StringIO()):
+            assets.optimize_svg(self.source, output, svgo_bin="fixture-svgo", runner=inspect_svgo)
+        self.assertEqual(len(observed), 1)
+        self.assertNotEqual(observed[0].parent, output.parent)
+        self.assertEqual(list(output.parent.iterdir()), [output])
 
 
 if __name__ == "__main__":

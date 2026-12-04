@@ -84,6 +84,8 @@ Close changes with `t-review --fix -> t-simplify -> t-push`. Repairs invalidatin
 
 Migrated assets remain in [templates/](templates/index.md). [classic-stack](templates/project-profiles/classic-stack/index.md) preserves Rust/React, extension, miniapp, Flutter and Shopify roles, practices, scripts and scaffolds. [java-backend](templates/project-profiles/java-backend/index.md) preserves Java/Spring Boot/Maven backend content from java. [pi-agent](templates/project-profiles/pi-agent/index.md) provides the pi branch's extension/skill/package workflows and `t-init`'s pi development infrastructure scenario.
 
+[`pi-t-tools`](https://github.com/timzaak/pi-t-tools) is the fully automated edition of the `general` branch, built as a Pi extension: `/workflow <feature> <goal>` chains decision, on-demand tech research, PRD, design, implementation, acceptance, commit, and push in one command, with an independent context per stage; it pauses only for human adjudication, and rerunning the same command resumes after an interruption.
+
 ```powershell
 python scripts/export-template.py list
 python scripts/export-template.py export classic-stack --output C:/code/ai/t-tools-classic
