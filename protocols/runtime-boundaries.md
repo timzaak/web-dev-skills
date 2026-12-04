@@ -13,7 +13,7 @@
 | 目标项目 `scripts/` | 环境、测试和 Demo 的本地执行入口 |
 | 目标项目 skill 目录（`.claude/skills/`、`.agents/skills/` 等按项目运行时） | 项目级 AI 能力资产，由 `t-skill --project`、skill 交付 task 和 `t-init` 路由层写入 |
 | 目标项目 `.agents/guides/index.md` | `t-init` 写入的指南路由索引，只引用单一事实源不复制正文 |
-| 目标项目 `.agents/t-tools-source.json` | 本机 t-tools 源路径记录，gitignore，不提交 |
+| 目标项目 `.agents/t-tools-source.json` | 本机 t-tools 源路径记录，可同时承载其他工具的本机配置键；gitignore，不提交 |
 | `${CLAUDE_PLUGIN_ROOT}/protocols/` | 跨 skill 和 agent 的共享契约 |
 | `${CLAUDE_PLUGIN_ROOT}/guides/` | 通用工程指南，以及保留的 Web Demo / Figma 实践 |
 | `${CLAUDE_PLUGIN_ROOT}/skills/` | 阶段入口和编排逻辑 |

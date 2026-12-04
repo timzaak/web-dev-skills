@@ -9,7 +9,7 @@ t-init 建立或更新项目路由层时读取。路由层把工作流入口落�
 | `.agents/skills/t-tool/SKILL.md` | 按下文 dispatcher 模板逐字生成，不含任何本机绝对路径 |
 | `.claude/skills/t-tool/SKILL.md` | 同一模板的第二份副本，供未装插件的 Claude Code 会话发现；两份内容必须一致 |
 | `.agents/guides/index.md` | 按下文索引模板生成；生成块条目由适用性规则结合项目事实选定 |
-| `.agents/t-tools-source.json` | `{"root": "<绝对路径，正斜杠>", "revision": "<完整 commit>"}`，来自 `${CLAUDE_PLUGIN_ROOT}/scripts/resolve-ttools-source.py` 的输出；本机文件，不提交 |
+| `.agents/t-tools-source.json` | `{"root": "<绝对路径，正斜杠>", "revision": "<完整 commit>"}`，来自 `${CLAUDE_PLUGIN_ROOT}/scripts/resolve-ttools-source.py` 的输出；本机文件，不提交。文件中其他键由其他工具维护，t-init 只写入这两个字段 |
 | 根 `.gitignore` | 增补 `.agents/t-tools-source.json` 一行；已有规则保留，项目没有 `.gitignore` 时新建 |
 
 项目已有 skill 目录约定或用户指定其他路由层位置时沿用实际位置，在收尾报告中记录偏差。
@@ -90,5 +90,5 @@ t-init 重跑只更新上方生成块；项目专属指南在本节维护。
 
 - 重跑时 dispatcher 副本与模板输出不一致则报告差异并保留现有文件，不覆盖；用户删除该文件后重跑才会重新生成。两份副本之间不一致时以模板输出为准报告差异。
 - 索引重跑只替换 `t-init:begin`/`t-init:end` 之间内容，注释外的用户内容保留。文件存在但没有标记注释时报告冲突，不覆盖。
-- `.agents/t-tools-source.json` 重跑时用最新解析结果覆盖刷新。
+- `.agents/t-tools-source.json` 重跑时用最新解析结果更新 `root` 与 `revision`；文件中其他已有键（其他工具写入的本机配置）原样保留，不删除不改写。
 - 源验证失败时不写任何路由层文件，报告缺口并询问源码路径；确认后从本步骤恢复。
