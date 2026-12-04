@@ -9,6 +9,7 @@ retained evidence and outputs before implementation delivery.
 from __future__ import annotations
 
 import argparse
+import errno
 import hashlib
 import json
 import math
@@ -18,6 +19,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import tempfile
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -334,6 +336,17 @@ def validate_output_extension(kind: str, output: Path) -> None:
         raise RuntimeError(f"TYPE_MISMATCH: {kind} output must use {expected}: {output}")
 
 
+def publish_file(source: Path, destination: Path) -> None:
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        os.replace(source, destination)
+    except OSError as exc:
+        if exc.errno != errno.EXDEV:
+            raise
+        shutil.copyfile(source, destination)
+        source.unlink(missing_ok=True)
+
+
 def optimize_svg(
     source: Path,
     output: Path,
@@ -343,9 +356,8 @@ def optimize_svg(
 ) -> dict[str, Any]:
     validate_output_extension("svg", output)
     read_svg_dimensions(source)
-    output.parent.mkdir(parents=True, exist_ok=True)
-    temporary_output = output.with_name(f".{output.stem}.tmp{output.suffix}")
-    try:
+    with tempfile.TemporaryDirectory(prefix="figma-assets-") as tmp:
+        temporary_output = Path(tmp) / f"{output.stem}.tmp{output.suffix}"
         run(
             [svgo_bin, "--multipass", "-i", str(source), "-o", str(temporary_output)],
             runner=runner,
@@ -353,10 +365,7 @@ def optimize_svg(
         if not temporary_output.is_file():
             raise RuntimeError("svgo did not produce an output file")
         width, height = read_svg_dimensions(temporary_output)
-        os.replace(temporary_output, output)
-    finally:
-        if temporary_output.exists():
-            temporary_output.unlink()
+        publish_file(temporary_output, output)
     print(
         f"svgo: {source.stat().st_size} -> {output.stat().st_size} bytes",
         file=sys.stderr,
@@ -535,11 +544,11 @@ def convert_image(
     alpha_inputs, alpha_graph = alpha_filter_graph(
         source_probe, alpha_mask=alpha_mask, unbake=unbake,
     )
-    output.parent.mkdir(parents=True, exist_ok=True)
-    temporary_output = output.with_name(f".{output.stem}.tmp{output.suffix}")
-    processed_png = output.with_name(f".{output.stem}.tmp-processed.png")
-    tinified_png = output.with_name(f".{output.stem}.tmp-tinified.png")
-    try:
+    with tempfile.TemporaryDirectory(prefix="figma-assets-") as tmp:
+        work_dir = Path(tmp)
+        temporary_output = work_dir / f"{output.stem}.tmp{output.suffix}"
+        processed_png = work_dir / f"{output.stem}.tmp-processed.png"
+        tinified_png = work_dir / f"{output.stem}.tmp-tinified.png"
         if use_tinypng:
             upload_source = source
             if alpha_inputs or alpha_graph or scale_filter:
@@ -611,16 +620,12 @@ def convert_image(
                 raise RuntimeError("expected transparent output, but the output has no alpha channel")
             if not has_transparent_pixels(temporary_output, ffmpeg_bin=ffmpeg_bin, runner=runner):
                 raise RuntimeError("expected transparent output, but the alpha channel is fully opaque")
-        os.replace(temporary_output, output)
+        publish_file(temporary_output, output)
         mode = "lossless" if use_lossless else f"quality {quality}"
         print(
             f"webp: {source.stat().st_size} -> {output.stat().st_size} bytes ({mode})",
             file=sys.stderr,
         )
-    finally:
-        for temporary in (temporary_output, processed_png, tinified_png):
-            if temporary.exists():
-                temporary.unlink()
     return common_metadata(output, final_probe)
 
 
@@ -634,25 +639,27 @@ def convert_video(
 ) -> dict[str, Any]:
     source_probe = ffprobe(source, ffprobe_bin=ffprobe_bin, runner=runner)
     has_audio = any(s.get("codec_type") == "audio" for s in source_probe.get("streams", []))
-    output.parent.mkdir(parents=True, exist_ok=True)
-    command = [
-        ffmpeg_bin, "-y", "-i", str(source),
-        "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2",
-        "-c:v", "libx264", "-preset", "medium", "-crf", "23",
-        "-pix_fmt", "yuv420p", "-movflags", "+faststart",
-    ]
-    command += ["-c:a", "aac", "-b:a", "128k"] if has_audio else ["-an"]
-    command += [str(output)]
-    run(command, runner=runner)
+    with tempfile.TemporaryDirectory(prefix="figma-assets-") as tmp:
+        temporary_output = Path(tmp) / f"{output.stem}.tmp{output.suffix}"
+        command = [
+            ffmpeg_bin, "-y", "-i", str(source),
+            "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2",
+            "-c:v", "libx264", "-preset", "medium", "-crf", "23",
+            "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+        ]
+        command += ["-c:a", "aac", "-b:a", "128k"] if has_audio else ["-an"]
+        command += [str(temporary_output)]
+        run(command, runner=runner)
 
-    final_probe = ffprobe(output, ffprobe_bin=ffprobe_bin, runner=runner)
-    stream = video_stream(final_probe)
-    if stream.get("codec_name") != "h264":
-        raise RuntimeError(f"expected h264 video, got {stream.get('codec_name')}")
-    if stream.get("pix_fmt") != "yuv420p":
-        raise RuntimeError(f"expected yuv420p, got {stream.get('pix_fmt')}")
-    if not is_faststart(output):
-        raise RuntimeError("MP4 is not faststart: moov atom is not before mdat")
+        final_probe = ffprobe(temporary_output, ffprobe_bin=ffprobe_bin, runner=runner)
+        stream = video_stream(final_probe)
+        if stream.get("codec_name") != "h264":
+            raise RuntimeError(f"expected h264 video, got {stream.get('codec_name')}")
+        if stream.get("pix_fmt") != "yuv420p":
+            raise RuntimeError(f"expected yuv420p, got {stream.get('pix_fmt')}")
+        if not is_faststart(temporary_output):
+            raise RuntimeError("MP4 is not faststart: moov atom is not before mdat")
+        publish_file(temporary_output, output)
     return common_metadata(output, final_probe)
 
 
