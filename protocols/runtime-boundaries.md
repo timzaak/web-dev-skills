@@ -11,11 +11,14 @@
 | 目标项目 `docs/` | 已发布的长期产品、设计和使用事实 |
 | 目标项目 `.ai/` | 当前工作流的草稿、状态、质量报告、预览产物，以及 Figma 工作目录和原始证据 |
 | 目标项目 `scripts/` | 环境、测试和 Demo 的本地执行入口 |
-| 目标项目 skill 目录（`.claude/skills/`、`.agents/skills/` 等按项目运行时） | 项目级 AI 能力资产，由 `t-skill --project` 和 skill 交付 task 写入 |
+| 目标项目 skill 目录（`.claude/skills/`、`.agents/skills/`、`.pi/skills/` 或 pi 包 `skills/` 等按项目运行时） | 项目级 AI 能力资产，由 `t-skill`（默认写入 `.agents/skills/`）、skill 交付 task 和 pi 交付写入 |
+| 目标项目 `.agents/t-tools.json` | `t-init` 写入的极简文件读取映射配置（提交进 Git），按话题/阶段映射 `guides` 与 `protocols` 及项目本地覆写/追加，只引用单一事实源不复制正文 |
+| 目标项目 `.agents/t-tools-source.json` | 本机 t-tools 源路径记录，可同时承载其他工具的本机配置键；gitignore，不提交 |
 | `${CLAUDE_PLUGIN_ROOT}/protocols/` | 跨 skill 和 agent 的共享契约 |
-| `${CLAUDE_PLUGIN_ROOT}/guides/` | 默认工程规范和领域实践 |
+| `${CLAUDE_PLUGIN_ROOT}/guides/` | 通用工程指南，以及保留的 Web Demo / Figma 实践 |
 | `${CLAUDE_PLUGIN_ROOT}/skills/` | 阶段入口和编排逻辑 |
 | `${CLAUDE_PLUGIN_ROOT}/agents/` | subagent 角色边界和执行职责 |
+| `${CLAUDE_PLUGIN_ROOT}/templates/project-profiles/` | 显式选择后导出的领域源模板，不自动加载到当前运行时 |
 
 插件资源不是目标项目的业务事实来源。目标项目可以在不破坏共享契约的前提下覆盖插件默认规范。
 
@@ -25,20 +28,31 @@
 - 项目执行约束以目标项目 `AGENTS.md` 为准。
 - 长期项目事实从目标项目代码、配置和 `docs/` 读取；`.ai/` 中的内容视为当前流程产物，只有通过相应发布阶段写入 `docs/` 后才成为长期文档。
 - 跨阶段的结构化字段、状态、报告格式、评分规则和命令契约以 `${CLAUDE_PLUGIN_ROOT}/protocols/` 为准。
-- 项目没有更具体约束时，采用 `${CLAUDE_PLUGIN_ROOT}/guides/` 中的默认规范。
+- 项目工程规则来自目标项目已确认文档；插件仅提供通用流程、Web Demo 与 Figma 指南，不推断默认技术栈。
+- 目标项目存在 `.agents/t-tools.json` 时，按 `${CLAUDE_PLUGIN_ROOT}/protocols/project-routing-contract.md` 解析本项目应读取的 `guides` 与 `protocols`（含本地覆写/追加）；不存在时回退到插件默认 `${CLAUDE_PLUGIN_ROOT}/...` 引用。双文件边界、源解析顺序、协议保护边界与幂等冲突规则见该协议；源工作树验证由 `${CLAUDE_PLUGIN_ROOT}/scripts/resolve-ttools-source.py` 提供，配置校验与解析由 `${CLAUDE_PLUGIN_ROOT}/scripts/resolve-project-config.py` 提供。
 - 不同来源冲突时不得静默覆盖；应报告冲突、涉及的来源以及继续执行需要采用的规则。
 
 PRD、用户故事和技术预研的正式来源与候选来源边界见 `${CLAUDE_PLUGIN_ROOT}/protocols/requirement-source-contract.md`。跨阶段已确认决策、已解决问题和延期问题写入目标项目 `.ai/decision-log/`，结构与门禁见 `${CLAUDE_PLUGIN_ROOT}/protocols/decision-continuity-contract.md`。
 
+## Optional Template Runtime
+
+需要现成领域资产时，读取 `${CLAUDE_PLUGIN_ROOT}/templates/index.md` 并显式选择模板。export-template.py 只导出到本仓库外的独立插件目录；files/ 的资源必须与 template.json 指定来源提交的共享运行时配套使用，不能覆盖当前插件的 phase/state/output 契约。导出的 .t-tools-template.json 记录来源供维护，不是目标项目工作流状态。同一运行会话只加载通用插件或一份导出模板。
+
+模板原文中的 `${CLAUDE_PLUGIN_ROOT}` 在导出后指向独立插件根；通用链接检查不把未实例化的 files/ 当成当前插件文件，导出后须用 check-markdown-links.py --root 验证实际引用。维护模板来源或持续合并 main 时读取仓库 human/merge-main.md。
+
+把真实项目中验证过的领域改进写入模板 files/ 由 `t-harvest` 执行，来源项目只读，候选结构与确认状态见 `${CLAUDE_PLUGIN_ROOT}/protocols/template-harvest-contract.md`。写入只落在 source_paths 已登记或同步登记的文件，不改动 upstream_revision 和固定提交的共享契约。
+
 ## Script Entry Rules
 
-运行环境、测试和 Demo 脚本时：
+运行插件提供的测试和 Demo 工具时：
 
 1. 目标项目存在 `scripts/<name>.py` 时，使用 `uv run scripts/<name>.py ...`。
 2. 目标项目缺少该脚本时，才回退到 `uv run ${CLAUDE_PLUGIN_ROOT}/scripts/<name>.py ...`。
 3. 目标项目脚本存在但执行失败时，不得用插件脚本绕过；应报告失败原因。
 
-项目可以调整本地脚本内部的 Docker 镜像、容器名、端口、环境变量和启动命令，但脚本文件名、主要命令行参数、JSON 输出和日志契约必须保持稳定。
+项目自有验证命令内部由项目维护。保留工具的主要 CLI、JSON 输出与日志契约保持稳定。应用环境 hook（scripts/demo-start.py、demo-health.py、demo-stop.py）与项目 CI（scripts/ci.py）只允许调用目标项目本地入口，不回退插件；环境由 fixture/外部管理时 runner 使用 --no-auto-env。
+
+Node 等非 Python 入口按目标项目 `package.json` 与 `scripts/index.md` 执行；例如 pi 初始化加载诊断是项目 `npm run smoke:pi`，不套用 `uv run` 或 Python 脚本回退规则。
 
 ## Subagent Runtime
 

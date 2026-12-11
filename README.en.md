@@ -2,101 +2,129 @@
 
 [中文](README.md)
 
-T-Tools is a Claude Code plugin for Rust, React, Chrome extension, miniapp, Flutter, and Shopify projects. It turns AI programming from "freeform model execution" into an **executable, resumable, and acceptable** engineering workflow:
+A general Claude Code engineering workflow plugin for real projects: executable, resumable, and independently accepted. The plugin supplies orchestration, decision continuity, quality gates and recovery. Production stacks, architecture and testing practices come from the target project. Web Demo, Figma and pi coding agent customization remain available.
 
 ```text
-Decision -> PRD / Tech Research (choose by the main unknown; iterate if needed) -> Design -> Development -> Acceptance -> Demo -> Release
+Decision -> PRD / Tech Research -> Design -> Implementation / Testing -> Independent Acceptance -> Publish
 ```
 
-![T-Tools engineering workflow knowledge graph](knowledge-graph.en.webp)
+Read the [structure overview](human/structure.en.md), [intent template](human/speech-template.en.md), [generalization rationale](human/generalization.en.md), and [proposed project knowledge workflow](human/generalization-plan.en.md). The project-local knowledge loop is not implemented as a command yet; feeding lessons from real projects back into domain templates is provided by `t-harvest`.
 
 ## Why T-Tools
 
-- **One command per stage.** Decision, requirements, design, implementation, acceptance, demo, and release each have an explicit entry; artifacts land on disk and state is inspectable.
+- **One command per stage.** Decision, requirements, design, implementation, acceptance, and release each have an explicit entry; artifacts land on disk and state is inspectable.
 - **Resumable by design.** Interrupt any stage, rerun the same command, and it continues from the checkpoint — no reliance on session memory.
 - **Independent acceptance with evidence.** Acceptance runs read-only subagents under the [acceptance contract](protocols/acceptance-contract.md): required gates must pass; unresolved P0/P1 block delivery.
 - **Humans decide, AI executes.** Product trade-offs are confirmed by humans — `t-prd` proactively clarifies choices lacking evidence before writing. AI handles execution, testing, and evidence.
-- **Multi-surface coverage.** Web, Chrome extensions, miniapps, Flutter, Shopify, and Figma reconstruction each get dedicated phases and demo acceptance.
+- **Web Demo, Figma reconstruction and pi customization.** User-story demo acceptance, design reconstruction and pi coding agent extension/skill/package development each get dedicated entries; pi records runtime smoke evidence in its implementation phase.
 
-To understand how skills, subagents, and protocols work together, read [human/structure.en.md](human/structure.en.md).
+Users explicitly invoke commands. Use `/t-tools:t-how` for routing. From an existing project root:
+
+```text
+/t-tools:t-init
+/t-tools:t-decision sample-feature
+/t-tools:t-prd sample-feature
+/t-tools:t-design sample-feature
+/t-tools:t-super-run sample-feature --phase implementation
+/t-tools:t-prd-publish sample-feature
+```
+
+Use t-tech-research first when feasibility, dependencies or costs are the main unknown, and converge with PRD before design. Only purely technical changes that do not alter business behavior, product rules, user flows or acceptance goals may proceed directly from research to design.
+
+`t-prd-check`, `t-design-check` and `t-task-check` remain optional, risk-based checks. They do not replace post-implementation acceptance.
+
+## Phases and project constraints
+
+The current phases are generic `implementation` and optional `web-demo` and `pi`. The [phase contract](protocols/task-phase-execution.md) alone defines activation, ordering, design inputs and roles. Modules follow actual project boundaries rather than preset languages or directories.
+
+`t-super-run <feature> --phase <phase>` executes only the requested phase: the main session performs dev/test work and an independent read-only accept agent closes it. Resume the same command from persisted state. Use `t-task -> t-run` when a separate item plan needs review; its state is independent.
+
+Project AGENTS.md, code, configuration and confirmed documentation define engineering rules. t-init connects an existing project, documents actual entrypoints and installs a lightweight mapping configuration; it does not scaffold an application. It writes only `.agents/t-tools.json` (committed, mapping applicable `guides` and `protocols` plus project-local overrides/appends) and `.agents/t-tools-source.json` (gitignored, recording the machine-local t-tools source root), referencing the single source without copying content or writing project-level dispatchers or guide markdown files; sessions without the plugin run the same workflows via the global `/t-tool <skill-name>` dispatcher, see [use-in-other-agents](human/use-in-other-agents.en.md). Project CI lives in scripts/ci.py and invokes real checks. Missing or failing CI blocks push.
+
+Previous domain commands and phases have been removed. They are not silently mapped and old state is not automatically migrated. Preserve old artifacts, replan from the current design and verify existing evidence before execution.
+
+## Web Demo
+
+```text
+/t-tools:t-init --web-demo
+/t-tools:t-super-run sample-feature --phase web-demo
+/t-tools:t-web-demo-run demo/e2e/<role>/<scenario>.e2e.ts
+/t-tools:t-web-demo-run-all
+/t-tools:t-web-demo-run-all continue
+/t-tools:t-web-demo-accept <role>
+```
+
+Initialization establishes Playwright and logging infrastructure; smoke success does not accept real stories. The project defines URLs, identities, isolation and cleanup. Automatic environment management requires local scripts/demo-start.py, demo-health.py and demo-stop.py, with exit code 0 indicating success. Fixture/external management uses --no-auto-env. No application environment falls back to the plugin. See the [Web Demo guide](guides/web-demo/e2e-testing.md) and the [repair contract](protocols/demo-run-repair-contract.md).
+
+## Figma
+
+`t-figma-assets` and `t-figma-impl` retain asset processing and block-based reconstruction in existing project files, without selecting a production framework. Assets may be prepared later but must be bound before delivery; developers perform page acceptance. See the [reconstruction guide](guides/figma/reconstruction.md), [banner/hero adaptation guide](guides/figma/banner-adaptation.md), [asset guide](guides/figma/assets.md) and the [shared contract](protocols/figma-workflow-contract.md).
+
+## pi customization
+
+pi coding agent secondary development (extension/skill/package): new packages are scaffolded by `t-init`'s pi development infrastructure scenario; existing projects state the target directory in conversation for incremental setup. After `t-design`, run `t-super-run <feature> --phase pi`, supporting titled deliveries, manifest-free directory packages and project-level `.pi/` resources. Identification and commit/release gates live in the [pi project contract](protocols/pi-project-contract.md); pure skill text skips type checks. See the [pi development guide](guides/pi/development.md) and runtime smoke evidence in the [pi testing guide](guides/pi/testing.md). `npm publish` / `pi install` run manually by the user after `t-release`.
+
+## Quality chain and supporting commands
+
+Close changes with `t-review --fix -> t-simplify -> t-push`. Repairs invalidating evidence require regression checks and independent acceptance. Review reports by default; unresolved correctness findings block push. Push uses project CI and preserves recovery after remote failures; see the [push workflow](skills/t-push/SKILL.md). scripts/release.py and t-release govern publishing: semantic versions omit v, Git tags include v.
+
+| Goal | Entry |
+| --- | --- |
+| Workflow guidance | [t-how](skills/t-how/SKILL.md) |
+| Decisions and research | [t-decision](skills/t-decision/SKILL.md), [t-tech-research](skills/t-tech-research/SKILL.md) |
+| Requirements and publishing | [t-prd](skills/t-prd/SKILL.md), [t-prd-publish](skills/t-prd-publish/SKILL.md) |
+| Design and optional checks | [t-design](skills/t-design/SKILL.md), [t-design-check](skills/t-design-check/SKILL.md), [t-prd-check](skills/t-prd-check/SKILL.md) |
+| Planning and execution | [t-super-run](skills/t-super-run/SKILL.md), [t-task](skills/t-task/SKILL.md), [t-run](skills/t-run/SKILL.md), [t-task-check](skills/t-task-check/SKILL.md) |
+| Review, cleanup and push | [t-review](skills/t-review/SKILL.md), [t-simplify](skills/t-simplify/SKILL.md), [t-push](skills/t-push/SKILL.md) |
+| Dependency CVE scan | [t-security-deps](skills/t-security-deps/SKILL.md), read-only scan with a remediation plan |
+| pi customization | `t-init` pi development scenario to scaffold, `--phase pi` to implement; see the [pi project contract](protocols/pi-project-contract.md) and [pi development guide](guides/pi/development.md) |
+| Context and consistency | [t-dream](skills/t-dream/SKILL.md) |
+| Skill authoring | [t-skill](skills/t-skill/SKILL.md), auto-detected from cwd (defaults to `.agents/skills/` in projects, `skills/` in the `t-tools` source repo) |
+| Documents and previews | [t-doc](skills/t-doc/SKILL.md), [t-html-show](skills/t-html-show/SKILL.md) |
+| Icon prompts | [t-icon-prompt](skills/t-icon-prompt/SKILL.md) |
+| Onboarding and release | [t-init](skills/t-init/SKILL.md), [t-release](skills/t-release/SKILL.md) |
+| Template harvest | [t-harvest](skills/t-harvest/SKILL.md), writes improvements proven in real projects back into optional domain templates |
+
+## Optional domain templates
+
+Migrated assets remain in [templates/](templates/index.md). [classic-stack](templates/project-profiles/classic-stack/index.md) preserves Rust/React, extension, miniapp, Flutter and Shopify roles, practices, scripts and scaffolds. [java-backend](templates/project-profiles/java-backend/index.md) preserves Java/Spring Boot/Maven backend content from java. [pi-agent](templates/project-profiles/pi-agent/index.md) provides the pi branch's extension/skill/package workflows and `t-init`'s pi development infrastructure scenario.
+
+[`pi-t-tools`](https://github.com/timzaak/pi-t-tools) is the fully automated edition of the `general` branch, built as a Pi extension: `/workflow <feature> <goal>` chains decision, on-demand tech research, PRD, design, implementation, acceptance, commit, and push in one command, with an independent context per stage; it pauses only for human adjudication, and rerunning the same command resumes after an interruption.
+
+```powershell
+python scripts/export-template.py list
+python scripts/export-template.py export classic-stack --output C:/code/ai/t-tools-classic
+python scripts/export-template.py export java-backend --output C:/code/ai/t-tools-java
+python scripts/export-template.py export pi-agent --output C:/code/ai/t-tools-pi
+```
+
+Output must be outside this repository. --dry-run previews; repeated exports preserve user edits. Export combines domain sources with the template's pinned shared runtime, producing a standalone plugin loadable with claude --plugin-dir. Select the generic plugin or one template per session; do not mix phase/state versions. Templates are inactive by default. Fetch origin main, origin java or origin pi according to upstream_branch if pinned history is unavailable.
+
+Use `t-harvest <project-path>` to feed domain improvements proven in real projects (roles, guides, protocols, local script forks, recurring acceptance failures) back into the matching template: it collects evidence read-only, proposes candidates, writes into files/ after confirmation, then verifies by export. Harvesting leaves upstream_revision untouched; python scripts/template-drift.py lists a template's independent revisions against its pinned commit.
+
+## Ongoing maintenance
+
+Before integrating main, read the [merge guide](human/merge-main.en.md): classify generic updates and domain migrations, resolve modify/delete conflicts, advance template baselines independently, and validate both runtimes.
 
 ## Installation
 
 ```bash
 git clone <repo-url>
 cd /your-project
-claude --plugin-dir /path/to/skills
+claude --plugin-dir /path/to/web-dev-skills
 ```
 
-Prerequisites:
+Configure Context7 MCP for entrypoints needing dependency documentation. Figma requires the official Figma MCP; asset conversion needs ffmpeg/ffprobe, svgo and kyz as described in the [asset guide](guides/figma/assets.md). Web Demo needs Python/uv, Node and Playwright browsers; the logging library [`playwright-unified-logger`](https://github.com/timzaak/playwright-unified-logger) is installed as an npm package by `t-init --web-demo`. Workflows create .ai/ and docs/ as needed; empty state files are not required.
 
-- MCP Server [`context7`](https://github.com/upstash/context7) is configured
-- Configure as needed: Chrome DevTools MCP (`--autoConnect`, for live-extension collaboration, per the [live Chrome debugging guide](guides/extension/live-browser.md)); the official [Figma MCP Server](https://developers.figma.com/docs/figma-mcp-server/) (Figma workflow; asset conversion also needs Python `Pillow`, `ffmpeg`/`ffprobe`, `svgo`, and the [kyz](https://github.com/byteowlz/kyz) credential proxy)
-- For tools that do not support `claude --plugin-dir` (Codex, ZCode, etc.), see [Using t-tools in Other AI Coding Tools](human/use-in-other-agents.en.md)
+Other AI tools can use the [thin dispatcher](human/use-in-other-agents.en.md). Shared contracts live in `protocols/` and are referenced by each skill.
 
-The runtime directories `.ai/` and `docs/` are created automatically during execution. The web/extension demo logging library [`playwright-unified-logger`](https://github.com/timzaak/playwright-unified-logger) is installed by `t-init`.
+## Projects using T-Tools
 
-## Quick Start
+- [Herald](https://github.com/timzaak/herald) — multi-tenant authentication and authorization
+- [RMQTT-Things](https://github.com/timzaak/rmqtt-things) — IoT thing-model management
+- [RWiki](https://github.com/timzaak/rwiki) — RAG knowledge-base Q&A
+- [OnceWise](https://github.com/timzaak/OnceWise) — intelligent form automation
 
-Not sure which command to start with? Run `t-how` — it explains the workflow for your goal and recommends the entry command. Minimal loop:
+For Java backend support, see the `java` branch and its optional template; pi coding agent customization is built into this branch (see above).
 
-```bash
-t-decision user-management      # Decision gate: routes to PRD or tech research by the main unknown
-t-prd user-management           # PRD draft (.ai/prd); proactively clarifies key product choices
-t-design user-management        # Technical design: master doc + per-stack docs
-t-super-run user-management --phase backend   # Implementation + testing + independent acceptance
-t-super-run user-management --phase frontend  # Proceed phase by phase; rerun the same command to resume
-t-web-demo-run demo/e2e/<role>/<scenario>.e2e.ts   # User-story demo/E2E
-t-web-demo-accept <role>                           # Browser user-path acceptance
-t-prd-publish user-management   # Publish formal PRD / user stories after acceptance
-```
-
-Phase orders: web is `backend -> frontend -> web-demo`; extension is `extension -> extension-demo`; Flutter is `backend -> flutter -> flutter-demo`; Shopify is `shopify-app -> shopify-extension -> web-demo`. See the [phase execution contract](protocols/task-phase-execution.md#phases) for every phase and activation rule.
-
-`t-prd-check`, `t-design-check`, and `t-task-check` are optional quality checks; use them by risk. When plans need separate review or fine-grained item ownership, use `t-task -> t-run` instead of `t-super-run`.
-
-## Capability Map
-
-| What you want to do | Entry |
-| --- | --- |
-| Product decision, PRD, tech research | `t-decision` / `t-prd` / `t-tech-research`; close out with `t-prd-publish` |
-| Design, implementation, acceptance | `t-design`, then `t-super-run <feature> --phase <phase>` |
-| User-story demos and acceptance | `t-web-demo-*` / `t-extension-demo-*` / `t-flutter-demo-*` plus the matching `*-accept` |
-| Chrome extension projects | Set up a WXT project per the [extension initialization guide](guides/extension/initialization.md), then `--phase extension`; loaded-extension demos via `t-init` (extension demo infrastructure scenario) |
-| Shopify app projects | `t-init` to create the Shopify project; see the [Shopify development guide](guides/shopify/development.md). `shopify app deploy` runs manually by the user after `t-push` |
-| Figma reconstruction | `t-figma-assets` -> `t-figma-impl`: start coding when the human-authored design is about 30% complete; reconstruct irregular layouts from evidence, let humans resolve ambiguities, and implement block by block for manual acceptance; see the [reconstruction guide](guides/figma/reconstruction.md), [banner/hero adaptation guide](guides/figma/banner-adaptation.md) and [asset processing guide](guides/figma/assets.md) |
-| Commit and quality close-out | `t-review` (reports correctness bugs only) -> `t-simplify` (four-angle cleanup) -> `t-push` ([push workflow & recovery contract](skills/t-push/SKILL.md)); review / simplify do not replace accept |
-| Dependency CVE scan | `t-security-deps` (containerized Trivy over Node/Rust/Java manifests; evidence-backed report with an upgrade plan; reports only, rerun to verify after upgrading) |
-| New project scaffold | `t-init` (state the scenario and project name in conversation; Rust + React full stack, plus Shopify and extension demo infrastructure scenarios) |
-| Maintain the plugin and project knowledge | `t-skill` (create/modify skills), `t-doc` (tutorials and docs), `t-dream` (context audit), `t-release` (versioning) |
-
-`t-review` uses independent verifiers to assess candidates individually in small batches, isolating risky or complex candidates. Each batch receives relevant diff excerpts and access to additional context from the same reviewed version. See the [correctness review contract](protocols/review-correctness-contract.md#verify1-vote-3-state) for batching, evidence, and complete-coverage gates. It reports by default; `--fix` applies fixes only after verification is complete and the report is written.
-
-For every command's parameters, preconditions, and next steps, run `t-how` for an interactive walkthrough.
-
-## Usage Rules
-
-- Every `t-*` command is manually invoked; the model must not trigger them automatically.
-- PRD, tech research, and design need explicit human calibration: speak through the real intent with [Do Not Shortcut the Intent](human/speech-template.en.md) first, and never deliver with unconfirmed questions left open.
-
-## Projects Using This Plugin
-
-- [Herald](https://github.com/timzaak/herald) — A multi-tenant authentication and authorization system
-- [RMQTT-Things](https://github.com/timzaak/rmqtt-things) — An IoT thing-model management platform built on RMQTT
-- [RWiki](https://github.com/timzaak/rwiki) — RAG-powered knowledge base Q&A in a single binary, zero external databases
-- [OnceWise](https://github.com/timzaak/OnceWise) — An intelligent form-automation assistant that ends repetitive form filling
-
-> For Java backend support, see the `java` branch.
->
-> For pi coding agent customization support, see the `pi` branch.
->
-> The `general` branch implements the [generalization plan](human/generalization.en.md): production tech-stack presets are removed in favor of generic project roles that fit any stack, and the extracted domain assets live on as optional exportable templates.
->
-> [`pi-t-tools`](https://github.com/timzaak/pi-t-tools) is the fully automated edition of the `general` branch, built as a Pi extension: `/workflow <feature> <goal>` chains decision, on-demand tech research, PRD, design, implementation, acceptance, commit, and push in one command, with an independent context per stage; it pauses only for human adjudication, and rerunning the same command resumes after an interruption.
-
-## Learn More
-
-- [human/structure.en.md](human/structure.en.md) — How skills, subagents, and protocols work together
-- [protocols/](protocols/) — Shared contracts: phase execution, acceptance, push, and more
-- [guides/](guides/) — Domain engineering guides: backend, frontend, extension, Shopify, Figma, and more
-- Development log: [linux.do](https://linux.do/t/topic/1988118/4) (in Chinese)
+The iteration log is on [linux.do](https://linux.do/t/topic/1988118/4) (Chinese).

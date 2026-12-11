@@ -31,7 +31,7 @@ class DemoPhaseCoverageTests(unittest.TestCase):
             )
             command = [
                 sys.executable, str(SCRIPTS_DIR / "check-test-runner-coverage.py"),
-                "feature", "--project-root", str(root), "--layer", "web-demo", "--no-dynamic",
+                "feature", "--project-root", str(root), "--layer", "web-demo",
             ]
             for text, expected_code, expected_output in (
                 (content, 0, "expected tests: 1"),
@@ -44,27 +44,26 @@ class DemoPhaseCoverageTests(unittest.TestCase):
                     self.assertEqual(result.returncode, expected_code, result.stdout + result.stderr)
                     self.assertIn(expected_output, result.stdout)
 
-    def test_multi_stack_layer_discovery_and_full_suite_detection(self) -> None:
-        stacks = [
-            ("extension", "extension/test/EX-T02-runner.md", "cd extension && npm run test:run -- lib/msg.test.ts", "cd extension && npm run test:run"),
-            ("shopify-app", "shopify-app/test/SA-T02-runner.md", "npm run test -- src/proxy.test.ts", "npm run test"),
-            ("shopify-extension", "shopify-extension/test/SX-T01-runner.md", "npm run test -- ext/settings.test.ts", "npm run test"),
-            ("extension-demo", "extension-demo/dev/ED-D02-runner.md", "uv run scripts/web-demo-test-runner.py demo/e2e/extension/settings.e2e.ts --no-auto-env", "uv run scripts/web-demo-test-runner.py demo/e2e/extension/ --mode fast"),
-            ("flutter-demo", "flutter-demo/dev/FD-D02-runner.md", "uv run scripts/flutter-demo-test-runner.py patrol_test/auth/login_test.dart --device emu", None),
-        ]
+    def test_pi_runner_discovery_and_full_suite_gate(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            for layer, rel, targeted, full_suite in stacks:
-                with self.subTest(layer=layer):
-                    runner = root / ".ai" / "task" / "feature" / rel
-                    runner.parent.mkdir(parents=True, exist_ok=True)
-                    runner.write_text(f"## Expected Test Manifest\n- `case`\n## Validation\n{targeted}\n", encoding="utf-8")
-                    self.assertEqual(coverage.find_runner_files(root, "feature", layer), [runner])
-                    self.assertEqual(coverage.infer_layer(runner), layer)
-                    self.assertEqual(coverage.check_runner(root, runner, dynamic=False).errors, [])
-                    if full_suite:
-                        runner.write_text(f"## Expected Test Manifest\n- `case`\n## Validation\n{full_suite}\n", encoding="utf-8")
-                        self.assertTrue(any("Full-suite command lacks" in e for e in coverage.check_runner(root, runner, dynamic=False).errors))
+            runner = root / ".ai/task/feature/pi/test/PI-T01-runner.md"
+            runner.parent.mkdir(parents=True)
+            content = (
+                "## Expected Test Manifest\n- `rejects oversized output`\n"
+                "## Validation\nnpm run test:run -- extensions/summarize.test.ts\n"
+            )
+            runner.write_text(content, encoding="utf-8")
+            self.assertEqual(coverage.find_runner_files(root, "feature", "pi"), [runner])
+            self.assertEqual(coverage.find_runner_files(root, "feature", None), [runner])
+            self.assertEqual(coverage.infer_layer(runner), "pi")
+            self.assertEqual(coverage.check_runner(root, runner).errors, [])
+            self.assertTrue(coverage.is_full_suite_command("npm run test:run", "pi"))
+            self.assertFalse(coverage.is_full_suite_command("npm run test:run -- extensions/summarize.test.ts", "pi"))
+            runner.write_text(content.replace(" -- extensions/summarize.test.ts", ""), encoding="utf-8")
+            errors = coverage.check_runner(root, runner).errors
+            self.assertTrue(any("Full-suite command lacks" in error for error in errors))
+
 
 
 if __name__ == "__main__":

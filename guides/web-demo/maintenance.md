@@ -22,7 +22,7 @@ uv run scripts/web-demo-test-runner.py demo/e2e/<测试文件>.e2e.ts --log-leve
 修复步骤：
 
 1. 先检查 `demo/e2e/selectors.ts` 中的共享选择器定义。
-2. 对照 `frontend/src/**` 对应页面或组件的 `data-testid`、文本或语义 role（优先级：`data-testid` / 语义 role & label / 稳定文本 / 表单属性）。
+2. 对照 `目标项目实际页面源码` 中对应页面或组件的 `data-testid`、文本或语义 role（优先级：`data-testid` / 语义 role & label / 稳定文本 / 表单属性）。
 3. 仅修改一层抽象：共享选择器失效优先改 `selectors.ts`；只有当前页面特殊才在 Page Object 层补局部适配。
 4. 用最小相关测试回归：
 

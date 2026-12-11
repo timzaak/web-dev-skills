@@ -1,133 +1,48 @@
 # Design Contract
 
-`backend-design`、`frontend-design`、`extension-design`、`flutter-design`、`shopify-design` 严格返回下述设计输出结构（Envelope 至 Self Check）；设计生成状态（Design State）由 `/t-design` 主会话写入，`/t-super-run`、`/t-task` 和 `/t-design-check` 读取。实现、测试和验收类 agent 改用 `${CLAUDE_PLUGIN_ROOT}/protocols/agent-task-output-contract.md`。
-
-## Envelope
-
-返回：
+`project-design` 返回：
 
 ```json
 {
   "task_completion": {
     "status": "success|partial|failed",
-    "summary": "本端设计摘要与关键取舍",
-    "files_created": [".ai/design/[feature]/backend.md"],
+    "summary": "模块设计摘要",
+    "files_created": [],
     "files_modified": [],
-    "change_scope": {
-      "backend": true,
-      "frontend": false,
-      "extension": false,
-      "miniapp": false,
-      "flutter": false,
-      "shopify": false,
-      "web_demo": false,
-      "extension_demo": false,
-      "flutter_demo": false
-    }
+    "change_scope": {"implementation": true, "web_demo": false, "pi": false}
   },
   "design_result": {
-    "doc_path": ".ai/design/[feature]/backend.md",
-    "decisions_applied": ["DEC-[feature]-001"],
+    "doc_path": ".ai/design/<feature>/<module>.md",
+    "decisions_applied": [],
     "needs_user_answer": [],
     "contract_summary": [],
     "contract_dependencies": [],
-    "self_check": {
-      "template_complete": true,
-      "paths_verified": true,
-      "unresolved_placeholders": 0
-    }
+    "self_check": {"template_complete": true, "paths_verified": true, "unresolved_placeholders": 0}
   }
 }
 ```
 
-## Status Rules
+success 要求文档落盘、无 needs_user_answer 且 self_check 全通过；partial/failed 不进入合并。failed 增加 task_completion.error。change_scope 语义见 `${CLAUDE_PLUGIN_ROOT}/protocols/agent-task-output-contract.md`。
 
-`extension-design` 的 `doc_path` 为 `.ai/design/[feature]/extension.md`，`change_scope.extension=true`、`change_scope.frontend=false`；Web 与扩展分别返回各自结果。`shopify-design` 的 `doc_path` 为 `.ai/design/[feature]/shopify.md`，`change_scope.shopify=true`。change_scope 字段集合沿用 `${CLAUDE_PLUGIN_ROOT}/protocols/agent-task-output-contract.md`，设计输出部分只定义设计专有字段。
+needs_user_answer 条目与处理规则遵循 `${CLAUDE_PLUGIN_ROOT}/protocols/decision-continuity-contract.md` 的 Agent Decision Gap。
 
-- `task_completion.status=success`：文档已完整写入，`needs_user_answer` 为空，`self_check` 全部通过。
-- `task_completion.status=partial`：只保留可诊断的中间文档；修复后重新调度或终止本轮。
-- `task_completion.status=failed`：返回 `task_completion.error` 并终止本端。
-
-`partial` 和 `failed` 不得进入合并。需要用户回答时返回 `task_completion.status=partial`。
-
-## User Decision Gap
-
-`needs_user_answer` 的每项结构固定为：
-
-```json
-{
-  "question": "问题",
-  "evidence": "证据",
-  "decision_point": "需要用户决定什么",
-  "blocked_action": "阻塞的后续动作"
-}
-```
-
-## Backend Contract Summary
-
-后端适用时，为每个接口返回：
-
-```json
-{
-  "operation_id": "createExport",
-  "method": "POST",
-  "path": "/api/exports",
-  "request_fields": ["format", "filters"],
-  "response_fields": ["id", "status"],
-  "error_codes": [400, 403, 409],
-  "callers": ["frontend"]
-}
-```
-
-- `operation_id` 在当前方案内唯一，并与 `backend.md` 接口清单一致。
-- 不适用请求体或响应体时使用空数组，不省略字段。
-- `error_codes` 使用整数数组。
-
-Shopify 项目不适用 backend 端时，`shopify-design` 产出的 app proxy / internal API 契约是唯一契约源：`shopify.md` 接口清单承担 `contract_summary`，其 `operation_id` 规则与上表一致；此时 backend 契约摘要不返回。
-
-Shopify feature 不涉及接口新增、修改或消费时（如纯展示 block），允许 `contract_summary=[]`；必须在 `shopify.md` §5 与主文档 §4.3 各以独立行 `不适用：<具体原因>` 声明，不用空表代替。不改变接口但仍消费现有接口时，列出实际依赖，不能声明不适用。有接口时主文档的 operation/method/path 集合必须与契约源完整一致。
-
-## Client Contract Dependencies
-
-前端、扩展和 Flutter 只声明消费关系：
-
-```json
-{
-  "operation_id": "createExport",
-  "method": "POST",
-  "path": "/api/exports",
-  "request_fields_used": ["format", "filters"],
-  "response_fields_used": ["id", "status"]
-}
-```
-
-主会话逐项校验：
-
-- `operation_id` 存在且唯一。
-- method/path 与后端摘要一致。
-- `request_fields_used`、`response_fields_used` 分别是后端字段集合的子集。
-- 客户端依赖的接口调用方包含对应端。
-
-任一校验失败都必须重新调度客户端设计；涉及产品语义时再升级为用户裁决。
-
-## Self Check
-
-`self_check` 必须存在。只要任一布尔值为 false 或 `unresolved_placeholders > 0`，主会话就把结果视为 `partial`，不得进入合并。
+contract_summary / contract_dependencies 每项含 id、source（项目内唯一契约路径与章节）、description。生产者声明契约，消费者引用相同 id 和 source；接口、消息、文件格式等具体结构由项目规范确定，不预设 HTTP。skill 汇总时核对唯一来源与消费一致性；无跨模块契约时两数组为空并写明不适用原因。
 
 ## Design State（`.ai/design/<feature>/.state.json`）
 
-`/t-design` 主会话写入 `.ai/design/<feature>/.state.json`（设计 subagent 不写该文件）：
+`.ai/design/<feature>/.state.json`：
 
 ```json
 {
   "status": "in_progress|complete|failed",
-  "applicable_stacks": ["backend", "frontend"],
-  "completed_stacks": ["backend"],
+  "applicable_stacks": ["processor", "adapter"],
+  "completed_stacks": ["processor"],
   "failed_stack": null
 }
 ```
 
-- 适用端取值为 `backend` / `frontend` / `extension` / `flutter` / `shopify`；各端使用独立完成/失败记录，`extension` 与 `frontend` 不能合并状态。`shopify` 端由 `shopify.md` 分端文档承载（`shopify-app` 与 `shopify-extension` 两个 phase 共用同一分端设计，不拆两份状态）。
-- 调度前写 `in_progress`；每个端 `task_completion.status=success` 后记入 `completed_stacks`；无法恢复时写 `failed` 和 `failed_stack`。
-- 主文档、分端文档、决策闭合扫描和结构校验全部通过后写 `complete`。
-- `/t-super-run`、`/t-task` 和 `/t-design-check` 遇到非 `complete` 状态或状态文件缺失时停止，提示运行 `/t-design <feature>` 生成完整设计状态。
+保留 stacks 字段名作为结构契约，值改为目标项目真实模块 ID，与主文档 §4.2 完全一致；ID 为稳定 kebab-case，拒绝路径分隔符、点路径和重复值。分模块路径在 §4.2 显式声明，允许同一主文档覆盖小型项目（路径写 `main`）。独立模块文档位于 `.ai/design/<feature>/<module>.md`。
+
+开始生成前写 in_progress；每个模块成功后更新 completed_stacks；无法恢复时写 failed 与 failed_stack。只有全部适用模块、主文档、决策闭合和结构校验通过才写 complete；complete 要求 completed_stacks 与 applicable_stacks 集合相等、failed_stack=null。
+
+下游遇到缺失、损坏、非 complete 或集合不一致的状态必须停止并提示恢复 `/t-design <feature>`。重复执行复用有效产物，只重做受影响模块；旧领域状态不自动迁移，保留后重新规划。

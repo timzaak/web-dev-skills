@@ -1,7 +1,7 @@
 # Demo 选择器与 Page Object 编写规范
 
 **定位**：本文件是 Demo/E2E 选择器策略与 Page Object Model (POM) 的唯一主规范。
-**适用对象**：web-demo-dev、frontend-dev、测试维护人员。
+**适用对象**：web-demo-dev、project-dev、测试维护人员。
 
 ## 1. 复杂度决策（MANDATORY）
 

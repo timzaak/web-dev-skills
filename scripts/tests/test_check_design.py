@@ -9,50 +9,112 @@ import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 
-
-REPO_ROOT = Path(__file__).resolve().parents[2]
-SCRIPT = REPO_ROOT / "scripts" / "check-design.py"
-SPEC = importlib.util.spec_from_file_location("check_design", SCRIPT)
-assert SPEC and SPEC.loader
+SPEC = importlib.util.spec_from_file_location("check_design", Path(__file__).resolve().parents[1] / "check-design.py")
 checker = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = checker
 SPEC.loader.exec_module(checker)
 
 
-def write(path: Path, content: str) -> None:
+def write(path, content):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(content.strip() + "\n", encoding="utf-8")
+    path.write_text(content, encoding="utf-8")
 
 
-def main_doc(stack: str = "frontend", status: str = "适用") -> str:
-    return f"""
-# Sample 技术设计（主文档）
-## 1. 需求概述
-## 2. 需求来源
-### 2.4 决策追踪
-### 2.5 设计覆盖矩阵
-| Requirement / Story ID | 设计落点 | 契约/组件 | 测试与验收 | 文件影响 |
-|---|---|---|---|---|
-| REQ-001 | backend §4 | createExport | cargo test | src/new.rs |
-## 3. 现有实现分析
-## 4. 总体方案
-### 4.2 交付端范围
-| 端 | 分端设计文档 | 状态 |
-|---|---|---|
-| backend | backend.md | 适用 |
-| {stack} | {stack}.md | {status} |
-### 4.3 跨端契约（API 契约摘要）
-| Operation ID | 方法 | 路径 | 用途 | 调用方 |
-|---|---|---|---|---|
-| createExport | POST | /api/exports | create | {stack} |
-## 6. 测试与验收策略
-## 7. 风险与验证动作
-## 8. 文件影响范围（全量汇总）
-| 文件 | 操作 | 说明 | 来源分端 |
-|---|---|---|---|
-| src/new.rs | CREATE | adjacent to src/lib.rs | backend |
-| web/new.ts | CREATE | adjacent to web/index.ts | {stack} |
+class DesignValidationTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        (self.root / "src").mkdir()
+        self.main = self.root / ".ai/design/sample.md"
+        self.content = "\n".join(checker.MAIN_HEADINGS)
+        self.content = self.content.replace("### 2.5 设计覆盖矩阵", """### 2.5 设计覆盖矩阵
+| Requirement | Design | Contract | Validation | Impact |
+| --- | --- | --- | --- | --- |
+| REQ-1 | §4 | none | actual project command | src/job.py |
+""")
+        self.content = self.content.replace("### 4.2 交付端范围", """### 4.2 交付端范围
+| 模块 ID | 文档 | 状态 |
+| --- | --- | --- |
+| processor | processor.md | 适用 |
+""")
+        self.content = self.content.replace("### 4.3 跨端契约", "### 4.3 跨端契约\n不适用：独立处理器，不消费公共契约。")
+        self.content += """
+| 文件 | 操作 | 说明 | 来源 |
+| --- | --- | --- | --- |
+| src/job.py | CREATE | existing src | processor |
 """
+        write(self.main, self.content)
+        self.module = self.main.with_suffix("") / "processor.md"
+        write(self.module, """# Processor
+## 8. 文件影响范围
+| 文件 | 操作 | 说明 |
+| --- | --- | --- |
+| src/job.py | CREATE | existing src |
+""")
+        self.state = self.module.parent / ".state.json"
+        self.valid_state = dict(status="complete", applicable_stacks=["processor"], completed_stacks=["processor"], failed_stack=None)
+        write(self.state, json.dumps(self.valid_state))
+
+    def codes(self, complete=False):
+        return {f.code for f in checker.validate(self.main, self.root, complete)}
+
+    def test_custom_module_and_complete_state(self):
+        self.assertEqual(self.codes(True), set())
+        self.assertEqual(checker.design_documents(self.main), [self.main, self.module])
+
+    def test_module_named_main_still_aggregates_separate_document(self):
+        write(self.main, self.content.replace("processor", "main"))
+        write(self.module.parent / "main.md", self.module.read_text(encoding="utf-8").replace("src/job.py", "src/other.py"))
+        self.assertIn("IMPACT_NOT_AGGREGATED", self.codes())
+
+    def test_small_project_can_keep_design_in_main(self):
+        write(self.main, self.content.replace("processor.md", "main"))
+        self.assertEqual(self.codes(True), set())
+        self.assertEqual(checker.design_documents(self.main), [self.main])
+
+    def test_missing_module_and_unaggregated_impacts(self):
+        self.module.unlink()
+        self.assertIn("MODULE_DOC_MISSING", self.codes())
+        write(self.module, """## 8. 文件影响范围
+| 文件 | 操作 |
+| --- | --- |
+| src/other.py | CREATE |
+""")
+        self.assertIn("IMPACT_NOT_AGGREGATED", self.codes())
+
+    def test_invalid_scope_is_rejected(self):
+        for row in ("| ../escape | ../escape.md | 适用 |", "| processor | processor.md | 待定 |",
+                    "| processor | processor.md | 适用 |\n| processor | main | 适用 |"):
+            with self.subTest(row=row):
+                write(self.main, self.content.replace("| processor | processor.md | 适用 |", row))
+                self.assertIn("DELIVERY_SCOPE_INVALID", self.codes())
+
+    def test_state_mismatch_and_malformed_json_are_rejected(self):
+        for state in ([], {}, dict(self.valid_state, completed_stacks=[]), dict(self.valid_state, applicable_stacks=[False]),
+                      dict(self.valid_state, failed_stack="processor"), dict(self.valid_state, status="in_progress")):
+            with self.subTest(state=state):
+                write(self.state, json.dumps(state))
+                self.assertTrue(self.codes(True))
+        write(self.state, "{broken")
+        self.assertIn("DESIGN_STATE_INVALID", self.codes(True))
+
+    def test_paths_and_skill_directory_exception(self):
+        self.assertTrue(checker.validate_path(self.root, self.main, "../outside.py", "CREATE"))
+        self.assertTrue(checker.validate_path(self.root, self.main, "absent/job.py", "CREATE"))
+        self.assertTrue(checker.validate_path(self.root, self.main, "src/missing.py", "DELETE"))
+        self.assertEqual(checker.validate_path(self.root, self.main, ".claude/skills/new/SKILL.md", "CREATE"), [])
+
+    def test_cli_json_and_missing_source_failure(self):
+        output = io.StringIO()
+        with redirect_stdout(output):
+            code = checker.main([str(self.main), "--repo-root", str(self.root), "--require-complete", "--json"])
+        result = json.loads(output.getvalue())
+        self.assertEqual(code, 0)
+        self.assertEqual(len(result["design_documents"]), 2)
+        self.main.unlink()
+        self.assertIn("DESIGN_DOC_MISSING", self.codes(True))
+
 
 
 BACKEND = """
@@ -69,229 +131,126 @@ BACKEND = """
 | src/new.rs | CREATE | adjacent to src/lib.rs |
 """
 
-FRONTEND = """
-# Frontend
-## 4. 用户体验流
-### 5.3 页面结构 / 线框说明
-### 6.1 API 依赖（只引用契约源）
-| Operation ID | 方法 | 路径 | 使用的请求字段 | 使用的响应字段 | 用途 |
-|---|---|---|---|---|---|
-| createExport | POST | /api/exports | format | id | create |
-## 9. 详细设计（前端最小实现映射）
-## 11. 文件影响范围（前端文件）
-| 文件 | 操作 | 说明 |
-|---|---|---|
-| web/new.ts | CREATE | adjacent to web/index.ts |
-"""
-
-SHOPIFY_MAIN = """
-# Sample Shopify 技术设计（主文档）
+PI_MAIN = """
+# Sample pi 技术设计（主文档）
 ## 1. 需求概述
 ## 2. 需求来源
 ### 2.4 决策追踪
 ### 2.5 设计覆盖矩阵
 | Requirement / Story ID | 设计落点 | 契约/组件 | 测试与验收 | 文件影响 |
 |---|---|---|---|---|
-| REQ-001 | shopify §5 | getCampaigns | npm run test | app/routes/proxy.ts |
+| REQ-001 | pi §4 | summarize_tests | npm run test:run | extensions/summarize-tests.ts |
 ## 3. 现有实现分析
 ## 4. 总体方案
 ### 4.2 交付端范围
 | 端 | 分端设计文档 | 状态 |
 |---|---|---|
-| backend | backend.md | 不适用（无独立后端） |
-| frontend | frontend.md | 不适用 |
-| shopify | shopify.md | 适用 |
+| backend | backend.md | 不适用（无后端） |
+| pi | pi.md | 适用 |
 ### 4.3 跨端契约（API 契约摘要）
-| Operation ID | 方法 | 路径 | 用途 | 调用方 |
-|---|---|---|---|---|
-| getCampaigns | GET | /apps/campaign/campaigns | list | storefront |
+- 契约源: 不适用：pi 扩展不消费后端 API
 ## 6. 测试与验收策略
 ## 7. 风险与验证动作
 ## 8. 文件影响范围（全量汇总）
 | 文件 | 操作 | 说明 | 来源分端 |
 |---|---|---|---|
-| app/routes/proxy.ts | CREATE | app proxy route | shopify |
+| extensions/summarize-tests.ts | CREATE | 汇总测试结果的工具 | pi |
 """
 
-SHOPIFY_STACK = """
-# Shopify 分端设计
+PI_STACK = """
+# pi 分端设计
 ## 1. 目标与范围
 ## 2. 需求来源与决策追踪
 ## 3. 现有实现分析
-## 4. 数据模型
-## 5. 契约设计（app proxy / internal API）
-| Operation ID | 方法 | 路径 | 请求字段 | 响应字段 | 错误行为 | 调用方 |
-|---|---|---|---|---|---|---|
-| getCampaigns | GET | /apps/campaign/campaigns | - | items | 401 | storefront |
-## 6. admin 嵌入页
-## 7. 扩展交付（extensions/）
-## 8. 测试与验收
-## 9. 风险与验证动作
-## 10. 文件影响范围（Shopify 文件）
-| 文件 | 操作 | 归属 phase | 说明 |
-|---|---|---|---|
-| app/routes/proxy.ts | CREATE | shopify-app | app proxy route |
+## 4. 扩展入口与工具契约
+## 5. 命令、事件钩子与阻塞语义
+## 6. 状态与持久化
+## 7. UI 与运行模式
+## 8. Provider、MCP、依赖与清单
+### 8.1 API 依赖
+- 契约源：不适用：无后端
+## 9. Skills 交付（适用时）
+## 10. 测试与验收
+## 11. 风险与验证动作
+## 12. 文件影响范围（pi 文件）
+| 文件 | 操作 | 说明 |
+|---|---|---|
+| extensions/summarize-tests.ts | CREATE | 汇总测试结果的工具 |
 """
 
 
-class DesignValidationTests(unittest.TestCase):
-    def make_design(self, root: Path, stack: str = "frontend", child_content: str = FRONTEND) -> Path:
-        (root / "src").mkdir(exist_ok=True)
-        (root / "web").mkdir(exist_ok=True)
-        (root / "src/lib.rs").write_text("", encoding="utf-8")
-        (root / "web/index.ts").write_text("", encoding="utf-8")
+class PiDesignTests(unittest.TestCase):
+    def make_pi_design(self, root: Path, stack_content: str = PI_STACK) -> Path:
+        (root / "extensions").mkdir(parents=True, exist_ok=True)
         main = root / ".ai/design/sample.md"
-        write(main, main_doc(stack))
-        write(root / ".ai/design/sample/backend.md", BACKEND.replace("frontend", stack))
-        write(root / f".ai/design/sample/{stack}.md", child_content)
+        write(main, PI_MAIN)
+        write(main.with_suffix("") / "pi.md", stack_content)
         return main
 
-    def test_valid_design_and_json_cli(self) -> None:
+    def test_pi_only_design_passes(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            main = self.make_design(root)
+            main = self.make_pi_design(root)
             self.assertEqual(checker.validate(main, root), [])
-            output = io.StringIO()
-            with redirect_stdout(output):
-                code = checker.main([str(main), "--repo-root", str(root), "--json"])
-            self.assertEqual(code, 0)
-            self.assertEqual(
-                json.loads(output.getvalue())["design_documents"],
-                [".ai/design/sample.md", ".ai/design/sample/backend.md", ".ai/design/sample/frontend.md"],
-            )
+            self.assertIn(main.with_suffix("") / "pi.md", checker.design_documents(main))
 
-    def test_core_structural_violations(self) -> None:
-        cases = [
-            ("missing_stack_doc", lambda r, m: (r / ".ai/design/sample/frontend.md").unlink(), "STACK_DOC_MISSING"),
-            (
-                "contract_mismatch",
-                lambda r, m: write(r / ".ai/design/sample/frontend.md", FRONTEND.replace("/api/exports", "/api/wrong")),
-                "CONTRACT_SIGNATURE_MISMATCH",
-            ),
-            (
-                "create_parent_missing",
-                lambda r, m: (
-                    write(m, m.read_text(encoding="utf-8").replace("src/new.rs", "missing/new.rs")),
-                    write(r / ".ai/design/sample/backend.md", BACKEND.replace("src/new.rs", "missing/new.rs")),
-                ),
-                "CREATE_PARENT_MISSING",
-            ),
-            (
-                "impact_not_aggregated",
-                lambda r, m: write(r / ".ai/design/sample/backend.md", BACKEND.replace("src/new.rs", "src/other.rs")),
-                "IMPACT_NOT_AGGREGATED",
-            ),
-        ]
-        for label, mutate, expected in cases:
-            with self.subTest(case=label), tempfile.TemporaryDirectory() as temp:
-                root = Path(temp)
-                main = self.make_design(root)
-                mutate(root, main)
-                self.assertIn(expected, {f.code for f in checker.validate(main, root)})
-
-    def test_require_complete_state_gate(self) -> None:
+    def test_first_project_skill_can_create_its_directory_without_a_package(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            main = self.make_design(root)
-            state = root / ".ai/design/sample/.state.json"
-            self.assertIn("DESIGN_GENERATION_INCOMPLETE", {f.code for f in checker.validate(main, root, require_complete=True)})
-            write(state, '{"status":"in_progress"}')
+            main = self.make_pi_design(root)
+            path = ".pi/skills/review/SKILL.md"
+            write(main, PI_MAIN.replace("extensions/summarize-tests.ts", path))
+            write(main.with_suffix("") / "pi.md", PI_STACK.replace("extensions/summarize-tests.ts", path))
+            self.assertFalse((root / "package.json").exists())
+            self.assertFalse((root / ".pi").exists())
             self.assertEqual(checker.validate(main, root), [])
-            self.assertIn("DESIGN_GENERATION_INCOMPLETE", {f.code for f in checker.validate(main, root, require_complete=True)})
-            write(state, '{"status":"complete"}')
-            self.assertEqual(checker.validate(main, root, require_complete=True), [])
 
-    def test_flutter_and_extension_stacks(self) -> None:
-        flutter_doc = """
-## 4. 用户体验流
-### 6.1 API 依赖（只引用契约源）
-| Operation ID | 方法 | 路径 |
-|---|---|---|
-| createExport | POST | /api/exports |
-## 10. 详细设计（Flutter 最小实现映射）
-## 12. 文件影响范围（Flutter 文件）
-| 文件 | 操作 | 说明 |
-|---|---|---|
-| web/new.ts | CREATE | test fixture path |
-"""
-        extension_doc = """
-## 4. 入口与交互
-## 5. 权限与上下文
-## 6. 消息与存储
-### 6.1 API 依赖
-| Operation ID | 方法 | 路径 |
-|---|---|---|
-| createExport | POST | /api/exports |
-## 7. 测试与验收
-## 9. 文件影响范围（扩展文件）
-| 文件 | 操作 | 说明 |
-|---|---|---|
-| web/new.ts | CREATE | extension entry |
-"""
+    def test_pi_skill_directory_exception_does_not_allow_other_paths_or_escape(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            main = self.make_design(root, "flutter", flutter_doc)
-            self.assertEqual(checker.validate(main, root), [])
-            write(
-                main.with_suffix("") / "flutter.md",
-                flutter_doc.replace("## 10. 详细设计", "## 12. 详细设计").replace("## 12. 文件影响范围", "## 14. 文件影响范围"),
-            )
-            self.assertEqual(checker.validate(main, root), [])
+            self.assertEqual(checker.validate_path(root, root / "pi.md", ".pi/skills/review/scripts/run.py", "CREATE"), [])
+            for path, code in ((".pi/extensions/new/tool.ts", "CREATE_PARENT_MISSING"), (".pi/skills/../extensions/new.ts", "CREATE_PARENT_MISSING"), (".pi/skills/../../../outside/SKILL.md", "IMPACT_PATH_OUTSIDE_REPO")):
+                self.assertIn(code, {f.code for f in checker.validate_path(root, root / "pi.md", path, "CREATE")})
 
+    def test_pi_missing_heading_fails(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            main = self.make_design(root, "extension", extension_doc)
-            self.assertEqual(checker.validate(main, root), [])
-            self.assertIn(main.with_suffix("") / "extension.md", checker.design_documents(main))
+            broken = PI_STACK.replace("## 4. 扩展入口与工具契约", "## 4. 工具")
+            main = self.make_pi_design(root, broken)
+            self.assertIn("STACK_HEADING_MISSING", {f.code for f in checker.validate(main, root)})
 
-    def test_shopify_contract_source_and_no_api_rules(self) -> None:
+    def test_pi_impact_rows_must_aggregate_into_main(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            (root / "app" / "routes").mkdir(parents=True)
-            (root / "web").mkdir()
-            main = root / ".ai/design/sample.md"
-            stack = main.with_suffix("") / "shopify.md"
-            write(main, SHOPIFY_MAIN)
-            write(stack, SHOPIFY_STACK)
-            self.assertEqual(checker.validate(main, root), [])
+            main = self.make_pi_design(root, PI_STACK.replace("extensions/summarize-tests.ts", "extensions/other.ts"))
+            self.assertIn("IMPACT_NOT_AGGREGATED", {f.code for f in checker.validate(main, root)})
 
-            # Client dependency validated against shopify.md as contract source
+    def test_pi_api_dependency_is_checked_against_backend_contract(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "src").mkdir()
+            (root / "src/lib.rs").write_text("", encoding="utf-8")
+            main = self.make_pi_design(root)
             write(
                 main,
-                SHOPIFY_MAIN.replace("| frontend | frontend.md | 不适用 |", "| frontend | frontend.md | 适用 |")
-                + "| web/new.ts | CREATE | frontend client | frontend |\n",
+                PI_MAIN.replace("| backend | backend.md | 不适用（无后端） |", "| backend | backend.md | 适用 |")
+                .replace(
+                    "- 契约源: 不适用：pi 扩展不消费后端 API",
+                    "| Operation ID | 方法 | 路径 | 用途 | 调用方 |\n|---|---|---|---|---|\n| createExport | POST | /api/exports | create | pi |",
+                )
+                + "| src/new.rs | CREATE | adjacent to src/lib.rs | backend |\n",
             )
-            client = FRONTEND.replace("createExport", "getCampaigns").replace("POST", "GET").replace("/api/exports", "/apps/campaign/campaigns")
-            write(main.with_suffix("") / "frontend.md", client)
+            write(main.with_suffix("") / "backend.md", BACKEND)
+            dependency = (
+                "| Operation ID | 方法 | 路径 | 使用的请求字段 | 使用的响应字段 | 用途 |\n"
+                "|---|---|---|---|---|---|\n"
+                "| createExport | POST | /api/exports | format | id | 汇总导出 |"
+            )
+            stack = PI_STACK.replace("- 契约源：不适用：无后端", dependency)
+            write(main.with_suffix("") / "pi.md", stack)
             self.assertEqual(checker.validate(main, root), [])
-            write(main.with_suffix("") / "frontend.md", client.replace("/apps/campaign/campaigns", "/wrong"))
+            write(main.with_suffix("") / "pi.md", stack.replace("/api/exports | format", "/api/wrong | format"))
             self.assertIn("CONTRACT_SIGNATURE_MISMATCH", {f.code for f in checker.validate(main, root)})
-            (main.with_suffix("") / "frontend.md").unlink()
-
-            # Contract/heading failure modes
-            for m_txt, s_txt, expected in (
-                (SHOPIFY_MAIN, SHOPIFY_STACK.replace("/apps/campaign/campaigns", "/wrong"), "MAIN_CONTRACT_MISMATCH"),
-                (SHOPIFY_MAIN, SHOPIFY_STACK.replace("| getCampaigns | GET | /apps/campaign/campaigns | - | items | 401 | storefront |\n", ""), "SHOPIFY_CONTRACT_EMPTY"),
-                (SHOPIFY_MAIN, SHOPIFY_STACK.replace("## 8. 测试与验收", "## 8. 测试"), "STACK_HEADING_MISSING"),
-                (SHOPIFY_MAIN.replace("| getCampaigns | GET | /apps/campaign/campaigns | list | storefront |\n", ""), SHOPIFY_STACK, "MAIN_CONTRACT_MISMATCH"),
-            ):
-                with self.subTest(expected=expected):
-                    write(main, m_txt)
-                    write(stack, s_txt)
-                    self.assertIn(expected, {f.code for f in checker.validate(main, root)})
-
-            # No-API feature requires explicit reason in both documents
-            reason = "不适用：仅修改静态 block 展示，不新增、修改或消费接口。\n"
-            no_api_main = SHOPIFY_MAIN.replace("| getCampaigns | GET | /apps/campaign/campaigns | list | storefront |\n", reason)
-            no_api_stack = SHOPIFY_STACK.replace("| getCampaigns | GET | /apps/campaign/campaigns | - | items | 401 | storefront |\n", reason)
-            write(main, no_api_main)
-            write(stack, no_api_stack)
-            self.assertEqual(checker.validate(main, root), [])
-            write(main, no_api_main.replace(reason, ""))
-            self.assertIn("MAIN_CONTRACT_EMPTY", {f.code for f in checker.validate(main, root)})
-            write(main, no_api_main)
-            write(stack, no_api_stack.replace(reason, "不适用\n"))
-            self.assertIn("SHOPIFY_CONTRACT_EMPTY", {f.code for f in checker.validate(main, root)})
 
 
 if __name__ == "__main__":

@@ -69,9 +69,18 @@ See [Install Context7](#install-context7) below. Context7 is a `requiredMcpServe
 | --- | --- |
 | `/t-tools:t-prd user-management` | `/t-tool t-prd user-management` |
 | `/t-tools:t-prd-check user-management` | `/t-tool t-prd-check user-management` |
-| `/t-tools:t-super-run user-management --phase backend` | `/t-tool t-super-run user-management --phase backend` |
+| `/t-tools:t-super-run user-management --phase implementation` | `/t-tool t-super-run user-management --phase implementation` |
 
 Running `/t-tool` with no argument lists every sub-skill under the repo's `skills/`.
+
+## Project-Level Mapping Configuration
+
+Running `/t-tools:t-init` (or the global `/t-tool t-init`) writes only two minimal configuration files into the target project and no longer generates `.agents/skills/t-tool/`, `.claude/skills/t-tool/`, or `.agents/guides/index.md`:
+
+- `.agents/t-tools.json` (committed, no machine-specific absolute paths): declares which `guides/` and `protocols/` files apply to the project by topic/stage using `source:` / `local:` relative paths, with support for project-local guide overrides and guide/protocol appends.
+- `.agents/t-tools-source.json` (gitignored, per machine): records the local `t-tools` clone path and `revision`. Source root resolution order is `${CLAUDE_PLUGIN_ROOT}` → `T_TOOLS_ROOT` environment variable → `.agents/t-tools-source.json`.
+
+Cross-tool invocation relies on the global `~/.agents/skills/t-tool/SKILL.md` dispatcher described above. See [project-routing-contract.md](/protocols/project-routing-contract.md) for the schema, shared-protocol protection rules, and the `scripts/resolve-project-config.py` validator.
 
 ## Working Directory Convention
 
@@ -119,7 +128,6 @@ After configuring, restart the client and trigger one library-docs lookup in a s
 
 ## Verification
 
-When extension development requires the user's current browser, follow the [live Chrome debugging guide](${CLAUDE_PLUGIN_ROOT}/guides/extension/live-browser.md) to configure Chrome DevTools MCP with `--autoConnect`. That guide maintains the shared setup for Codex, ZCode, and Claude Code. Then verify tool availability in the actual executing role and identify the target tab; successful dispatcher or Context7 checks do not establish browser connectivity.
 
 After the three steps above, run from any target project directory:
 

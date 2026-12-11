@@ -19,24 +19,14 @@ PRD、用户故事和 Demo 描述声明与实现事实的一致性检查规则�
 
 ## 实现事实定位
 
-按目标项目真实结构定位实现，不假定固定目录。按交付端组织检查对象与证据定位：
+按目标项目真实结构定位实现，不假定固定目录，不按语言或框架猜测。交付端取值以 `${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md` 的 Phases 为准，按交付端组织检查对象与证据定位：
 
 | 交付端 | 一致性对象 | 证据定位 |
 | --- | --- | --- |
-| backend | PRD 能力边界、数据模型、验证规则、权限、业务逻辑 | 后端领域 / HTTP / 基础设施目录 |
-| frontend | 页面、组件、交互、权限可见性与 PRD / 用户故事 | frontend 页面、组件、路由、查询/变更 |
-| extension | 入口、消息、存储、权限与 PRD / 用户故事 | WXT / Chrome MV3 入口、消息、存储和 manifest 权限 |
-| miniapp | 页面、平台能力与 PRD / 用户故事 | 小程序页面和平台能力调用 |
-| flutter | View、状态、数据层与 PRD / 用户故事 | Flutter View、Riverpod 状态、数据层 |
-| shopify-app | 数据模型、admin 嵌入页、app proxy、internal API 与 PRD / 用户故事 | Shopify App 本体工程（`shopify.app.toml` 所在工程的数据模型、路由、admin 嵌入页、app proxy / internal 路由） |
-| shopify-extension | theme app extension / customer account UI extension 能力与 PRD / 用户故事 | `extensions/` 目录（liquid、blocks、UI extension 代码） |
-| web-demo / extension-demo / flutter-demo | 用户故事、场景映射、断言与实际覆盖事实 | `demo/e2e/**/*.e2e.ts`、`demo/e2e/extension/**/*.e2e.ts` 或 `patrol_test/**/*_test.dart` 中的场景、注释、断言和日志 |
+| implementation | 真实模块的能力、约束、状态、权限与业务规则 | 项目实际实现与测试入口 |
+| web-demo | 用户故事、场景映射、断言与实际覆盖事实 | `demo/e2e/**/*.e2e.ts` 中的场景、注释、断言和当次运行日志 |
 
-若目标项目采用常见 Rust + Axum 布局，后端可优先检查：
-
-- Domain：`backend/**/src/**/[module]*/`、实体、服务、策略和领域规则。
-- HTTP/API：路由注册、handler、DTO、validator、OpenAPI 注解。
-- Infrastructure：repository、外部集成、持久化约束和事务边界。
+从项目 AGENTS.md、实际代码、配置、测试与运行日志定位模块、契约、数据约束、流程与依赖。每个检查模块必须能回连本轮有效需求，缺少依据记录输入限制，不凭空推断业务规则。
 
 ## 差异分级
 

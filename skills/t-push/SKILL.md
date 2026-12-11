@@ -31,7 +31,7 @@ uv run ${CLAUDE_PLUGIN_ROOT}/scripts/push.py --ci-session "<本次 t-push sessio
 
 session 规则只说一次：同一次 `/t-push` 执行内（含 CI 失败后 AI 修复重跑与中断恢复）复用同一 session id；新的 `/t-push` 执行必须生成新 session id，避免复用上一次的区域通过缓存。`--force-checks` 忽略当前 session 的 CI 缓存。
 
-脚本负责：检测 backend/frontend/extension/demo/shopify 变更范围并为受影响区域并发运行本地 CI；按 session 记录每个区域通过 CI 时的 diff 指纹，重跑时已通过且 diff 未变的区域直接跳过；CI 全部通过后执行 `git add -A`、`git commit` 和推送目标分支。无 diff 时仍核对并补推现有 commit。未提交变更需要 `--message`。
+脚本负责：检测 项目与 Demo 变更范围并为受影响区域并发运行本地 CI（区域 CI 内容见 CI Rules）；按 session 记录每个区域通过 CI 时的 diff 指纹，重跑时已通过且 diff 未变的区域直接跳过；CI 全部通过后执行 `git add -A`、`git commit` 和推送目标分支。无 diff 时仍核对并补推现有 commit。未提交变更需要 `--message`。
 
 ## Commit Message 规范
 
@@ -43,12 +43,11 @@ session 规则只说一次：同一次 `/t-push` 执行内（含 CI 失败后 AI
 
 ## CI Rules
 
-- Backend 变更：`cargo clippy --fix --allow-dirty --allow-staged --all-targets --all-features -- -D warnings`、`cargo fmt --all`，再以不带 `--fix` 的 `cargo clippy --all-targets --all-features -- -D warnings` 终验。
-- Frontend 变更：`npm run lint`、`npm run format:check`（不存在时跳过）、`npm run type-check`。
-- Demo 变更：`npm run lint` 和 `npm run type-check`。
-- Extension 变更：`npm run lint`（不存在时跳过）和类型检查（兼容 `compile` / `type-check`，且不能缺失）。
-- Shopify 变更（项目根存在 `shopify.app.toml` 时，除 `demo/` 外的全部变更）：按 `${CLAUDE_PLUGIN_ROOT}/guides/shopify/quality.md` 的 push 门禁执行，类型检查兼容 `typecheck` / `type-check` 且不能缺失；存在 Shopify 扩展配置时必须覆盖扩展构建。
-- 无 backend/frontend/extension/demo/shopify 变更时跳过本地 CI，直接进入 commit/push。
+- 项目变更（demo/、pi、.ai/ 以外）：运行目标项目 scripts/ci.py，脚本内部调用项目真实门禁；入口缺失或失败时停止，不静默跳过。
+- demo/ 变更：在 demo/ 运行 npm run lint 与 npm run type-check；项目共享输入变化且存在 Demo 时同样重验 Demo。
+- pi 变更：按 `${CLAUDE_PLUGIN_ROOT}/protocols/pi-project-contract.md` 识别独立包（含无清单约定目录包）与项目级 `.pi/` 资源；按实际变更选择本地门禁（lint/type-check/build 等包脚本），纯文档/skill/prompt/theme 文本不强制类型检查，代码与相关配置不能跳过必要检查。运行时与 skill 行为证据仍按 `${CLAUDE_PLUGIN_ROOT}/guides/pi/testing.md` 由 accept 核对。
+- 只有 .ai/ 工作流产物变化时可无 CI；无 diff 时仍按下述恢复契约核对并补推现有 commit。
+- 缓存指纹覆盖项目源码、配置与 CI 入口；同一 session 输入变化使缓存失效。
 
 ## 工作区指纹、提交及恢复契约
 

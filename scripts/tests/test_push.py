@@ -35,6 +35,9 @@ class PushRecoveryTests(unittest.TestCase):
         self.command("git", "config", "core.hooksPath", str(Path(temporary.name) / "no-hooks"))
         self.source = self.root / "sample.txt"
         self.source.write_text("base\n", encoding="utf-8")
+        ci = self.root / "scripts" / "ci.py"
+        ci.parent.mkdir()
+        ci.write_text("print('project checks passed')\n", encoding="utf-8")
         self.command("git", "add", ".")
         self.command("git", "commit", "-m", "base")
         self.command("git", "remote", "add", "origin", str(self.remote))
@@ -173,107 +176,163 @@ class PushRecoveryTests(unittest.TestCase):
         self.assertIn("Commit hooks changed", output)
         self.assertEqual(self.remote_head(), self.base_head)
 
-    def write_extension(self, type_check: str) -> None:
-        package = self.root / "extension" / "package.json"
-        package.parent.mkdir(parents=True, exist_ok=True)
-        package.write_text(json.dumps({"scripts": {"compile": type_check}}), encoding="utf-8")
 
-    def test_extension_only_change_is_type_checked_before_commit(self) -> None:
-        self.write_extension('node -e "process.exit(1)"')
-        (self.root / "extension" / "entry.ts").write_text("export const entry = 1\n", encoding="utf-8")
-        code, output = self.run_script()
-        self.assertEqual(code, 1, output)
-        self.assertIn("Extension type check failed", output)
-        self.assertEqual((push.current_head(), self.remote_head()), (self.base_head, self.base_head))
-
-        self.write_extension('node -e "process.exit(0)"')
-        code, output = self.run_script()
-        self.assertEqual(code, 0, output)
-        self.assertEqual(self.remote_head(), push.current_head())
-
-
-class ShopifyAreaTests(unittest.TestCase):
-    def setUp(self) -> None:
-        temporary = tempfile.TemporaryDirectory(prefix="t-tools-push-shopify-")
+class ProjectAreaTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
-        self.addCleanup(patch.stopall)
-        patch.object(push, "REPO_ROOT", self.root).start()
+        patcher = patch.object(push, "REPO_ROOT", self.root)
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
-    def configure_app(self, scripts: dict[str, str], *, extension: bool = False) -> None:
-        (self.root / "shopify.app.toml").write_text('name = "x"\n', encoding="utf-8")
-        (self.root / "package.json").write_text(json.dumps({"scripts": scripts}), encoding="utf-8")
-        if extension:
-            path = self.root / "extensions/theme/shopify.extension.toml"
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text('type = "theme"\n', encoding="utf-8")
+    def test_any_project_layout_requires_ci(self):
+        self.assertEqual(push.detect_areas(["src/main.py", "README.md"]), {"project"})
+        self.assertEqual(push.detect_areas([".ai/state.json"]), set())
+        with self.assertRaisesRegex(RuntimeError, "scripts/ci.py"):
+            push.project_steps()
 
-    def test_area_detection_depends_on_app_toml_and_isolates_demo(self) -> None:
-        self.assertEqual(push.detect_areas(["README.md", "app/routes/x.tsx"]), set())
-        (self.root / "shopify.app.toml").write_text('name = "x"\n', encoding="utf-8")
+    def test_shared_project_changes_recheck_demo(self):
+        package = self.root / "demo/package.json"
+        package.parent.mkdir()
+        package.write_text('{"scripts":{}}', encoding="utf-8")
+        self.assertEqual(push.detect_areas(["config.toml"]), {"project", "demo"})
         self.assertEqual(push.detect_areas(["demo/e2e/smoke.e2e.ts"]), {"demo"})
-        self.assertEqual(
-            push.detect_areas(["demo/e2e/a.e2e.ts", "app/routes/x.tsx", "extensions/theme/blocks.liquid"]),
-            {"demo", "shopify"},
-        )
+        self.assertEqual(push.area_pathspecs("project"), push.area_pathspecs("demo"))
 
-    def test_shopify_steps_validation_and_extension_cli_build(self) -> None:
-        with self.assertRaises(RuntimeError):
-            push.shopify_steps()
-
-        for missing_label, scripts, extension, err in (
-            ("missing_typecheck", {"build": "react-router build"}, False, "typecheck"),
-            ("missing_build", {"typecheck": "tsc --noEmit"}, False, "build"),
-            ("missing_shopify_cli", {"typecheck": "tsc --noEmit", "build": "react-router build"}, True, "shopify"),
-        ):
-            with self.subTest(case=missing_label):
-                self.configure_app(scripts, extension=extension)
-                with self.assertRaisesRegex(RuntimeError, err):
-                    push.shopify_steps()
-
-        for script in ("typecheck", "type-check"):
-            with self.subTest(script=script):
-                self.configure_app({script: "tsc --noEmit", "build": "react-router build", "shopify": "shopify"}, extension=True)
-                steps = push.shopify_steps()
-                self.assertEqual([s.command[1:] for s in steps], [["run", script], ["run", "build"], ["run", "shopify", "--", "app", "build"]])
+    def test_failed_project_ci_stops_execution(self):
+        script = self.root / "scripts/ci.py"
+        script.parent.mkdir()
+        script.write_text("raise SystemExit(3)\n", encoding="utf-8")
+        with self.assertRaisesRegex(RuntimeError, "exit code 3"):
+            push.run_steps("project", push.project_steps())
 
 
-class ExtensionAreaTests(unittest.TestCase):
+class PiAreaTests(unittest.TestCase):
     def setUp(self) -> None:
-        temporary = tempfile.TemporaryDirectory(prefix="t-tools-push-extension-")
+        temporary = tempfile.TemporaryDirectory(prefix="t-tools-push-pi-")
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
         self.addCleanup(patch.stopall)
         patch.object(push, "REPO_ROOT", self.root).start()
 
-    def configure_extension(self, scripts: dict[str, str]) -> None:
-        package = self.root / "extension" / "package.json"
-        package.parent.mkdir(parents=True, exist_ok=True)
-        package.write_text(json.dumps({"scripts": scripts}), encoding="utf-8")
+    def configure_package(self, scripts: dict[str, str], *, manifest: bool = True, keyword: bool = False) -> None:
+        data: dict[str, object] = {"scripts": scripts}
+        if manifest:
+            data["pi"] = {"extensions": ["./extensions/*.ts"]}
+        if keyword:
+            data["keywords"] = ["pi-package"]
+        (self.root / "package.json").write_text(json.dumps(data), encoding="utf-8")
 
-    def test_area_detection_covers_extension_sources(self) -> None:
+    def test_root_files_map_to_pi_when_manifest_or_keyword_exists(self) -> None:
+        self.configure_package({"type-check": "tsc --noEmit"})
         self.assertEqual(
-            push.detect_areas(["extension/entrypoints/background.ts", "extension/wxt.config.ts", "demo/e2e/extension/a.e2e.ts"]),
-            {"extension", "demo"},
+            push.detect_areas(["package.json", "extensions/hello.ts", "skills/review/SKILL.md"]),
+            {"pi"},
+        )
+        self.configure_package({"type-check": "tsc --noEmit"}, manifest=False, keyword=True)
+        self.assertEqual(push.detect_areas(["extensions/hello.ts"]), {"pi"})
+
+    def test_root_files_fall_back_to_project_without_pi_markers(self) -> None:
+        self.configure_package({"type-check": "tsc --noEmit"}, manifest=False)
+        self.assertEqual(push.detect_areas(["README.md", "src/hello.ts"]), {"project"})
+
+    def test_conventional_resources_and_last_resource_deletion_are_detected(self) -> None:
+        self.configure_package({"type-check": "tsc --noEmit"}, manifest=False)
+        resource = self.root / "extensions/hello.ts"
+        resource.parent.mkdir()
+        resource.write_text("export default () => {};", encoding="utf-8")
+        self.assertEqual(push.detect_areas(["README.md"]), {"pi"})
+        resource.unlink()
+        self.assertEqual(push.detect_areas(["extensions/hello.ts"]), {"pi"})
+        self.assertEqual(push.detect_areas(["README.md"]), {"project"})
+
+    def test_project_resources_without_a_package_are_detected_even_on_deletion(self) -> None:
+        self.assertEqual(push.detect_areas([".pi/extensions/hello.ts"]), {"pi"})
+        self.assertEqual(push.detect_areas([".pi/skills/review/SKILL.md"]), {"pi"})
+        self.assertEqual(push.pi_steps([".pi/skills/review/SKILL.md"]), [])
+        with self.assertRaisesRegex(RuntimeError, "pi code changes require"):
+            push.pi_steps([".pi/extensions/hello.ts"])
+
+    def test_project_resource_config_is_checked_and_workflow_state_is_excluded(self) -> None:
+        (self.root / ".pi/extensions").mkdir(parents=True)
+        self.assertEqual(push.detect_areas(["package.json", ".pi/settings.json"]), {"pi"})
+        self.assertEqual(push.detect_areas([".ai/task/feature/.state.json"]), set())
+
+    def test_demo_files_keep_their_own_area(self) -> None:
+        self.configure_package({"type-check": "tsc --noEmit"})
+        self.assertEqual(
+            push.detect_areas(["demo/e2e/a.e2e.ts", "extensions/hello.ts"]),
+            {"demo", "pi"},
         )
 
-    def test_type_check_script_is_required_and_lint_is_optional(self) -> None:
-        with self.assertRaisesRegex(RuntimeError, "Missing package.json"):
-            push.extension_steps()
+    def test_pi_area_fingerprint_excludes_other_areas(self) -> None:
+        self.assertEqual(push.area_pathspecs("pi"), [".", ":(exclude)demo/", ":(exclude).ai/"])
 
-        for scripts in ({}, {"build": "wxt build"}, {"lint": "eslint ."}):
-            with self.subTest(scripts=scripts):
-                self.configure_extension(scripts)
-                with self.assertRaisesRegex(RuntimeError, "'compile' or 'type-check'"):
-                    push.extension_steps()
+    def test_pi_code_steps_require_checks_but_text_assets_do_not(self) -> None:
+        self.assertEqual(push.pi_steps([".pi/skills/review/SKILL.md"]), [])
+        self.configure_package({"build": "tsc"})
+        with self.assertRaisesRegex(RuntimeError, "type-check"):
+            push.pi_steps(["extensions/tool.ts"])
+        self.configure_package({})
+        self.assertEqual(push.pi_steps(["skills/review/SKILL.md", "prompts/review.md", "themes/dark.json"]), [])
 
-        for script in ("compile", "type-check"):
+    def test_pi_text_diff_skips_types_even_with_an_existing_script(self) -> None:
+        self.configure_package({"type-check": "tsc --noEmit"})
+        self.assertEqual(push.pi_steps(["skills/review/SKILL.md"]), [])
+        self.assertEqual(len(push.pi_steps(["package.json"])), 1)
+        self.configure_package({})
+        self.assertEqual(push.pi_steps(["frontend/src/app.ts", "demo/setup.ts", "skills/review/SKILL.md"]), [])
+
+    def test_pi_code_falls_back_to_existing_compiler_without_installing(self) -> None:
+        self.configure_package({})
+        compiler = self.root / "node_modules/typescript/bin/tsc"
+        compiler.parent.mkdir(parents=True)
+        compiler.write_text("", encoding="utf-8")
+        (self.root / "tsconfig.json").write_text("{}", encoding="utf-8")
+        steps = push.pi_steps(["extensions/tool.ts"])
+        self.assertEqual(steps[0].command[1:], [str(compiler), "--noEmit"])
+        (self.root / "tsconfig.json").unlink()
+        with self.assertRaisesRegex(RuntimeError, "tsconfig.json"):
+            push.pi_steps(["extensions/tool.ts"])
+
+    def test_pi_ci_failure_does_not_cache_a_success_and_retry_reruns(self) -> None:
+        self.configure_package({"type-check": "tsc --noEmit"})
+        with patch.object(push, "load_ci_cache", return_value={}), patch.object(push, "area_fingerprint", return_value="hash"), patch.object(push, "save_ci_cache") as save:
+            with patch.object(push, "run_cmd", return_value=subprocess.CompletedProcess([], 1)):
+                with self.assertRaisesRegex(RuntimeError, "Local CI failed"):
+                    push.run_ci({"pi"}, ci_session="retry", files=["extensions/tool.ts"])
+            save.assert_not_called()
+            with patch.object(push, "run_cmd", return_value=subprocess.CompletedProcess([], 0)) as run:
+                push.run_ci({"pi"}, ci_session="retry", files=["extensions/tool.ts"])
+                run.assert_called_once()
+            self.assertEqual(save.call_args.args[1]["pi"]["status"], "passed")
+
+    def test_pi_unchanged_success_uses_session_cache(self) -> None:
+        with patch.object(push, "load_ci_cache", return_value={"pi": {"status": "passed", "fingerprint": "hash"}}), patch.object(push, "area_fingerprint", return_value="hash"), patch.object(push, "pi_steps") as build:
+            push.run_ci({"pi"}, ci_session="cached", files=["extensions/tool.ts"])
+            build.assert_not_called()
+
+    def test_invalid_manifest_stops_detection_instead_of_skipping_ci(self) -> None:
+        (self.root / "package.json").write_text("{broken", encoding="utf-8")
+        with self.assertRaises(json.JSONDecodeError):
+            push.detect_areas(["extensions/tool.ts"])
+
+    def test_pi_steps_accept_any_type_check_alias_and_optional_lint_build(self) -> None:
+        for script in ("type-check:pi", "typecheck:pi", "type-check", "typecheck", "check"):
             with self.subTest(script=script):
-                self.configure_extension({script: "tsc --noEmit"})
-                self.assertEqual([s.command[1:] for s in push.extension_steps()], [["run", script]])
+                self.configure_package({script: "tsc --noEmit"})
+                steps = push.pi_steps()
+                self.assertEqual([s.command[1:] for s in steps], [["run", script]])
+                self.assertTrue(all(step.cwd == self.root for step in steps))
+        self.configure_package({"lint": "biome check .", "type-check": "tsc --noEmit", "build": "tsc"})
+        steps = push.pi_steps()
+        self.assertEqual([s.command[1:] for s in steps], [["run", "lint"], ["run", "type-check"], ["run", "build"]])
 
-        self.configure_extension({"compile": "tsc --noEmit", "lint": "eslint ."})
-        self.assertEqual([s.command[1:] for s in push.extension_steps()], [["run", "lint"], ["run", "compile"]])
+    def test_pi_specific_check_is_preferred_without_replacing_the_app_check(self) -> None:
+        self.configure_package({"type-check": "tsc -p tsconfig.app.json", "type-check:pi": "tsc -p tsconfig.pi.json"})
+        steps = push.pi_steps([".pi/extensions/tool.ts"])
+        self.assertEqual(steps[0].command[1:], ["run", "type-check:pi"])
 
 
 if __name__ == "__main__":

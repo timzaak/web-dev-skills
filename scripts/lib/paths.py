@@ -63,7 +63,6 @@ def _resolve_repo_root() -> Path:
 REPO_ROOT = _resolve_repo_root()
 SCRIPTS_DIR = Path(__file__).resolve().parents[1]  # scripts/ directory (sibling of lib/)
 LOG_DIR = REPO_ROOT / "log"
-BACKEND_TEST_LOG = LOG_DIR / "backend-test-output.log"
 
 
 def ensure_dir(path: Path) -> Path:

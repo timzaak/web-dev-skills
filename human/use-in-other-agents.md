@@ -69,9 +69,18 @@ Claude Code 里的 `/t-tools:t-<skill>` 在 Codex / ZCode 里对应 `/t-tool <sk
 | --- | --- |
 | `/t-tools:t-prd user-management` | `/t-tool t-prd user-management` |
 | `/t-tools:t-prd-check user-management` | `/t-tool t-prd-check user-management` |
-| `/t-tools:t-super-run user-management --phase backend` | `/t-tool t-super-run user-management --phase backend` |
+| `/t-tools:t-super-run user-management --phase implementation` | `/t-tool t-super-run user-management --phase implementation` |
 
 不带参数运行 `/t-tool` 会列出本仓库 `skills/` 下所有可用子 skill。
+
+## 项目级映射配置
+
+在目标项目内运行 `/t-tools:t-init`（或全局 `/t-tool t-init`）只落盘两份极简配置文件，不再向项目写入 `.agents/skills/t-tool/`、`.claude/skills/t-tool/` 副本或 `.agents/guides/index.md`：
+
+- `.agents/t-tools.json`（提交进 Git，不含本机绝对路径）：按话题/阶段声明本项目应读取哪些 `guides/` 与 `protocols/`（使用 `source:` / `local:` 相对路径），并支持项目本地 `guides` 覆写与 `guides`/`protocols` 追加。
+- `.agents/t-tools-source.json`（gitignore，按机器维护）：记录本机 `t-tools` 克隆路径与 `revision`。源根解析顺序为 `${CLAUDE_PLUGIN_ROOT}` → `T_TOOLS_ROOT` 环境变量 → `.agents/t-tools-source.json`。
+
+跨工具命令触发统一依赖上文全局 `~/.agents/skills/t-tool/SKILL.md`。配置 Schema、协议保护边界与校验脚本（`scripts/resolve-project-config.py`）见 [project-routing-contract.md](/protocols/project-routing-contract.md)。
 
 ## 工作目录约定
 
@@ -119,7 +128,6 @@ http_headers = { "CONTEXT7_API_KEY" = "ctx7sk-..." }
 
 ## 验证
 
-扩展开发需要用户当前浏览器时，按 [用户 Chrome 调试指南](${CLAUDE_PLUGIN_ROOT}/guides/extension/live-browser.md) 配置 Chrome DevTools MCP 的 `--autoConnect`；该页维护 Codex、ZCode、Claude Code 的统一接入方式。配置后还须在实际执行角色中确认工具可用并识别目标标签页，不能以 dispatcher 或 Context7 验证通过代替浏览器连通性验证。
 
 完成上面三步后,在任意目标项目目录下运行:
 
