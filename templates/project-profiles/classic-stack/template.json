@@ -90,5 +90,5 @@
     "skills/t-init/references/shopify-init.md",
     "skills/t-init/references/subagent-prompts.md"
   ],
-  "upstream_branch": "main"
+  "upstream_branch": "v1"
 }

@@ -87,9 +87,9 @@ Close changes with `t-review --fix -> t-simplify -> t-push`. Repairs invalidatin
 
 ## Optional domain templates
 
-Migrated assets remain in [templates/](templates/index.md). [classic-stack](templates/project-profiles/classic-stack/index.md) preserves Rust/React, extension, miniapp, Flutter and Shopify roles, practices, scripts and scaffolds. [java-backend](templates/project-profiles/java-backend/index.md) preserves Java/Spring Boot/Maven backend content from java. [pi-agent](templates/project-profiles/pi-agent/index.md) provides the pi branch's extension/skill/package workflows and `t-init`'s pi development infrastructure scenario.
+Migrated assets remain in [templates/](templates/index.md). [classic-stack](templates/project-profiles/classic-stack/index.md) preserves the `v1` Rust/React, extension, miniapp, Flutter and Shopify roles, practices, scripts and scaffolds. [java-backend](templates/project-profiles/java-backend/index.md) preserves the archived Java/Spring Boot/Maven backend content. [pi-agent](templates/project-profiles/pi-agent/index.md) preserves the archived standalone pi workflow template (pi customization is now built into `main`).
 
-[`pi-t-tools`](https://github.com/timzaak/pi-t-tools) is the fully automated edition of the `general` branch, built as a Pi extension: `/workflow <feature> <goal>` chains decision, on-demand tech research, PRD, design, implementation, acceptance, commit, and push in one command, with an independent context per stage; it pauses only for human adjudication, and rerunning the same command resumes after an interruption.
+[`pi-t-tools`](https://github.com/timzaak/pi-t-tools) is the fully automated edition of this plugin, built as a Pi extension: `/workflow <feature> <goal>` chains decision, on-demand tech research, PRD, design, implementation, acceptance, commit, and push in one command, with an independent context per stage; it pauses only for human adjudication, and rerunning the same command resumes after an interruption.
 
 ```powershell
 python scripts/export-template.py list
@@ -98,13 +98,13 @@ python scripts/export-template.py export java-backend --output C:/code/ai/t-tool
 python scripts/export-template.py export pi-agent --output C:/code/ai/t-tools-pi
 ```
 
-Output must be outside this repository. --dry-run previews; repeated exports preserve user edits. Export combines domain sources with the template's pinned shared runtime, producing a standalone plugin loadable with claude --plugin-dir. Select the generic plugin or one template per session; do not mix phase/state versions. Templates are inactive by default. Fetch origin main, origin java or origin pi according to upstream_branch if pinned history is unavailable.
+Output must be outside this repository. --dry-run previews; repeated exports preserve user edits. Export combines domain sources with the template's pinned shared runtime, producing a standalone plugin loadable with claude --plugin-dir. Select the generic plugin or one template per session; do not mix phase/state versions. Templates are inactive by default. The historical baseline for `classic-stack` is preserved on the `v1` branch (run `git fetch origin v1` if pinned history is unavailable).
 
 Use `t-harvest <project-path>` to feed domain improvements proven in real projects (roles, guides, protocols, local script forks, recurring acceptance failures) back into the matching template: it collects evidence read-only, proposes candidates, writes into files/ after confirmation, then verifies by export. Harvesting leaves upstream_revision untouched; python scripts/template-drift.py lists a template's independent revisions against its pinned commit.
 
-## Ongoing maintenance
+## Branches and template maintenance
 
-Before integrating main, read the [merge guide](human/merge-main.en.md): classify generic updates and domain migrations, resolve modify/delete conflicts, advance template baselines independently, and validate both runtimes.
+The legacy preset-stack workflow is archived on the `v1` branch. When maintaining domain templates or syncing historical baselines, read the [template maintenance guide](human/merge-main.en.md): classify generic updates and domain migrations, advance template baselines independently, and validate both runtimes.
 
 ## Installation
 
@@ -125,6 +125,6 @@ Other AI tools can use the [thin dispatcher](human/use-in-other-agents.en.md). S
 - [RWiki](https://github.com/timzaak/rwiki) — RAG knowledge-base Q&A
 - [OnceWise](https://github.com/timzaak/OnceWise) — intelligent form automation
 
-For Java backend support, see the `java` branch and its optional template; pi coding agent customization is built into this branch (see above).
+For legacy preset-stack workflows, see the `v1` branch or the optional templates above; pi coding agent customization is built into `main` (see above).
 
 The iteration log is on [linux.do](https://linux.do/t/topic/1988118/4) (Chinese).

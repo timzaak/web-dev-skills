@@ -1,6 +1,6 @@
 # Generalizing T-Tools: workflow structure and domain knowledge
 
-Generalization separates reliable workflow structure from domain knowledge derived from real projects and confirmed by people. The general branch removes production stack presets, retaining generic implementation, optional web-demo and Figma. The project-local [knowledge workflow](generalization-plan.en.md) remains a proposal, not an implemented capability; only feeding lessons from real projects back into optional domain templates is implemented, as `t-harvest`.
+Generalization separates reliable workflow structure from domain knowledge derived from real projects and confirmed by people. The current main branch (formerly `general`) removes production stack presets, retaining generic implementation, optional web-demo and pi, and Figma. The project-local [knowledge workflow](generalization-plan.en.md) remains a proposal, not an implemented capability; only feeding lessons from real projects back into optional domain templates is implemented, as `t-harvest`.
 
 ## Workflow structure
 
@@ -32,7 +32,7 @@ Web Demo and Figma practices remain bundled and consume project facts without se
 
 ## Existing optional templates
 
-Migrated domain assets, including the Java branch backend, remain in the [catalog](/templates/index.md). They export standalone runtimes from pinned sources and require explicit selection. Generic workflows do not load them automatically. See the [main merge guide](/human/merge-main.en.md).
+Migrated domain assets, including the legacy `v1` stack and archived Java backend template, remain in the [catalog](/templates/index.md). They export standalone runtimes from pinned sources and require explicit selection. Generic workflows do not load them automatically. See the [template maintenance guide](/human/merge-main.en.md).
 
 ## Future learning
 

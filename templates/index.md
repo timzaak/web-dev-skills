@@ -4,9 +4,9 @@
 
 | 模板 | 内容 | 说明 |
 | --- | --- | --- |
-| [classic-stack](project-profiles/classic-stack/index.md) | 原 Rust/React、扩展、小程序、Flutter、Shopify 领域资产 | 保留 general 泛化时移除的角色、指南、脚本、测试与工程模板 |
-| [java-backend](project-profiles/java-backend/index.md) | java 分支的 Java/Spring Boot/Maven 后端资产及适配 | 包含后端角色、开发/测试/验收实践、脚本与初始化模板 |
-| [pi-agent](project-profiles/pi-agent/index.md) | pi 分支的 extension、skill、prompt/theme、package 工作流 | 包含专用角色、指南、初始化资产和提交/发布适配；不注册到通用主链路 |
+| [classic-stack](project-profiles/classic-stack/index.md) | 原 Rust/React、扩展、小程序、Flutter、Shopify 领域资产 | 保留从 v1 泛化时移除的角色、指南、脚本、测试与工程模板 |
+| [java-backend](project-profiles/java-backend/index.md) | 原 Java/Spring Boot/Maven 后端资产及适配 | 包含后端角色、开发/测试/验收实践、脚本与初始化模板 |
+| [pi-agent](project-profiles/pi-agent/index.md) | 原独立 pi extension、skill、prompt/theme、package 工作流模板 | 包含专用角色、指南、初始化资产和提交/发布适配；pi 能力现已内置于当前主分支 |
 
 导出工具：`${CLAUDE_PLUGIN_ROOT}/scripts/export-template.py`。从本仓库根目录运行：
 
@@ -31,10 +31,10 @@ claude --plugin-dir C:/code/ai/t-tools-java
 claude --plugin-dir C:/code/ai/t-tools-pi
 ```
 
-这些运行时仍使用 t-tools 名称；同一会话只选择通用插件或一份导出模板。模板保留来源版本的命令/phase/state 行为，不能与 general 的 implementation 状态混用。需要通用主链路时，将已选实践整理到目标项目文档并使用通用角色；项目级专用角色注册仍按后续方案实现。
+这些运行时仍使用 t-tools 名称；同一会话只选择通用插件或一份导出模板。模板保留来源版本的命令/phase/state 行为，不能与当前主分支的 implementation 状态混用。需要通用主链路时，将已选实践整理到目标项目文档并使用通用角色；项目级专用角色注册仍按后续方案实现。
 
-本地 Git 历史缺少固定提交时脚本停止，按对应模板的 upstream_branch 执行 git fetch origin main、git fetch origin java 或 git fetch origin pi 后重试。导出不访问网络，不直接修改目标业务项目；应用环境和工程参数由模板初始化流程结合项目适配。
+本地 Git 历史缺少固定提交时脚本停止：`classic-stack` 对应历史基线保留在 `v1` 分支（执行 `git fetch origin v1` 后重试）；其他历史模板需要本地保留对应的固定提交。导出不访问网络，不直接修改目标业务项目；应用环境和工程参数由模板初始化流程结合项目适配。
 
-通用链接检查只检查此目录的说明和导航；files/ 中的 `${CLAUDE_PLUGIN_ROOT}` 指向导出后的独立插件根。必须导出后运行当前仓库的 check-markdown-links.py --root <导出目录>，并按模板相关脚本验证。维护与持续合并见[合并 main 指南](/human/merge-main.md)。
+通用链接检查只检查此目录的说明和导航；files/ 中的 `${CLAUDE_PLUGIN_ROOT}` 指向导出后的独立插件根。必须导出后运行当前仓库的 check-markdown-links.py --root <导出目录>，并按模板相关脚本验证。维护与基线同步见[模板维护指南](/human/merge-main.md)。
 
 真实项目中验证过的领域改进由 `t-harvest` 回灌：只读采集项目证据，经用户逐条确认后写入 files/，再用同一套导出与链接检查验证。回灌不推进 upstream_revision；这些独立修订在下次推进来源基线时须人工保留。

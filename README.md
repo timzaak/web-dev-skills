@@ -81,9 +81,9 @@ pi coding agent 二次开发（extension/skill/package）：新工程经 `t-init
 
 ## 可选领域模板
 
-已移出的领域资产保留在 [templates/](templates/index.md)：[classic-stack](templates/project-profiles/classic-stack/index.md) 提供原 Rust/React、扩展、小程序、Flutter 与 Shopify 角色、实践、脚本和工程模板；[java-backend](templates/project-profiles/java-backend/index.md) 提供 java 分支的 Java/Spring Boot/Maven 后端内容；[pi-agent](templates/project-profiles/pi-agent/index.md) 提供 `pi` 分支的 extension/skill/package 工作流和 `t-init` 的 pi 开发设施场景初始化。
+已移出的领域资产保留在 [templates/](templates/index.md)：[classic-stack](templates/project-profiles/classic-stack/index.md) 提供原 `v1` 的 Rust/React、扩展、小程序、Flutter 与 Shopify 角色、实践、脚本和工程模板；[java-backend](templates/project-profiles/java-backend/index.md) 保留原 Java/Spring Boot/Maven 后端内容；[pi-agent](templates/project-profiles/pi-agent/index.md) 保留原独立 pi 工作流模板（pi 能力现已内置于当前 `main` 分支）。
 
-[`pi-t-tools`](https://github.com/timzaak/pi-t-tools) 是 `general` 分支的全自动化版本，以 Pi extension 实现：`/workflow <feature> <目标>` 一条命令串起立项、按需预研、PRD、设计、实现、验收与提交推送，各阶段独立上下文，仅在需要人工裁决时暂停，中断后重跑同一命令恢复。
+[`pi-t-tools`](https://github.com/timzaak/pi-t-tools) 是本插件的全自动化版本，以 Pi extension 实现：`/workflow <feature> <目标>` 一条命令串起立项、按需预研、PRD、设计、实现、验收与提交推送，各阶段独立上下文，仅在需要人工裁决时暂停，中断后重跑同一命令恢复。
 
 ```powershell
 python scripts/export-template.py list
@@ -92,13 +92,13 @@ python scripts/export-template.py export java-backend --output C:/code/ai/t-tool
 python scripts/export-template.py export pi-agent --output C:/code/ai/t-tools-pi
 ```
 
-导出目录位于本仓库之外；--dry-run 只预览，重复执行不覆盖用户修改。导出会从模板固定提交取得配套共享运行时，再加入模板领域文件，得到可由 claude --plugin-dir 加载的独立插件。同一会话只选择通用插件或一份模板，不混用不同版本的 phase/state。模板默认不加载，不改变通用主链路；缺少来源提交时先 按模板 upstream_branch 执行 git fetch origin main、git fetch origin java 或 git fetch origin pi。
+导出目录位于本仓库之外；--dry-run 只预览，重复执行不覆盖用户修改。导出会从模板固定提交取得配套共享运行时，再加入模板领域文件，得到可由 claude --plugin-dir 加载的独立插件。同一会话只选择通用插件或一份模板，不混用不同版本的 phase/state。模板默认不加载，不改变通用主链路；`classic-stack` 对应的历史基线保留在 `v1` 分支（缺少来源提交时先执行 `git fetch origin v1`）。
 
 真实项目用出来的领域改进（角色、指南、协议、本地脚本分叉、反复出现的验收失败）用 `t-harvest <项目路径>` 回灌：只读采集证据并产出候选，经确认后写入对应模板的 files/，再导出验证。回灌不改变 upstream_revision；`python scripts/template-drift.py` 列出模板相对来源提交的独立修订。
 
-## 持续维护
+## 分支与模板维护
 
-本分支持续合并 main 时，先读[合并 main 指南](human/merge-main.md)：分类保留通用更新、迁移领域变更、处理 modify/delete 冲突、单独推进模板来源版本，并验证两类运行时。
+旧版预置技术栈工作流归档在 `v1` 分支。维护领域模板与历史基线同步时，先读[模板维护指南](human/merge-main.md)：分类保留通用更新、迁移领域变更、单独推进模板来源版本，并验证两类运行时。
 
 ## 安装
 

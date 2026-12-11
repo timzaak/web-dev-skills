@@ -1,6 +1,6 @@
-# Continuously merging main into general
+# Domain template maintenance and baseline synchronization
 
-Use this guide to integrate origin/main while preserving generic workflows and opt-in domain templates. It does not authorize commits, pushes, or overwriting user changes. Read repository AGENTS.md first.
+> Note: The former `general` branch has been merged into `main`, and the legacy preset-stack workflow is archived on the `v1` branch (`classic-stack` tracks `v1`). The `java`, `pi`, and `general` branches have been removed (`pi` workflows are now built into `main`). Use this guide to maintain domain templates, advance baselines, and validate exports. It does not authorize commits, pushes, or overwriting user changes. Read repository AGENTS.md first.
 
 ## Versions to maintain
 

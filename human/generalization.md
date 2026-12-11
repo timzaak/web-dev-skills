@@ -1,6 +1,6 @@
 # T-Tools 的泛化：结构流程与领域知识
 
-T-Tools 的泛化依赖两层分离：结构流程负责可靠推进，领域知识来自真实项目、由人确认。当前 general 分支移除生产技术栈预设，仅保留通用 implementation 与可选 web-demo；Figma 同样保留。项目内的新知识沉淀能力仍是[方案设计](generalization-plan.md)，不代表已经实现；已实现的只有把真实项目经验回灌到可选领域模板的 `t-harvest`。
+T-Tools 的泛化依赖两层分离：结构流程负责可靠推进，领域知识来自真实项目、由人确认。当前主分支（原 general 分支）移除生产技术栈预设，仅保留通用 implementation 与可选 web-demo、pi；Figma 同样保留。项目内的新知识沉淀能力仍是[方案设计](generalization-plan.md)，不代表已经实现；已实现的只有把真实项目经验回灌到可选领域模板的 `t-harvest`。
 
 ## 结构流程层
 
@@ -36,7 +36,7 @@ T-Tools 的泛化依赖两层分离：结构流程负责可靠推进，领域知
 
 ## 可选既有模板
 
-移出的生产领域资产保留在 [templates/](/templates/index.md)，包括原领域集合与 java 分支的后端模板。它们按固定来源导出独立运行时，用户显式选择，通用主链路不自动加载。持续同步见[合并 main 指南](/human/merge-main.md)。
+移出的生产领域资产保留在 [templates/](/templates/index.md)，包括原 `v1` 领域集合与原 Java 后端模板。它们按固定来源导出独立运行时，用户显式选择，通用主链路不自动加载。维护与基线同步见[模板维护指南](/human/merge-main.md)。
 
 ## 后续沉淀路径
 
