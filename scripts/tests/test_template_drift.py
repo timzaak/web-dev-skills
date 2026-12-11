@@ -80,7 +80,7 @@ class TemplateDriftTests(unittest.TestCase):
                                                  "agents/new.md": "added", "guides/extra.md": "unlisted"})
         self.assertEqual(result["summary"], {"same": 1, "modified": 1, "added": 1, "unlisted": 1})
         report = drift.render(result)
-        self.assertIn("section 5", report)
+        self.assertIn("preserve them by hand", report)
         self.assertIn("not exported", report)
 
     def test_crlf_checkout_still_matches_lf_blob(self):

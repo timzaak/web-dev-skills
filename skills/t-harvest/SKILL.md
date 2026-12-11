@@ -1,6 +1,6 @@
 ---
 name: t-harvest
-description: Harvest practices proven in real projects back into the matching optional domain template (templates/project-profiles/<id>/files, covering subagents, protocols and guides). Use when the user asks to feed project lessons into templates, sync what a project improved into classic-stack, java-backend or pi-agent, or turn project rules, local script forks, custom agents/skills or repeated accept failures into template improvements. Not for merging upstream branches into templates (human/merge-main.md), authoring one skill (t-skill), or onboarding a project (t-init).
+description: Harvest practices proven in real projects back into the matching optional domain template (templates/project-profiles/<id>/files, covering subagents, protocols and guides). Use when the user asks to feed project lessons into templates, sync what a project improved into rust-react, java-backend, flutter, miniapp, chrome-extension, shopify or pi-agent, or turn project rules, local script forks, custom agents/skills or repeated accept failures into template improvements. Not for merging upstream branches into templates, authoring one skill (t-skill), or onboarding a project (t-init).
 argument-hint: "[<项目路径>...] [--template <id>] [--asset <kind>[,<kind>...]] [--dry-run]"
 allowed-tools:
   - AskUserQuestion
@@ -38,7 +38,7 @@ allowed-tools:
 
 ### 1. 定位写入边界
 
-运行 `uv run ${CLAUDE_PLUGIN_ROOT}/scripts/resolve-ttools-source.py [用户指定路径]` 核实源码工作树；失败时询问源码路径，未确认前不写入。读取该工作树 `human/merge-main.md` 第 1、5、6 节和上述契约。写入只限该工作树的 `templates/project-profiles/<id>/`。
+运行 `uv run ${CLAUDE_PLUGIN_ROOT}/scripts/resolve-ttools-source.py [用户指定路径]` 核实源码工作树；失败时询问源码路径，未确认前不写入。读取上述契约，写入只限该工作树的 `templates/project-profiles/<id>/`。
 
 ### 2. 校验来源项目
 

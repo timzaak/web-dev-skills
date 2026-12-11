@@ -4,9 +4,14 @@
 
 本节是阶段名称、启用条件和角色映射的唯一来源；解析参数、生成计划、恢复状态前读取。
 
-`supported_phases` 为 `implementation`, `web-demo`, `pi`。`implementation` 是不预设语言、框架或项目目录的实现阶段；`web-demo` 是保留的 Web 用户故事演示阶段；`pi` 是 pi coding agent 二次开发（extension/skill/package）的实现阶段。
+`supported_phases` 为 `backend`, `frontend`, `implementation`, `web-demo`。其中 Demo 阶段为 `web-demo`，其余为实现阶段。`backend` 与 `frontend` 用于包含前后端交付面的项目，将后端与 Web 前端拆分为独立交付阶段（分别在独立上下文中完成开发、测试、独立验收与交付闭环）；`implementation` 用于不按前后端拆分的通用实现阶段；`web-demo` 是保留的 Web 用户故事演示阶段。
 
-`active_phases` 只包含当前设计实际要求的阶段。设计包含实现或测试资产交付时启用 implementation；明确要求 Web 演示且项目有真实 Web 交付面时启用 web-demo；pi 交付范围与首次交付启用条件按 `${CLAUDE_PLUGIN_ROOT}/protocols/pi-project-contract.md` 判定，规划或恢复该阶段前读取，不要求预先补造项目标记。默认顺序为 `implementation -> pi -> web-demo`，不适用项跳过。普通测试不自动启用 Demo；pi 没有 Demo 阶段，运行时冒烟证据由 pi 阶段的 dev/accept 记录。
+`active_phases` 只包含当前设计实际要求的阶段。规则如下：
+
+- 当目标项目和当前设计包含独立后端或 Web 前端交付面（例如设计 §4.2 存在 `backend` / `frontend` 分端模块）时，按实际改动启用 `backend` 和/或 `frontend`；两者同时受影响时**必须**拆分为独立的 `backend` 和 `frontend` 阶段，不得合并进单一 `implementation` 阶段。SDK、文档等附属改动在设计 §4.2 / §8 归属到对应实现阶段（通常契约与 SDK 归 `backend`，或按实际依赖归属）。
+- 当目标项目不按前后端划分（如单一服务、CLI、库）且设计包含实现或测试资产交付时，启用 `implementation`（与 `backend`/`frontend` 互斥）。
+- 明确要求 Web 演示且项目有真实 Web 交付面时启用 `web-demo`。
+- 默认顺序为 `backend -> frontend -> implementation -> web-demo`，不适用项跳过。普通测试不自动启用 Demo。
 
 非法或不适用的 `--phase` 必须停止并列出支持值与当前适用阶段。旧领域 phase 不自动映射到 implementation，不转换旧状态；保留原产物，按当前设计重新规划并复核已有证据。
 
@@ -20,18 +25,19 @@
 
 ## Design Inputs
 
-规划或恢复时读取 `.ai/design/<feature>.md`；从主文档 §4.2 的实际路径读取适用模块设计，不按 phase 名猜文件名。pi 交付的分端设计为 `pi.md`。跨模块依赖从主文档 §4.3 声明的唯一契约源读取。模块名称和边界来自目标项目，不预置领域集合。
+规划或恢复时读取 `.ai/design/<feature>.md`；从主文档 §4.2 的实际路径读取适用模块设计，不按 phase 名猜文件名。跨模块依赖从主文档 §4.3 声明的唯一契约源读取。模块名称和边界来自目标项目，不预置领域集合。
 
 ## Skill Deliverables
 
-设计涉及项目级 skill 时归 implementation（pi 包内 skill 交付归 pi），不新增 phase 或 Demo。skill 根目录沿用项目选定值：pi 项目级 skill 默认 `.pi/skills/`，独立 pi 包默认包根 `skills/` 或清单声明路径；标准 skill 根目录下的新 skill 目录允许随交付创建，自定义根目录先核对真实父目录。dev 加载 `${CLAUDE_PLUGIN_ROOT}/guides/core/skill-authoring.md` 与 `${CLAUDE_PLUGIN_ROOT}/guides/core/skill-authoring.md`，写作与行为验证遵循两份指南。Validation 必须包含与风险相称的前向行为用例和触发边界检查，不得以编译、类型检查或 lint 门禁替代；证据遵循验证协议。
+设计涉及项目级 skill 时归 implementation，不新增 phase 或 Demo。skill 根目录沿用项目选定值；标准 skill 根目录下的新 skill 目录允许随交付创建，自定义根目录先核对真实父目录。dev 加载 `${CLAUDE_PLUGIN_ROOT}/guides/core/skill-authoring.md`，写作与行为验证遵循该指南。Validation 必须包含与风险相称的前向行为用例和触发边界检查，不得以编译、类型检查或 lint 门禁替代；证据遵循验证协议。
 
 ## Role Mapping
 
 | phase | dev | test（按需） | accept |
 | --- | --- | --- | --- |
+| backend | project-dev | project-test | project-accept |
+| frontend | project-dev | project-test | project-accept |
 | implementation | project-dev | project-test | project-accept |
-| pi | pi-dev | pi-test | pi-accept |
 | web-demo | web-demo-dev | 不适用 | web-demo-accept |
 
 角色规范取 Role Mapping 中同名文件，位于 `${CLAUDE_PLUGIN_ROOT}/agents/` 下。项目工程规则从目标项目 AGENTS.md、实际代码、配置和已确认的项目文档读取；缺失且影响决策时暴露给用户，不回退到预置技术栈。角色加载或调度按对应执行协议处理。
@@ -158,7 +164,7 @@ web-demo 阶段的 `accept` slot 同样适用 `accept` 上限。
 - 单个 HTTP/API item 覆盖超过 10 个 endpoint，或混合不同资源域、读写操作、状态操作、配置类接口，导致验证命令、失败归因或 review 边界不清。
 - 单个 web-demo item 同时创建复用 helper 并覆盖多个完整用户故事或多个业务状态流，导致失败时无法区分测试基础设施问题和故事流程问题。
 
-推荐按目标项目的能力、模块、用户流程或测试资产闭环拆分；同一闭环内的实现步骤优先合并。pi 交付按工具或命令闭环、事件钩子闭环、skill 交付、package 清单拆分；同一工具的 schema、`execute`、渲染与定向测试可合并，同一安全门的多个 `tool_call` 判定可合并。accept 覆盖设计一致性、公共契约、业务规则、权限、测试证据与交付准备情况。测试编写与执行按下节规划。
+推荐按目标项目的能力、模块、用户流程或测试资产闭环拆分；同一闭环内的实现步骤优先合并。accept 覆盖设计一致性、公共契约、业务规则、权限、测试证据与交付准备情况。测试编写与执行按下节规划。
 
 ## Test Execution Consolidation
 
@@ -175,8 +181,7 @@ web-demo 阶段的 `accept` slot 同样适用 `accept` 上限。
 - runner 的 Validation 必须包含 `### Expected Test Manifest`：测试文件、测试函数/用例标题、来源 authoring item、预期 runner 命令。
 - runner 只运行覆盖来源所需的最小可靠定向测试、类型检查或构建命令；全量测试只在定向范围无法覆盖风险，或发布/验收门禁要求时使用，并说明原因。
 - 编译、预构建、项目启动等等待成本允许存在，但 item 必须记录实际命令和失败/耗时证据。
-- 按目标项目真实测试入口核对 manifest 与实际选中的测试；零用例、漏选或无法解析都不能当作通过。Web Demo 可使用 `${CLAUDE_PLUGIN_ROOT}/scripts/check-test-runner-coverage.py <feature> --layer web-demo` 辅助静态检查，pi 可使用 `--layer pi`；发现器不支持项目命令时传 `--runner-file <item>`，静态检查不替代运行证据。
-- pi/test：Vitest 纯逻辑测试资产（schema 边界、`prepareArguments`、纯函数、状态重建、权限门判定）完成后在包根执行项目实际 Vitest 定向命令；运行时冒烟不是 test 资产，由 pi/dev 与 pi/accept 按 `${CLAUDE_PLUGIN_ROOT}/guides/pi/testing.md` 记录证据，不以 fake 证明事件顺序或并行调度。
+- 按目标项目真实测试入口核对 manifest 与实际选中的测试；零用例、漏选或无法解析都不能当作通过。Web Demo 可使用 `${CLAUDE_PLUGIN_ROOT}/scripts/check-test-runner-coverage.py <feature> --layer web-demo` 辅助静态检查；发现器不支持项目命令时传 `--runner-file <item>`，静态检查不替代运行证据。
 
 ## Failure Handling
 

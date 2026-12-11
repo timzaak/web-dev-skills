@@ -10,10 +10,8 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 
-SKILL_ROOT_PREFIXES = (".claude/skills/", ".agents/skills/", ".pi/skills/", "skills/")
-STACK_HEADINGS = {
-    "pi": ("## 1. 目标与范围", "## 4. 扩展入口与工具契约", "## 5. 命令、事件钩子与阻塞语义", "## 10. 测试与验收", "## 12. 文件影响范围（pi 文件）"),
-}
+SKILL_ROOT_PREFIXES = (".claude/skills/", ".agents/skills/", "skills/")
+STACK_HEADINGS: dict[str, tuple[str, ...]] = {}
 MAIN_HEADINGS = (
     "## 1. 需求概述", "## 2. 需求来源", "### 2.4 决策追踪",
     "### 2.5 设计覆盖矩阵", "## 3. 现有实现分析", "## 4. 总体方案",
@@ -126,7 +124,6 @@ def impact_rows(text: str) -> list[tuple[str, str]]:
     for fragment in (
         "8. 文件影响范围",
         "文件影响范围（后端文件）",
-        "文件影响范围（pi 文件）",
     ):
         rows = table_rows(text, fragment)
         if rows:
@@ -223,19 +220,11 @@ def validate(main_path: Path, repo_root: Path, require_complete: bool = False) -
     if not content:
         findings.append(Finding("MAIN_CONTRACT_EMPTY", str(main_path), "declare a source or a reason for non-applicability"))
 
-    backend_ops: dict[str, tuple[str, str]] = {}
     if "module:backend" in documents:
         backend_ops = operation_map(documents["module:backend"][1], "4.1 接口清单")
         main_ops = operation_map(main_text, "4.3 跨端契约")
         if main_ops != backend_ops:
             findings.append(Finding("MAIN_CONTRACT_MISMATCH", str(main_path), "operation/method/path differ from backend.md"))
-    if "module:pi" in documents and backend_ops:
-        dependencies = operation_map(documents["module:pi"][1], "API 依赖")
-        for operation, signature in dependencies.items():
-            if operation not in backend_ops:
-                findings.append(Finding("UNKNOWN_CONTRACT_OPERATION", str(documents["module:pi"][0]), operation))
-            elif backend_ops[operation] != signature:
-                findings.append(Finding("CONTRACT_SIGNATURE_MISMATCH", str(documents["module:pi"][0]), operation))
 
     main_impacts = set(impact_rows(main_text))
     if not main_impacts:

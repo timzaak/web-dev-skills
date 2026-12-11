@@ -28,4 +28,4 @@ T-Tools 把工程工作流与项目领域分开：插件负责如何可靠推进
 
 插件不再内置生产领域 guides、专用实现角色或应用脚手架。项目内知识从实际实现和验证产生，新的偏好需要人选择，未确认不能升级为正式规则。详见 [泛化原则](/human/generalization.md) 与[后续方案](/human/generalization-plan.md)。
 
-skill 交付适用 [skill 创作指南](/guides/core/skill-authoring.md)，含测试与迭代。Web Demo 与 Figma 按各自指南入口加载，不默认载入全部指南。pi 扩展开发按 [pi 开发规范](/guides/pi/development.md) 与 [pi 项目协议](/protocols/pi-project-contract.md) 执行。
+skill 交付适用 [skill 创作指南](/guides/core/skill-authoring.md)，含测试与迭代。Web Demo 与 Figma 按各自指南入口加载，不默认载入全部指南。

@@ -9,7 +9,7 @@
     "summary": "模块设计摘要",
     "files_created": [],
     "files_modified": [],
-    "change_scope": {"implementation": true, "web_demo": false, "pi": false}
+    "change_scope": {"backend": false, "frontend": false, "implementation": true, "web_demo": false}
   },
   "design_result": {
     "doc_path": ".ai/design/<feature>/<module>.md",

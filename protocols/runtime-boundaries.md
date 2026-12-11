@@ -11,7 +11,7 @@
 | 目标项目 `docs/` | 已发布的长期产品、设计和使用事实 |
 | 目标项目 `.ai/` | 当前工作流的草稿、状态、质量报告、预览产物，以及 Figma 工作目录和原始证据 |
 | 目标项目 `scripts/` | 环境、测试和 Demo 的本地执行入口 |
-| 目标项目 skill 目录（`.claude/skills/`、`.agents/skills/`、`.pi/skills/` 或 pi 包 `skills/` 等按项目运行时） | 项目级 AI 能力资产，由 `t-skill`（默认写入 `.agents/skills/`）、skill 交付 task 和 pi 交付写入 |
+| 目标项目 skill 目录（`.claude/skills/`、`.agents/skills/` 等按项目运行时） | 项目级 AI 能力资产，由 `t-skill`（默认写入 `.agents/skills/`）或 skill 交付 task 写入 |
 | 目标项目 `.agents/t-tools.json` | `t-init` 写入的极简文件读取映射配置（提交进 Git），按话题/阶段映射 `guides` 与 `protocols` 及项目本地覆写/追加，只引用单一事实源不复制正文 |
 | 目标项目 `.agents/t-tools-source.json` | 本机 t-tools 源路径记录，可同时承载其他工具的本机配置键；gitignore，不提交 |
 | `${CLAUDE_PLUGIN_ROOT}/protocols/` | 跨 skill 和 agent 的共享契约 |
@@ -38,7 +38,7 @@ PRD、用户故事和技术预研的正式来源与候选来源边界见 `${CLAU
 
 需要现成领域资产时，读取 `${CLAUDE_PLUGIN_ROOT}/templates/index.md` 并显式选择模板。export-template.py 只导出到本仓库外的独立插件目录；files/ 的资源必须与 template.json 指定来源提交的共享运行时配套使用，不能覆盖当前插件的 phase/state/output 契约。导出的 .t-tools-template.json 记录来源供维护，不是目标项目工作流状态。同一运行会话只加载通用插件或一份导出模板。
 
-模板原文中的 `${CLAUDE_PLUGIN_ROOT}` 在导出后指向独立插件根；通用链接检查不把未实例化的 files/ 当成当前插件文件，导出后须用 check-markdown-links.py --root 验证实际引用。维护模板来源或持续合并 main 时读取仓库 human/merge-main.md。
+模板原文中的 `${CLAUDE_PLUGIN_ROOT}` 在导出后指向独立插件根；通用链接检查不把未实例化的 files/ 当成当前插件文件，导出后须用 check-markdown-links.py --root 验证实际引用。
 
 把真实项目中验证过的领域改进写入模板 files/ 由 `t-harvest` 执行，来源项目只读，候选结构与确认状态见 `${CLAUDE_PLUGIN_ROOT}/protocols/template-harvest-contract.md`。写入只落在 source_paths 已登记或同步登记的文件，不改动 upstream_revision 和固定提交的共享契约。
 
@@ -52,7 +52,7 @@ PRD、用户故事和技术预研的正式来源与候选来源边界见 `${CLAU
 
 项目自有验证命令内部由项目维护。保留工具的主要 CLI、JSON 输出与日志契约保持稳定。应用环境 hook（scripts/demo-start.py、demo-health.py、demo-stop.py）与项目 CI（scripts/ci.py）只允许调用目标项目本地入口，不回退插件；环境由 fixture/外部管理时 runner 使用 --no-auto-env。
 
-Node 等非 Python 入口按目标项目 `package.json` 与 `scripts/index.md` 执行；例如 pi 初始化加载诊断是项目 `npm run smoke:pi`，不套用 `uv run` 或 Python 脚本回退规则。
+Node 等非 Python 入口按目标项目 `package.json` 与 `scripts/index.md` 执行，不套用 `uv run` 或 Python 脚本回退规则。
 
 ## Subagent Runtime
 

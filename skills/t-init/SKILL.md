@@ -1,6 +1,6 @@
 ---
 name: t-init
-description: Connect an existing project to generic workflow conventions, optionally adding Web Demo infrastructure, or set up pi coding agent extension/package development infrastructure; does not scaffold a general application or select its technology stack.
+description: Connect an existing project to generic workflow conventions and optionally add Web Demo infrastructure; does not scaffold a general application or select its technology stack.
 argument-hint: "[--web-demo]"
 allowed-tools:
   - AskUserQuestion
@@ -14,9 +14,6 @@ allowed-tools:
 # 项目工作流接入
 
 在当前已有项目中建立最小工作流入口和极简映射配置；不生成应用骨架，不选择语言、架构或测试框架，不复制插件正文，也不向项目写入 dispatcher 副本或 Markdown 指南索引。只接受空参数或 --web-demo，其他旧初始化参数给出新用法并停止。
-
-pi 场景路由：用户请求初始化 pi extension/package 或 skill/prompt/theme 资源开发（提到 pi、extension 包、`.pi/` 资源），或工作区存在 pi 开发标记时，仅读取并执行 [pi 初始化流程](${CLAUDE_PLUGIN_ROOT}/skills/t-init/references/pi-init.md)，完成后返回，不执行下文接入步骤。pi 开发标记指根 `package.json` 有对象型 `pi` 字段或 `keywords` 含 `pi-package`，或 `.pi/` 内存在 `extensions/`、`skills/`、`prompts/`、`themes/` 资源目录（定义见 `${CLAUDE_PLUGIN_ROOT}/protocols/pi-project-contract.md`）；`.pi/` 仅含 `settings.json` 等本机工具配置（如指向外部包）不构成 pi 场景，按通用接入流程处理。pi 目标目录优先采用用户指明值，其次当前目录；场景不明确时用 AskUserQuestion 确认，不按猜测推进。
-
 
 1. 先读 `${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`、目标项目 AGENTS.md、真实脚本、配置和 CI。没有项目实现或已选骨架时，说明应先确定项目方案；不自动创建模板工程。
 2. 读取 `${CLAUDE_PLUGIN_ROOT}/skills/t-init/references/scripts-setup.md`，从真实入口生成或增量更新 scripts/index.md。写明命令、cwd、前置条件、结果与清理位置；没有的入口标明缺口，不生成虚构命令。t-push 需要项目本地 scripts/ci.py；已有明确 CI 门禁时可生成调用这些真实命令的薄入口，未确定时只报告缺口，不自行增加检查策略。

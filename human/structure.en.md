@@ -28,4 +28,4 @@ Prechecks remain optional; post-implementation acceptance requires reviewable ev
 
 The plugin no longer bundles production-domain guides, implementation roles or application scaffolds. Knowledge comes from actual implementation and verification. New preferences require human selection before becoming formal rules. See the [generalization rationale](/human/generalization.en.md) and [proposal](/human/generalization-plan.en.md).
 
-Skill deliverables use the [authoring guide](/guides/core/skill-authoring.md), including its testing and iteration rules. Load Web Demo/Figma resources through their respective guide entries rather than loading every guide. pi customization follows the [pi development guide](/guides/pi/development.md) and the [pi project contract](/protocols/pi-project-contract.md).
+Skill deliverables use the [authoring guide](/guides/core/skill-authoring.md), including its testing and iteration rules. Load Web Demo/Figma resources through their respective guide entries rather than loading every guide.

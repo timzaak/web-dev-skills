@@ -2,11 +2,13 @@
 
 [English](README.en.md)
 
-面向实际项目的通用 Claude Code 工程工作流插件：可执行、可恢复、可验收。插件保留阶段编排、决策追踪、质量门禁和状态恢复；生产技术栈、架构与测试实践来自目标项目，不再内置领域预设。Web Demo、Figma 与 pi coding agent 二次开发能力继续提供。
+面向实际项目的通用 Claude Code 工程工作流插件：可执行、可恢复、可验收。插件保留阶段编排、决策追踪、质量门禁和状态恢复；生产技术栈、架构与测试实践来自目标项目，不再内置领域预设。Web Demo 与 Figma 能力继续提供。
 
 ```text
 Decision -> PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> 发布
 ```
+
+![T-Tools 工程工作流知识图谱](knowledge-graph.zh-CN.webp)
 
 先读 [结构说明](human/structure.md)，需求表达参考 [口述模板](human/speech-template.md)。泛化边界见 [generalization.md](human/generalization.md)，从项目沉淀领域知识的后续设计见 [方案](human/generalization-plan.md)；项目内闭环尚未实现为新命令，把真实项目经验回灌领域模板的入口是 `t-harvest`。
 
@@ -29,13 +31,9 @@ Decision -> PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> �
 
 ## 阶段与项目约束
 
-当前支持通用 `implementation` 与可选 `web-demo`、`pi`，启用条件、顺序、设计输入与角色映射仅在 [阶段执行协议](protocols/task-phase-execution.md) 维护。模块从真实项目结构确定，不按语言或目录预设交付端。
-
-`t-super-run <feature> --phase <phase>` 每次只执行显式指定的一个阶段：主会话按 dev/test 角色完成工作，独立只读 accept 收口。中断后用同一命令从磁盘恢复；需要先审阅 item 计划时用 `t-task -> t-run`，两套状态独立。
-
-项目 AGENTS.md、代码、配置和已确认文档决定工程规则。`t-init` 接入已有项目、建立真实运行说明和极简项目映射配置，不生成应用骨架。它只在目标项目写入 `.agents/t-tools.json`（提交进 Git，按话题/阶段映射适用的 `guides` 与 `protocols` 及项目本地覆写/追加）与 `.agents/t-tools-source.json`（gitignore，记录本机 t-tools 源路径），只引用单一事实源不复制正文，也不写入项目级 dispatcher 或 Markdown 指南索引；未装插件的会话经全局 `/t-tool <skill-name>` 执行同一工作流，跨工具接入见 [use-in-other-agents](human/use-in-other-agents.md)。项目 CI 由 `scripts/ci.py` 调用真实检查；缺失或失败时 push 停止。
-
-旧领域命令和 phase 已移除，不做静默映射或旧状态自动迁移。已有项目保留原产物，按当前设计重新规划、核对证据后再执行。
+- **按阶段推进，随时断点续跑**：支持通用 `implementation` 及可选 `web-demo` 阶段（细则见 [阶段执行协议](protocols/task-phase-execution.md)）。`t-super-run <feature> --phase <phase>` 每次只跑一个阶段并由独立只读 accept 收口；中断后重跑同一命令即可续跑，想先审阅任务清单可用 `t-task -> t-run`。
+- **尊重现有项目，轻量无侵入**：工程规则直接以项目的 `AGENTS.md`、代码、配置和文档为准。`t-init` 只补充运行说明与极简配置，不改写应用骨架，也不往项目复制规范正文。
+- **推送前守住 CI 底线**：`t-push` 会执行项目本地 CI 检查，未通过时自动拦截。
 
 ## Web Demo
 
@@ -54,10 +52,6 @@ Decision -> PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> �
 
 保留 `t-figma-assets`、`t-figma-impl`，面向目标项目现有文件完成素材处理与分块还原；不指定生产框架。素材可延后准备，但交付前须绑定真实资产，页面由开发者验收。见[还原指南](guides/figma/reconstruction.md)、[Banner/Hero 适配指南](guides/figma/banner-adaptation.md)、[素材指南](guides/figma/assets.md) 和 [共享契约](protocols/figma-workflow-contract.md)。
 
-## pi 扩展开发
-
-pi coding agent 二次开发（extension/skill/package）：新工程经 `t-init` 的 pi 开发设施场景建包，已有工程在对话中说明目标目录增量补齐；`t-design` 后执行 `t-super-run <feature> --phase pi`，支持标题交付、无清单约定目录包及项目级 `.pi/` 资源。项目识别与提交/发布门槛见 [pi 项目协议](protocols/pi-project-contract.md)，纯 skill 文本不强制类型检查；规范见 [pi 开发规范](guides/pi/development.md)，运行时冒烟证据见 [pi 测试指南](guides/pi/testing.md)。`npm publish` / `pi install` 在 `t-release` 后由用户手动执行。
-
 ## 质量链与辅助入口
 
 提交前按 `t-review --fix -> t-simplify -> t-push` 收口；修复使证据失效时补跑回归和独立验收。review 默认只报告，存在未修复正确性问题不得 push；push 运行项目 CI 并支持远端失败恢复，见 [t-push](skills/t-push/SKILL.md)。发布由 `scripts/release.py` 和 t-release 约束，语义版本不带 v，git tag 带 v。
@@ -71,34 +65,27 @@ pi coding agent 二次开发（extension/skill/package）：新工程经 `t-init
 | 计划与执行 | [t-super-run](skills/t-super-run/SKILL.md)、[t-task](skills/t-task/SKILL.md)、[t-run](skills/t-run/SKILL.md)、[t-task-check](skills/t-task-check/SKILL.md) |
 | 正确性、清理与提交 | [t-review](skills/t-review/SKILL.md)、[t-simplify](skills/t-simplify/SKILL.md)、[t-push](skills/t-push/SKILL.md) |
 | 依赖 CVE 扫描 | [t-security-deps](skills/t-security-deps/SKILL.md)，只读扫描并给出修复方案 |
-| pi 扩展开发 | `t-init` 的 pi 开发设施场景建包，`--phase pi` 实现，见 [pi 项目协议](protocols/pi-project-contract.md) 与 [pi 开发规范](guides/pi/development.md) |
 | 上下文与实现一致性 | [t-dream](skills/t-dream/SKILL.md) |
 | skill 创作 | [t-skill](skills/t-skill/SKILL.md)，按当前目录自动识别（项目内默认写入 `.agents/skills/`，`t-tools` 源码仓内写入 `skills/`） |
 | 文档与预览 | [t-doc](skills/t-doc/SKILL.md)、[t-html-show](skills/t-html-show/SKILL.md) |
-| 图标提示词 | [t-icon-prompt](skills/t-icon-prompt/SKILL.md) |
 | 接入与发版 | [t-init](skills/t-init/SKILL.md)、[t-release](skills/t-release/SKILL.md) |
 | 领域模板回灌 | [t-harvest](skills/t-harvest/SKILL.md)，把真实项目中验证过的改进写回可选领域模板 |
 
 ## 可选领域模板
 
-已移出的领域资产保留在 [templates/](templates/index.md)：[classic-stack](templates/project-profiles/classic-stack/index.md) 提供原 `v1` 的 Rust/React、扩展、小程序、Flutter 与 Shopify 角色、实践、脚本和工程模板；[java-backend](templates/project-profiles/java-backend/index.md) 保留原 Java/Spring Boot/Maven 后端内容；[pi-agent](templates/project-profiles/pi-agent/index.md) 保留原独立 pi 工作流模板（pi 能力现已内置于当前 `main` 分支）。
+需要预置技术栈角色和实践时，可按需从 [templates/](templates/index.md) 导出为独立插件，再通过 `claude --plugin-dir` 加载（默认不启用，不影响通用主链路）：
 
-[`pi-t-tools`](https://github.com/timzaak/pi-t-tools) 是本插件的全自动化版本，以 Pi extension 实现：`/workflow <feature> <目标>` 一条命令串起立项、按需预研、PRD、设计、实现、验收与提交推送，各阶段独立上下文，仅在需要人工裁决时暂停，中断后重跑同一命令恢复。
+- **Web / 后端**：[rust-react](templates/project-profiles/rust-react/index.md)、[java-backend](templates/project-profiles/java-backend/index.md)
+- **客户端与小程序**：[flutter](templates/project-profiles/flutter/index.md)、[miniapp](templates/project-profiles/miniapp/index.md)
+- **浏览器扩展与电商**：[chrome-extension](templates/project-profiles/chrome-extension/index.md)、[shopify](templates/project-profiles/shopify/index.md)
+- **Agent 扩展**：[pi-agent](templates/project-profiles/pi-agent/index.md)
 
-```powershell
+```bash
 python scripts/export-template.py list
-python scripts/export-template.py export classic-stack --output C:/code/ai/t-tools-classic
-python scripts/export-template.py export java-backend --output C:/code/ai/t-tools-java
-python scripts/export-template.py export pi-agent --output C:/code/ai/t-tools-pi
+python scripts/export-template.py export <template> --output /path/to/export-dir
 ```
 
-导出目录位于本仓库之外；--dry-run 只预览，重复执行不覆盖用户修改。导出会从模板固定提交取得配套共享运行时，再加入模板领域文件，得到可由 claude --plugin-dir 加载的独立插件。同一会话只选择通用插件或一份模板，不混用不同版本的 phase/state。模板默认不加载，不改变通用主链路；`classic-stack` 对应的历史基线保留在 `v1` 分支（缺少来源提交时先执行 `git fetch origin v1`）。
-
-真实项目用出来的领域改进（角色、指南、协议、本地脚本分叉、反复出现的验收失败）用 `t-harvest <项目路径>` 回灌：只读采集证据并产出候选，经确认后写入对应模板的 files/，再导出验证。回灌不改变 upstream_revision；`python scripts/template-drift.py` 列出模板相对来源提交的独立修订。
-
-## 分支与模板维护
-
-旧版预置技术栈工作流归档在 `v1` 分支。维护领域模板与历史基线同步时，先读[模板维护指南](human/merge-main.md)：分类保留通用更新、迁移领域变更、单独推进模板来源版本，并验证两类运行时。
+真实项目中验证过的改进可通过 `t-harvest <项目路径>` 回灌到对应模板；旧版预置技术栈工作流归档在 `v1` 分支。若想体验一条命令串联全流程的自动化版本，可参考 [`pi-t-tools`](https://github.com/timzaak/pi-t-tools)（`/workflow <feature> <目标>`，仅在需要人工裁决时暂停）。
 
 ## 安装
 

@@ -35,7 +35,7 @@ allowed-tools:
 | `[<target>]` | 可选审查目标（PR / 分支 / 路径 / Git revision range）；按共享范围契约解析并替换默认范围 |
 | `--fix` | 修复模式：报告写入后修复 CONFIRMED 发现并处置 PLAUSIBLE 发现，修复结果追加进同一报告；不改变审查与验证流程本身 |
 
-推荐位置：`/t-super-run` 完成实现与测试后、`/t-tools:t-simplify` 之前；`/t-tools:t-push` 提交前是最后窗口。
+推荐位置：`/t-super-run` 完成实现与测试、`/t-tools:t-simplify` 清理之后，`/t-tools:t-push` 提交前；也可独立按需运行。
 
 ## 共享契约
 
@@ -44,6 +44,8 @@ allowed-tools:
 ## 变更收集
 
 先读取 `${CLAUDE_PLUGIN_ROOT}/protocols/review-scope-contract.md`，按默认范围或显式目标收集 diff、文件版本和项目约束；范围不可确定时停止，成功解析且为空时返回 `NO_CHANGES`。解析 `--fix` 后才解析目标；不支持的选项显式报错，不把内置 `/code-review` 的 effort、`--comment`、`--max-findings`、`ultra` 等选项假装执行。
+
+若工作流传入了前序 `t-simplify` 报告路径，或当前变更对应的 `.ai/quality/simplify-*.md` 报告存在，须先读取该报告，了解本轮简化改动与 `t-simplify` 留下的正确性线索，并在 Phase 1 传递给相关 finder 作为审查上下文（不替代独立核查）。
 
 ## 执行流程
 

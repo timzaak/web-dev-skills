@@ -109,6 +109,39 @@ class ExportTemplateTests(unittest.TestCase):
         self.assertFalse(self.output.exists())
         self.assertEqual(exporter.export_template(self.root, "sample", self.output)["status"], "exported")
 
+    def test_exclude_paths_prune_unrelated_baseline_files(self):
+        (self.root / "agents").mkdir()
+        (self.root / "agents/keep.md").write_text("keep\n", encoding="utf-8")
+        (self.root / "agents/drop-a.md").write_text("drop a\n", encoding="utf-8")
+        (self.root / "guides/drop").mkdir(parents=True)
+        (self.root / "guides/drop/nested.md").write_text("drop nested\n", encoding="utf-8")
+        self.run_git("add", ".")
+        self.run_git("commit", "-m", "add domain files")
+        self.manifest["upstream_revision"] = self.run_git("rev-parse", "HEAD").stdout.strip()
+        self.manifest["exclude_paths"] = ["agents/drop-*.md", "guides/drop/"]
+        self.save_manifest()
+        result = exporter.export_template(self.root, "sample", self.output)
+        self.assertEqual(result["status"], "exported")
+        self.assertEqual(result["excluded_count"], 2)
+        self.assertTrue((self.output / "agents/keep.md").is_file())
+        self.assertFalse((self.output / "agents/drop-a.md").exists())
+        self.assertFalse((self.output / "guides/drop/nested.md").exists())
+
+    def test_exclude_paths_validation_rejects_unsafe_duplicate_and_conflicts(self):
+        for bad in ("../outside/*", "/abs/path", "a\\b", ".git/config"):
+            self.manifest["exclude_paths"] = [bad]
+            self.save_manifest()
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "Unsafe exclude"):
+                exporter.load_manifest(self.root, "sample")
+        self.manifest["exclude_paths"] = ["agents/drop-*.md", "agents/drop-*.md"]
+        self.save_manifest()
+        with self.assertRaisesRegex(ValueError, "Duplicate exclude_paths"):
+            exporter.load_manifest(self.root, "sample")
+        self.manifest["exclude_paths"] = ["agent.md"]
+        self.save_manifest()
+        with self.assertRaisesRegex(ValueError, "conflicts with exclude_paths"):
+            exporter.load_manifest(self.root, "sample")
+
 
 if __name__ == "__main__":
     unittest.main()

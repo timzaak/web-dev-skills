@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "id": "java-backend",
+  "category": "web-backend",
   "description": "Optional Java / Spring Boot / Maven backend template with matching workflow runtime",
   "upstream_branch": "java",
   "upstream_revision": "82546bff68e50acd3f8b3eaf7b2959d8993a2565",

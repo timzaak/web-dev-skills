@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "id": "pi-agent",
+  "category": "agent-extension",
   "description": "Optional pi coding agent extension, skill and package workflows with initialization and matching runtime",
   "upstream_branch": "pi",
   "upstream_revision": "042925a3b552d53664edeee84997792b2d9b4f72",

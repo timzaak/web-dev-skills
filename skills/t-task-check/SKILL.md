@@ -53,7 +53,7 @@ allowed-tools:
 4. 按 rubric 的 Execution Checks 和 `${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md` 校验 item 结构、拆分阈值、Slot Item Count Limits、测试集中执行与测试执行闭环。补充严重度规则：
    - 存在测试资产时核对 Expected Test Manifest 与项目真实定向命令；Web Demo 可用插件 check-test-runner-coverage.py 辅助静态检查。无法解析、漏选或零用例不算通过。没有 test slot 时核对阶段 index 的原因和 dev 验证。
 5. 核对设计文档与任务文档的一致性；纯技术方案任务可只追溯设计文档中的技术预研来源，不得因缺少 PRD/用户故事扣 P0。任务引用 `.ai/user-stories` 时确认其为 draft 候选来源且路径存在；不得要求先发布到 `docs/user-stories` 才能进入 `/t-run`。
-6. 通过 Agent 按 `${CLAUDE_PLUGIN_ROOT}/protocols/subagent-dispatch.md` 调度当前阶段已规划角色做只读专业校验，角色从 task-phase-execution 的 Role Mapping 获取（pi: `pi-dev/pi-test/pi-accept`）；只传本角色相关的摘要与路径。subagent 上下文按 rubric 的 Context Budget Rules 裁剪：
+6. 通过 Agent 按 `${CLAUDE_PLUGIN_ROOT}/protocols/subagent-dispatch.md` 调度当前阶段已规划角色做只读专业校验，角色从 task-phase-execution 的 Role Mapping 获取；只传本角色相关的摘要与路径。subagent 上下文按 rubric 的 Context Budget Rules 裁剪：
    - dev agent 默认只接收 dev item 与直接影响实现的跨 slot 摘要
    - test agent 默认只接收 test item、相关 dev `Handoff/Files` 摘要和集中定向测试执行闭环约束
    - accept agent 默认只接收 accept item、顺序中相关 runner/dev `Handoff` 摘要和验收闭环约束

@@ -65,7 +65,7 @@
 
 - `$schema_version`：必填整数，当前仅支持 `1`。
 - `source_revision`：可选字符串，记录最近一次由 `t-init` 同步时的源仓库短提交哈希。
-- `domains`：必填非空字符串数组，列出已确认启用的指南/协议域（`core` 恒选；其余按项目事实选定，如 `product`、`pi`、`web-demo`、`figma`）。
+- `domains`：必填非空字符串数组，列出已确认启用的指南/协议域（`core` 恒选；其余按项目事实选定，如 `product`、`web-demo`、`figma`）。
 - `guides` / `protocols`：对象，键为非空话题或阶段名，值为条目数组；每条必须是 `{"path": "<prefix>:<rel>", "when": "<非空字符串>"}`。标准映射节中 `path` 仅允许 `source:` 前缀。
 - `custom`：可选对象，供项目团队维护本地定制，`t-init` 重跑时原样保留。
   - `custom.guides.overrides`：`{"source:<rel>": "local:<rel>"}`，用于将某条源仓库指南替换为项目本地指南。

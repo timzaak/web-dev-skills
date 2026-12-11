@@ -5,7 +5,7 @@
 ## 方向与写入范围
 
 - 方向单一：来源项目只读，写入只落在 t-tools 源码工作树的 `templates/project-profiles/<id>/files/` 及同目录的 `template.json`、`index.md`。
-- 不改 `upstream_revision`（推进来源基线属于 `human/merge-main.md`），不改通用主目录的 `agents/`、`protocols/`、`guides/`、`skills/`，不写来源项目。
+- 不改 `upstream_revision`，不改通用主目录的 `agents/`、`protocols/`、`guides/`、`skills/`，不写来源项目。
 - 可写类别：`agents`（subagent）、`guides`、`protocols`、`skills`。`scripts` 默认只进报告；用户显式选中后才移植，并必须直接运行。
 - 发现没有对应模板的领域资产时只报告，不为它新建模板。
 
@@ -88,7 +88,7 @@
 
 每次写入后按风险逐级执行，未执行或失败的项在报告中明确标出：
 
-1. 始终执行：`python scripts/template-drift.py <profile>` 只有条目目标变为 `modified` 或 `added`，没有 `unlisted`；`git diff --check`；按源码工作树 `human/merge-main.md` 第 6 节把模板导出到仓库外的新目录并运行链接检查，以报告中的死链和不可达数量为准。
+1. 始终执行：`python scripts/template-drift.py <profile>` 只有条目目标变为 `modified` 或 `added`，没有 `unlisted`；`git diff --check`；用 `python scripts/export-template.py export <profile> --output <仓库外新目录>` 导出模板并运行 `python scripts/check-markdown-links.py --root <导出目录>`，以报告中的死链和不可达数量为准。
 2. 改到 `protocols`、`agents` 的结构字段、`scripts`，或导出运行时测试读取的文件时：再运行导出目录的 `scripts/tests`。
 3. 每条写入的规则回答一次：来源项目交付时若模板已含此规则，引用的失败能否被避免或被发现。答不上来的不写入。
 

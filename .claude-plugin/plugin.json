@@ -1,6 +1,6 @@
 {
   "name": "t-tools",
-  "description": "Domain-neutral engineering workflows with recoverable execution, read-only acceptance, Web Demo, Figma, pi workflows and opt-in domain templates",
+  "description": "Domain-neutral engineering workflows with recoverable execution, read-only acceptance, Web Demo, Figma and opt-in domain templates",
   "version": "1.0.0",
   "author": {
     "name": "T Team"

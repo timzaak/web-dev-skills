@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check planned Web Demo and pi test manifests and runner commands statically; does not run tests."""
+"""Check planned Web Demo test manifests and runner commands statically; does not run tests."""
 
 from __future__ import annotations
 
@@ -10,11 +10,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
-COMMAND_MARKERS = {"web-demo": "web-demo-test-runner.py", "pi": "npm run test"}
+COMMAND_MARKERS = {"web-demo": "web-demo-test-runner.py"}
 TEST_TOKEN_RE = re.compile(r"`([^`]+)`")
 COMMAND_LINE_RE = re.compile(
-    r"(?P<command>uv\s+run\s+(?:\$\{CLAUDE_PLUGIN_ROOT\}/)?(?:scripts[/\\])?web-demo-test-runner\.py[^\n`]*"
-    r"|(?:cd\s+\S+\s+&&\s+)?npm\s+run\s+test(?::run)?(?:\s+--?[^\n`]*)?)"
+    r"(?P<command>uv\s+run\s+(?:\$\{CLAUDE_PLUGIN_ROOT\}/)?(?:scripts[/\\])?web-demo-test-runner\.py[^\n`]*)"
 )
 
 
@@ -42,9 +41,8 @@ def normalize_path(path: Path, root: Path) -> str:
 
 def infer_layer(path: Path) -> str | None:
     parts = [part.lower() for part in path.parts]
-    for layer in ("web-demo", "pi"):
-        if layer in parts:
-            return layer
+    if "web-demo" in parts:
+        return "web-demo"
     return None
 
 
@@ -53,13 +51,10 @@ def find_runner_files(root: Path, feature: str, layer: str | None) -> list[Path]
     if not task_root.is_dir():
         raise SystemExit(f"Task directory not found: {task_root}")
 
-    layers = [layer] if layer else ["web-demo", "pi"]
+    layers = [layer] if layer else ["web-demo"]
     files: list[Path] = []
     for current_layer in layers:
-        if current_layer == "web-demo":
-            candidates = (task_root / "web-demo" / "dev").glob("*.md")
-        else:
-            candidates = (task_root / current_layer / "test").glob("*.md")
+        candidates = (task_root / "web-demo" / "dev").glob("*.md")
         marker = COMMAND_MARKERS.get(current_layer, "")
         for path in candidates:
             content = read_text(path)
@@ -93,7 +88,7 @@ def is_probable_test_token(token: str) -> bool:
         return False
     if lower.startswith(("uv ", "cd ", "npm ", "skills/")):
         return False
-    if lower in {"web-demo", "pi", "authoring", "runner", "none"}:
+    if lower in {"web-demo", "authoring", "runner", "none"}:
         return False
     return bool(re.search(r"[A-Za-z0-9_\u4e00-\u9fff]", token))
 
@@ -129,8 +124,6 @@ def extract_commands(content: str, layer: str) -> list[str]:
 
 def is_full_suite_command(command: str, layer: str) -> bool:
     normalized = " ".join(command.strip().split())
-    if layer == "pi":
-        return re.fullmatch(r"(?:cd\s+\S+\s+&&\s+)?npm\s+run\s+test(?::run)?", normalized) is not None
     return (re.search(r"web-demo-test-runner\.py\s+demo/e2e/?(?:\s|$)", normalized) is not None
             or re.fullmatch(r"uv\s+run\s+scripts[/\\]web-demo-test-runner\.py", normalized) is not None)
 
@@ -198,7 +191,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Validate task runner test coverage.")
     parser.add_argument("feature", help="Feature name under .ai/task/")
     parser.add_argument("--project-root", type=Path, default=Path.cwd(), help="Target project root. Defaults to cwd.")
-    parser.add_argument("--layer", choices=["web-demo", "pi"], help="Limit to one layer.")
+    parser.add_argument("--layer", choices=["web-demo"], help="Limit to one layer.")
     parser.add_argument("--runner-file", type=Path, action="append", help="Specific runner item file to check.")
     args = parser.parse_args()
 

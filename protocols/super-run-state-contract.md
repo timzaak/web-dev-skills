@@ -175,8 +175,7 @@ accept task 到达执行位时，主会话按 `subagent-dispatch.md` 派发 `age
 
 ## Test And Acceptance Loop
 
-- implementation/test 按 project-test 规范完成测试资产与定向执行，命令来自目标项目真实入口。
-- pi/test 按 `pi-test` 规范完成 Vitest 纯逻辑测试资产和定向执行；运行时冒烟不是 test 资产，由 pi/dev 与 accept 按 `${CLAUDE_PLUGIN_ROOT}/guides/pi/testing.md` 记录证据，不以 fake 证明事件顺序或并行调度。
+- `backend`/`frontend`/`implementation` 的 `test` 按 `project-test` 规范完成测试资产与定向执行，命令来自目标项目真实入口。
 
 - 测试发现生产代码缺陷时，在同一个 test task 中记录失败证据，主会话切换到对应 dev agent 规范修复，再切回测试执行边界重新执行受影响测试；测试角色本身不接管生产修复，不得弱化断言、权限预期或业务规则。修复影响已完成的验证或其他 phase 时，按证据失效规则重开并报告恢复入口，不自动执行其他 phase。
 - web-demo/dev 同时承担 Playwright 资产维护和定向执行，不新增独立 test task。失败时读取 `web-demo-diagnose` 规范分类，再切换对应 dev 规范修复并补跑底层定向测试。

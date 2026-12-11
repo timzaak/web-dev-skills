@@ -43,9 +43,8 @@ session 规则只说一次：同一次 `/t-push` 执行内（含 CI 失败后 AI
 
 ## CI Rules
 
-- 项目变更（demo/、pi、.ai/ 以外）：运行目标项目 scripts/ci.py，脚本内部调用项目真实门禁；入口缺失或失败时停止，不静默跳过。
+- 项目变更（demo/、.ai/ 以外）：运行目标项目 scripts/ci.py，脚本内部调用项目真实门禁；入口缺失或失败时停止，不静默跳过。
 - demo/ 变更：在 demo/ 运行 npm run lint 与 npm run type-check；项目共享输入变化且存在 Demo 时同样重验 Demo。
-- pi 变更：按 `${CLAUDE_PLUGIN_ROOT}/protocols/pi-project-contract.md` 识别独立包（含无清单约定目录包）与项目级 `.pi/` 资源；按实际变更选择本地门禁（lint/type-check/build 等包脚本），纯文档/skill/prompt/theme 文本不强制类型检查，代码与相关配置不能跳过必要检查。运行时与 skill 行为证据仍按 `${CLAUDE_PLUGIN_ROOT}/guides/pi/testing.md` 由 accept 核对。
 - 只有 .ai/ 工作流产物变化时可无 CI；无 diff 时仍按下述恢复契约核对并补推现有 commit。
 - 缓存指纹覆盖项目源码、配置与 CI 入口；同一 session 输入变化使缓存失效。
 

@@ -20,9 +20,8 @@
 
 | 域 | 适用条件（项目事实） | 写入条目（`source:` 相对路径 + `when`） |
 | --- | --- | --- |
-| `core` | 恒选 | `source:guides/core/quality.md`（开发、测试与验收前读质量基线）、`source:guides/core/environment-and-testing-guide.md`（环境分层与测试策略确认前）；若项目存在 `.agents/skills/`、`.claude/skills/` 或 `.pi/skills/`，补充 `source:guides/core/skill-authoring.md`（新增或修改项目 skill 前） |
+| `core` | 恒选 | `source:guides/core/quality.md`（开发、测试与验收前读质量基线）、`source:guides/core/environment-and-testing-guide.md`（环境分层与测试策略确认前）；若项目存在 `.agents/skills/` 或 `.claude/skills/`，补充 `source:guides/core/skill-authoring.md`（新增或修改项目 skill 前） |
 | `product` | 存在 `docs/prd/`、`docs/user-stories/` 或 `.ai/prd/` | `source:guides/product/prd.md`（写 PRD 前）、`source:guides/product/user-story.md`（写用户故事前）、`source:guides/product/prd-governance.md`（需求转正或治理前） |
-| `pi` | 根 `package.json` 有对象型 `pi` 字段或 `keywords` 含 `pi-package`，或 `.pi/` 内存在 `extensions/`、`skills/`、`prompts/`、`themes/` 资源目录（仅含 `settings.json` 等本机工具配置不算） | `source:guides/pi/index.md`（pi 资源交付与门禁导航）、`source:guides/pi/development.md`（开发 extension/skill/package 前）、`source:guides/pi/testing.md`（规划或执行 pi 测试/冒烟前）、`source:guides/pi/validation.md`（执行 pi 验证门禁前）、`source:guides/pi/quality.md`（pi 验收与质量审查前） |
 | `web-demo` | 存在 `demo/` 或 Playwright 配置/依赖，或本次带 `--web-demo` | `source:guides/web-demo/e2e-testing.md`（Demo 测试框架与运行前）、`source:guides/web-demo/authoring.md`（编写 Demo 故事前）、`source:guides/web-demo/quality.md`（Demo 验收前）、`source:guides/web-demo/maintenance.md`（维护已有 Demo 前）、`source:guides/web-demo/demo-debugging.md`（Demo 失败排查前） |
 | `figma` | 存在 Figma 工作流痕迹或用户明确说明 | `source:guides/figma/assets.md`（下载或绑定 Figma 资产前）、`source:guides/figma/reconstruction.md`（Figma 还原与尺寸语义判定前）、`source:guides/figma/banner-adaptation.md`（Banner/Hero 整幅图块适配前） |
 
@@ -35,7 +34,6 @@
 | `core`（恒选） | `execution` | `source:protocols/task-phase-execution.md`（规划、恢复或调度交付阶段前）、`source:protocols/super-run-state-contract.md`（运行或恢复 t-super-run 前）、`source:protocols/agent-task-output-contract.md`（解析执行/测试 agent 输出前）、`source:protocols/verification-evidence-contract.md`（规划或核对测试与验收证据前）、`source:protocols/acceptance-contract.md`（执行独立只读验收前）、`source:protocols/tests-to-run-contract.md`（返回或执行补测清单前） |
 | `core`（恒选） | `quality` | `source:protocols/review-scope-contract.md`（确定代码审查范围前）、`source:protocols/review-correctness-contract.md`（审查正确性缺陷前）、`source:protocols/simplify-cleanup-contract.md`（执行代码简化清理前）、`source:protocols/code-comment-contract.md`（审计或整理注释前） |
 | `product` | `product` | `source:protocols/prd-code-consistency.md`（发布 PRD 前核对草稿与实现一致性）、`source:protocols/doc-anchor-contract.md`（校验文档锚点前） |
-| `pi` | `pi` | `source:protocols/pi-project-contract.md`（识别 pi 形态与交付门禁前） |
 | `web-demo` | `web-demo` | `source:protocols/demo-run-repair-contract.md`（运行或修复 Web Demo 前）、`source:protocols/diagnostic-report-contract.md`（输出 Demo 诊断报告前） |
 | `figma` | `figma` | `source:protocols/figma-workflow-contract.md`（执行 Figma 工作流与资产保真前） |
 

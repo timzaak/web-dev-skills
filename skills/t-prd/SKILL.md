@@ -9,6 +9,9 @@ allowed-tools:
   - Grep
   - Write
   - Bash
+  - WebSearch
+  - mcp__context7__resolve-library-id
+  - mcp__context7__query-docs
 ---
 
 # PRD 草稿维护
@@ -38,6 +41,7 @@ allowed-tools:
 - `<domain>` 只能是 `auth`、`billing`、`core`、`integration`；父目录缺失且目标域已明确时才创建对应 `.ai/` 子目录
 - `/t-prd` 不写入 `docs/prd/` 和 `docs/user-stories/`
 - PRD、用户故事和技术预研的读取与写入边界统一参考 `${CLAUDE_PLUGIN_ROOT}/protocols/requirement-source-contract.md`
+- 需要核实第三方平台能力、协议边界或外部库约束时，可按需调用 Context7（优先）与 WebSearch 补充事实，不能替代用户确认
 
 **PRD 内容边界**：
 - 聚焦产品边界与规则，不承载接口 schema、数据库建表或技术方案

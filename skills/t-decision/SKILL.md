@@ -9,6 +9,9 @@ allowed-tools:
   - Grep
   - Write
   - Bash
+  - WebSearch
+  - mcp__context7__resolve-library-id
+  - mcp__context7__query-docs
 ---
 
 # 产品立项决策
@@ -51,7 +54,7 @@ Markdown 使用 [template.md](${CLAUDE_PLUGIN_ROOT}/skills/t-decision/template.m
 - `.ai/tech-research/<feature>.md`
 - `.ai/design/<feature>.md`
 
-可少量搜索代码，用于判断已有能力、替代方案和复用事实；不得展开技术方案。
+可少量搜索代码，用于判断已有能力、替代方案和复用事实；不得展开技术方案。需要核实外部库能力、协议标准或行业参考时，可按需调用 Context7（优先）与 WebSearch 补充事实。
 
 ## 决策规则
 

@@ -10,7 +10,6 @@ from pathlib import Path
 
 from lib.cli import require_executable, run_cmd
 from lib.paths import REPO_ROOT
-from lib.pi_project import has_project_resources, is_pi_package_root, is_project_resource, pi_check_commands
 
 
 @dataclass(frozen=True)
@@ -62,18 +61,11 @@ def git_private_path(path: str) -> Path:
 
 def detect_areas(files: list[str]) -> set[str]:
     areas: set[str] = set()
-    pi_root = is_pi_package_root(REPO_ROOT / "package.json", files)
-    pi_project = has_project_resources(REPO_ROOT)
     for path in files:
         if path.startswith(".ai/"):
             continue
         if path.startswith("demo/"):
             areas.add("demo")
-        elif pi_root or pi_project or is_project_resource(path):
-            # pi packages and project-level pi resources are single-root:
-            # extensions/, skills/, prompts/, themes/, .pi/ and the manifest
-            # all belong to the pi delivery itself.
-            areas.add("pi")
         else:
             areas.add("project")
     if "project" in areas and (REPO_ROOT / "demo" / "package.json").is_file():
@@ -114,8 +106,6 @@ def normalize_ci_session(session: str) -> str:
 
 def area_pathspecs(area: str) -> list[str]:
     # Include shared configuration and dependencies in both CI fingerprints.
-    if area == "pi":
-        return [".", ":(exclude)demo/", ":(exclude).ai/"]
     return [".", ":(exclude).ai/"]
 
 
@@ -190,13 +180,6 @@ def demo_steps() -> list[Step]:
     return steps
 
 
-def pi_steps(files: list[str] | None = None) -> list[Step]:
-    scoped_files = None if files is None else [
-        path for path in files if not path.startswith(("backend/", "frontend/", "demo/", ".ai/"))
-    ]
-    return [Step(name, command, REPO_ROOT) for name, command in pi_check_commands(REPO_ROOT, scoped_files)]
-
-
 def run_steps(area: str, steps: list[Step]) -> None:
     for step in steps:
         rel_cwd = step.cwd.relative_to(REPO_ROOT)
@@ -210,7 +193,6 @@ def run_ci(areas: set[str], *, ci_session: str, force_checks: bool = False, file
     builders = {
         "project": project_steps,
         "demo": demo_steps,
-        "pi": lambda: pi_steps(files),
     }
     cache = {} if force_checks else load_ci_cache(ci_session)
     selected: dict[str, list[Step]] = {}
@@ -221,16 +203,12 @@ def run_ci(areas: set[str], *, ci_session: str, force_checks: bool = False, file
             print(f"[{area}] Skipping CI: unchanged since last successful run in session {ci_session}.", flush=True)
             continue
         selected[area] = builders[area]()
-        if area == "pi" and not selected[area]:
-            print("[pi] No applicable local CI commands for these assets; runtime/skill evidence is checked by accept.", flush=True)
-        if area == "pi" and not selected[area]:
-            print("[pi] No applicable local CI commands for these assets; runtime/skill evidence is checked by accept.", flush=True)
 
     if not selected:
         if areas:
             print("All selected CI areas are unchanged since their last successful run in this t-push session.", flush=True)
         else:
-            print("No project, Demo or pi changes detected; skipping local CI.", flush=True)
+            print("No project or Demo changes detected; skipping local CI.", flush=True)
         return
 
     failures: list[str] = []

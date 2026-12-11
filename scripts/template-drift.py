@@ -111,7 +111,7 @@ def render(result: dict) -> str:
             note = "  (line endings only)" if item["eol_only"] else ""
             lines.append(f"  {item['status']:<9} {item['path']}{note}")
     if summary["modified"] or summary["added"]:
-        lines.append("  modified/added are independent revisions; preserve them by hand when advancing the baseline (human/merge-main.md, section 5).")
+        lines.append("  modified/added are independent revisions; preserve them by hand when advancing the baseline.")
     if summary["unlisted"]:
         lines.append("  unlisted files are absent from source_paths and are not exported.")
     return "\n".join(lines)
