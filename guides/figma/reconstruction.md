@@ -12,7 +12,7 @@ Figma 的 group/frame 层级与绝对坐标可能服务于画布编辑，不直�
 1. 先看截图划分主区域，再对照 metadata 绝对坐标确认重叠、裁切与浮层。
 2. 识别不可拆的营销合成素材，排除交互、动态或本地化文字；素材准备按 `${CLAUDE_PLUGIN_ROOT}/guides/figma/assets.md` 的「合成含文字图片」处理，impl 只引用 manifest 条目，不自行导出。
 3. 从目标文件及邻近模块提取已有组件、token、布局容器、断点和动效模式；视觉块映射到已有组件，Figma group 与代码组件不必一一对应。
-4. 在 MCP 窗口内为主节点和每个视觉块调用 `get_screenshot` 保存 `source/baseline[-<block>].png`，作为逐块实现和人工验收比对的视觉基准；metadata、design context 和 variables 不落盘。
+4. 在 MCP 窗口内为主节点和每个视觉块调用 `get_screenshot` 保存 `source/baseline[-<block>].png`，作为逐块实现和验收比对的只读视觉基准；metadata、design context 和 variables 不落盘。对要求像素级还原或跨实现视觉一致的场景，优先采用冻结基线 + 图像 Diff 门禁（非零差异即需排查或提交裁决），严禁为通过比对而修改基线截图或篡改比对脚本。
 5. 按 `${CLAUDE_PLUGIN_ROOT}/protocols/figma-workflow-contract.md` 的「布局决策」把块清单与观测数值写入本轮 `context.md`，再进入实现；agent 输出与运行中裁决也以该契约为准。
 
 ## 尺寸语义
