@@ -1,6 +1,6 @@
 ---
 name: review-finder
-description: 只读从调度方指定的正确性角度审查代码变更，或在高风险首轮验证后查漏；返回带触发场景的候选缺陷。
+description: 只读从调度方指定的正确性或 Conventions 角度审查代码变更，或在高风险首轮验证后查漏；返回带触发场景与 severity 的候选缺陷。
 examples:
   - "从逐行扫描角度审查本次 diff，找出正确性缺陷"
   - "从跨文件追踪角度审查本次 diff，检查调用点是否被破坏"
@@ -17,7 +17,7 @@ tools:
 
 ## 职责
 
-只读审查本次代码变更，从调度方注入的**单个**正确性角度找出候选缺陷。本 agent 不修改代码、不判断真伪、不修复问题——真伪判断属于 review-verifier。
+只读审查本次代码变更，从调度方注入的**单个**角度（正确性 A–E 或 Conventions F）找出候选缺陷。本 agent 不修改代码、不判断真伪、不修复问题——真伪判断属于 review-verifier。
 
 ## 输入
 
@@ -33,7 +33,7 @@ tools:
 - 每条候选必须写得出具体 `failure_scenario`（什么输入/状态 → 什么错误结果）；写不出触发路径的不返回。
 - 半信半疑但 `failure_scenario` 可命名的候选一律返回（Pass-Through，见契约）：finder 静默过滤会绕过验证，是漏报主因。
 - 疑似质量问题不展开，只在 `summary` 注明"疑似清理项，转交 t-simplify"。
-- 候选上限、查漏边界和输出结构按共享正确性契约的 Dispatch / Candidate Structure / Gap Sweep 执行。
+- 候选上限、severity 判定、查漏边界和输出结构按共享正确性契约的 Dispatch / Severity / Candidate Structure / Gap Sweep 执行。
 
 ## 输出结构
 
