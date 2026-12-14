@@ -31,7 +31,7 @@ Decision -> PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> �
 
 ## 阶段与项目约束
 
-- **按阶段推进，随时断点续跑**：支持通用 `implementation` 及可选 `web-demo` 阶段（细则见 [阶段执行协议](protocols/task-phase-execution.md)）。`t-super-run <feature> --phase <phase>` 每次只跑一个阶段并由独立只读 accept 收口；中断后重跑同一命令即可续跑，想先审阅任务清单可用 `t-task -> t-run`。
+- **按阶段推进，随时断点续跑**：按项目实际交付面在 `.agents/t-tools.json` 中声明 `supported_phases`（无插件默认阶段集，细则见 [阶段执行协议](protocols/task-phase-execution.md)）。`t-super-run <feature> --phase <phase>` 每次只跑一个阶段并由独立只读 accept 收口；中断后重跑同一命令即可续跑，想先审阅任务清单可用 `t-task -> t-run`。
 - **尊重现有项目，轻量无侵入**：工程规则直接以项目的 `AGENTS.md`、代码、配置和文档为准。`t-init` 只补充运行说明与极简配置，不改写应用骨架，也不往项目复制规范正文。
 - **推送前守住 CI 底线**：`t-push` 会执行项目本地 CI 检查，未通过时自动拦截。
 

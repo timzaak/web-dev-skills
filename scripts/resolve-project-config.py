@@ -11,7 +11,15 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 SUPPORTED_SCHEMA_VERSION = 1
-TOP_LEVEL_KEYS = {"$schema_version", "source_revision", "domains", "guides", "protocols", "custom"}
+TOP_LEVEL_KEYS = {
+    "$schema_version",
+    "domains",
+    "supported_phases",
+    "guides",
+    "protocols",
+    "custom",
+}
+PHASE_NAME_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 LEGACY_RELATIVE_PATHS = (
     ".agents/skills/t-tool/SKILL.md",
     ".claude/skills/t-tool/SKILL.md",
@@ -197,6 +205,7 @@ def resolve_project_config(
             "source_from": source_from,
             "config_path": cfg_path.as_posix(),
             "domains": [],
+            "supported_phases": [],
             "resolved": {"guides": {}, "protocols": {}},
             "errors": errors,
             "warnings": warnings,
@@ -213,6 +222,7 @@ def resolve_project_config(
             "source_from": source_from,
             "config_path": cfg_path.as_posix(),
             "domains": [],
+            "supported_phases": [],
             "resolved": {"guides": {}, "protocols": {}},
             "errors": errors,
             "warnings": warnings,
@@ -227,6 +237,7 @@ def resolve_project_config(
             "source_from": source_from,
             "config_path": cfg_path.as_posix(),
             "domains": [],
+            "supported_phases": [],
             "resolved": {"guides": {}, "protocols": {}},
             "errors": errors,
             "warnings": warnings,
@@ -241,10 +252,6 @@ def resolve_project_config(
     if not is_strict_int(schema_ver) or schema_ver != SUPPORTED_SCHEMA_VERSION:
         errors.append(f"$schema_version must be integer {SUPPORTED_SCHEMA_VERSION}, got {schema_ver!r}")
 
-    if "source_revision" in data and data["source_revision"] is not None:
-        if not isinstance(data["source_revision"], str) or not data["source_revision"].strip():
-            errors.append("source_revision must be a non-empty string when present")
-
     raw_domains = data.get("domains")
     domains: list[str] = []
     if not isinstance(raw_domains, list) or not raw_domains or not all(
@@ -253,6 +260,27 @@ def resolve_project_config(
         errors.append("domains must be a non-empty list of strings")
     else:
         domains = list(raw_domains)
+
+    supported_phases: list[str] = []
+    raw_phases = data.get("supported_phases")
+    if not isinstance(raw_phases, list) or not raw_phases:
+        errors.append("supported_phases must be a non-empty list of kebab-case strings")
+    else:
+        seen_phases: set[str] = set()
+        valid_phases: list[str] = []
+        for idx, phase in enumerate(raw_phases):
+            if not isinstance(phase, str) or not PHASE_NAME_RE.match(phase):
+                errors.append(
+                    f"supported_phases[{idx}]: phase name {phase!r} must match ^[a-z][a-z0-9-]*$"
+                )
+                continue
+            if phase in seen_phases:
+                errors.append(f"supported_phases[{idx}]: duplicate phase name '{phase}'")
+                continue
+            seen_phases.add(phase)
+            valid_phases.append(phase)
+        if len(valid_phases) == len(raw_phases):
+            supported_phases = valid_phases
 
     guides_raw = validate_section_map(
         data.get("guides", {}),
@@ -487,6 +515,7 @@ def resolve_project_config(
         "source_from": source_from,
         "config_path": cfg_path.as_posix(),
         "domains": domains,
+        "supported_phases": supported_phases,
         "resolved": resolved_output,
         "errors": errors,
         "warnings": warnings,

@@ -37,7 +37,7 @@ Use t-tech-research first when feasibility, dependencies or costs are the main u
 
 ## Phases and project constraints
 
-- **Stage-by-stage and resumable:** Supports generic `implementation` plus an optional `web-demo` phase (details in the [phase contract](protocols/task-phase-execution.md)). `t-super-run <feature> --phase <phase>` runs one phase at a time and closes with independent read-only acceptance; rerun the same command to resume after an interruption, or use `t-task -> t-run` if you want to review the task plan first.
+- **Stage-by-stage and resumable:** Declares `supported_phases` per project in `.agents/t-tools.json` to match real delivery surfaces (no plugin default phase set; details in the [phase contract](protocols/task-phase-execution.md)). `t-super-run <feature> --phase <phase>` runs one phase at a time and closes with independent read-only acceptance; rerun the same command to resume after an interruption, or use `t-task -> t-run` if you want to review the task plan first.
 - **Fits your existing codebase:** Engineering rules come from your project's `AGENTS.md`, code, config, and docs. `t-init` only adds run entrypoints and lightweight config—no app scaffolding and no copied rulebooks.
 - **Real CI before push:** `t-push` runs your project's local CI checks and blocks the push on failure.
 

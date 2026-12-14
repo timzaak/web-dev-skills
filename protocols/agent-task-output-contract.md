@@ -13,14 +13,14 @@
     "summary": "当前责任闭环的结果",
     "files_modified": [],
     "files_created": [],
-    "change_scope": {"backend": false, "frontend": false, "implementation": true, "web_demo": false},
+    "change_scope": {"implementation": true},
     "tests_to_run": [],
     "next_steps": []
   }
 }
 ```
 
-`status` 与 `change_scope` 必填。`change_scope` 字段覆盖 `task-phase-execution` 中的 `supported_phases`（`-` 替换为 `_`），上述五个布尔字段必须出现，仅将实际受影响范围标为 true；文件列表说明具体模块。
+`status` 与 `change_scope` 必填。`change_scope` 的键覆盖当前项目生效的 `supported_phases`（按 `task-phase-execution` 解析，`-` 替换为 `_`），每项为布尔值且仅将实际受影响范围标为 true；文件列表说明具体模块。
 
 修复或补测调用必须返回 tests_to_run，其条目按 `${CLAUDE_PLUGIN_ROOT}/protocols/tests-to-run-contract.md`；无法给出可靠补测时明确原因。可选添加 validation_results、tests_written 等证据索引，不复制日志全文。
 

@@ -4,16 +4,19 @@
 
 本节是阶段名称、启用条件和角色映射的唯一来源；解析参数、生成计划、恢复状态前读取。
 
-`supported_phases` 为 `backend`, `frontend`, `implementation`, `web-demo`。其中 Demo 阶段为 `web-demo`，其余为实现阶段。`backend` 与 `frontend` 用于包含前后端交付面的项目，将后端与 Web 前端拆分为独立交付阶段（分别在独立上下文中完成开发、测试、独立验收与交付闭环）；`implementation` 用于不按前后端拆分的通用实现阶段；`web-demo` 是保留的 Web 用户故事演示阶段。
+`supported_phases` 按目标项目实际情况确定，不同项目拥有不同的交付阶段集合，插件不提供默认阶段集：
 
-`active_phases` 只包含当前设计实际要求的阶段。规则如下：
+- 必须从目标项目 `.agents/t-tools.json` 的 `supported_phases` 字段读取（契约见 `${CLAUDE_PLUGIN_ROOT}/protocols/project-routing-contract.md`，由 `t-init` 按项目结构写入或由团队按需维护），数组顺序即该项目的默认阶段顺序。例如：单服务/CLI/库可为 `["implementation"]`，纯后端含 Demo 可为 `["backend", "web-demo"]`，前后端分离 Web 项目可为 `["backend", "frontend", "web-demo"]`，其他多端或专项项目按实际交付面声明（如 `["extension", "web-demo"]`、`["backend", "flutter", "flutter-demo"]`、`["pi"]` 等）。
+- 当目标项目不存在 `.agents/t-tools.json` 或未声明 `supported_phases` 时，必须停止，提示先运行 `t-init` 或在 `.agents/t-tools.json` 中声明 `supported_phases` 后再执行。
+- 阶段分类：`web-demo` 及以 `-demo` 结尾的阶段为 Demo 阶段，其余均为实现阶段。
 
-- 当目标项目和当前设计包含独立后端或 Web 前端交付面（例如设计 §4.2 存在 `backend` / `frontend` 分端模块）时，按实际改动启用 `backend` 和/或 `frontend`；两者同时受影响时**必须**拆分为独立的 `backend` 和 `frontend` 阶段，不得合并进单一 `implementation` 阶段。SDK、文档等附属改动在设计 §4.2 / §8 归属到对应实现阶段（通常契约与 SDK 归 `backend`，或按实际依赖归属）。
-- 当目标项目不按前后端划分（如单一服务、CLI、库）且设计包含实现或测试资产交付时，启用 `implementation`（与 `backend`/`frontend` 互斥）。
-- 明确要求 Web 演示且项目有真实 Web 交付面时启用 `web-demo`。
-- 默认顺序为 `backend -> frontend -> implementation -> web-demo`，不适用项跳过。普通测试不自动启用 Demo。
+`active_phases` 是当前项目 `supported_phases` 中被本次设计实际要求的子集，按 `supported_phases` 顺序排列，不适用项跳过。规则如下：
 
-非法或不适用的 `--phase` 必须停止并列出支持值与当前适用阶段。旧领域 phase 不自动映射到 implementation，不转换旧状态；保留原产物，按当前设计重新规划并复核已有证据。
+- 当项目 `supported_phases` 按交付端拆分（例如包含 `backend` / `frontend` 或其他项目分端实现阶段）且当前设计涉及对应交付面时，按实际改动分别启用对应实现阶段；多个交付面同时受影响时**必须**拆分为各自独立阶段（分别在独立上下文中完成开发、测试、独立验收与交付闭环），不得合并进单一 `implementation` 阶段。SDK、文档等附属改动若未单独设为阶段，在设计 §4.2 / §8 归属到对应实现阶段（通常契约与 SDK 归服务提供方阶段，或按实际依赖归属）。
+- 当项目不按分端划分（使用 `implementation`）且设计包含实现或测试资产交付时，启用 `implementation`。
+- 明确要求对应 Demo 演示且项目具备真实交付面时启用相应 Demo 阶段（如 `web-demo`）。普通测试不自动启用 Demo。
+
+非法或不适用的 `--phase` 必须停止，并列出当前项目在 `.agents/t-tools.json` 中声明的 `supported_phases` 与当前适用阶段 `active_phases`。若某阶段属于项目真实交付面但未登记，提示先通过 `t-init` 或更新 `.agents/t-tools.json` 的 `supported_phases` 后再执行；旧状态不自动映射或转换，保留原产物，按当前设计重新规划并复核已有证据。
 
 业务验证责任与最终交付门禁见 `${CLAUDE_PLUGIN_ROOT}/protocols/verification-evidence-contract.md`。
 
@@ -29,16 +32,15 @@
 
 ## Skill Deliverables
 
-设计涉及项目级 skill 时归 implementation，不新增 phase 或 Demo。skill 根目录沿用项目选定值；标准 skill 根目录下的新 skill 目录允许随交付创建，自定义根目录先核对真实父目录。dev 加载 `${CLAUDE_PLUGIN_ROOT}/guides/core/skill-authoring.md`，写作与行为验证遵循该指南。Validation 必须包含与风险相称的前向行为用例和触发边界检查，不得以编译、类型检查或 lint 门禁替代；证据遵循验证协议。
+设计涉及项目级 skill 时归属最相关的实现阶段（未分端项目归 `implementation`，分端项目按服务对象归属对应实现阶段），不新增 phase 或 Demo。skill 根目录沿用项目选定值；标准 skill 根目录下的新 skill 目录允许随交付创建，自定义根目录先核对真实父目录。dev 加载 `${CLAUDE_PLUGIN_ROOT}/guides/core/skill-authoring.md`，写作与行为验证遵循该指南。Validation 必须包含与风险相称的前向行为用例和触发边界检查，不得以编译、类型检查或 lint 门禁替代；证据遵循验证协议。
 
 ## Role Mapping
 
-| phase | dev | test（按需） | accept |
+| phase 类别 | dev | test（按需） | accept |
 | --- | --- | --- | --- |
-| backend | project-dev | project-test | project-accept |
-| frontend | project-dev | project-test | project-accept |
-| implementation | project-dev | project-test | project-accept |
-| web-demo | web-demo-dev | 不适用 | web-demo-accept |
+| 实现阶段（项目 `supported_phases` 中除 Demo 阶段外的全部阶段，如 `backend`、`frontend`、`implementation` 及项目自定义实现阶段） | project-dev | project-test | project-accept |
+| `web-demo` | web-demo-dev | 不适用 | web-demo-accept |
+| 其他自定义 Demo 阶段（`*-demo`） | Web/Playwright Demo 用 `web-demo-dev`，其余用 `project-dev` | 不适用 | Web/Playwright Demo 用 `web-demo-accept`，其余用 `project-accept` |
 
 角色规范取 Role Mapping 中同名文件，位于 `${CLAUDE_PLUGIN_ROOT}/agents/` 下。项目工程规则从目标项目 AGENTS.md、实际代码、配置和已确认的项目文档读取；缺失且影响决策时暴露给用户，不回退到预置技术栈。角色加载或调度按对应执行协议处理。
 

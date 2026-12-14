@@ -57,8 +57,8 @@ class ResolveProjectConfigTests(unittest.TestCase):
     def base_config(self) -> dict:
         return {
             "$schema_version": 1,
-            "source_revision": "abcdef123456",
             "domains": ["core", "web-demo"],
+            "supported_phases": ["implementation", "web-demo"],
             "guides": {
                 "core": [
                     {"path": "source:guides/core/quality.md", "when": "before dev/accept"},
@@ -231,6 +231,50 @@ class ResolveProjectConfigTests(unittest.TestCase):
         code, result = self.run_cli("--project", str(self.project), "--check")
         self.assertEqual(code, 1)
         self.assertTrue(any("unable to resolve <SOURCE_ROOT>" in err for err in result["errors"]))
+
+    def test_accepts_project_supported_phases_and_preserves_order(self) -> None:
+        cfg = self.base_config()
+        cfg["supported_phases"] = ["backend", "frontend", "pi", "web-demo"]
+        self.write_config(cfg)
+
+        code, result = self.run_cli("--project", str(self.project), "--source", str(self.source), "--check")
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["supported_phases"], ["backend", "frontend", "pi", "web-demo"])
+
+    def test_rejects_missing_supported_phases_and_removed_source_revision(self) -> None:
+        cfg_missing = self.base_config()
+        del cfg_missing["supported_phases"]
+        self.write_config(cfg_missing)
+
+        code, result = self.run_cli("--project", str(self.project), "--source", str(self.source), "--check")
+        self.assertEqual(code, 1)
+        self.assertTrue(any("supported_phases must be a non-empty list" in err for err in result["errors"]))
+
+        cfg_legacy_rev = self.base_config()
+        cfg_legacy_rev["source_revision"] = "abcdef123456"
+        self.write_config(cfg_legacy_rev)
+
+        code2, result2 = self.run_cli("--project", str(self.project), "--source", str(self.source), "--check")
+        self.assertEqual(code2, 1)
+        self.assertTrue(any("source_revision" in err for err in result2["errors"]))
+
+    def test_rejects_invalid_or_duplicate_supported_phases(self) -> None:
+        cfg = self.base_config()
+        cfg["supported_phases"] = ["Backend", "web_demo", "pi", "pi", "../bad"]
+        self.write_config(cfg)
+
+        code, result = self.run_cli("--project", str(self.project), "--source", str(self.source), "--check")
+        self.assertEqual(code, 1)
+        self.assertTrue(any("must match" in err for err in result["errors"]))
+        self.assertTrue(any("duplicate phase name 'pi'" in err for err in result["errors"]))
+
+        cfg_empty = self.base_config()
+        cfg_empty["supported_phases"] = []
+        self.write_config(cfg_empty)
+
+        code2, result2 = self.run_cli("--project", str(self.project), "--source", str(self.source), "--check")
+        self.assertEqual(code2, 1)
+        self.assertTrue(any("supported_phases must be a non-empty list" in err for err in result2["errors"]))
 
 
 if __name__ == "__main__":

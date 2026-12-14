@@ -8,9 +8,22 @@
 
 | 目标文件 | 处理方式 |
 | --- | --- |
-| `.agents/t-tools.json` | 按 `${CLAUDE_PLUGIN_ROOT}/protocols/project-routing-contract.md` 的 `$schema_version: 1` 与下文域规则生成，提交进 Git，不含本机绝对路径 |
+| `.agents/t-tools.json` | 按 `${CLAUDE_PLUGIN_ROOT}/protocols/project-routing-contract.md` 的 `$schema_version: 1` 与下文阶段/域规则生成，提交进 Git，不含本机绝对路径 |
 | `.agents/t-tools-source.json` | `{"root": "<正斜杠绝对路径>", "revision": "<完整 commit>"}`，来自 `${CLAUDE_PLUGIN_ROOT}/scripts/resolve-ttools-source.py` 输出；本机文件，不提交，保留其他工具写入的外源键 |
 | 根 `.gitignore` | 增补 `.agents/t-tools-source.json` 一行（确保 `.agents/t-tools.json` 不被忽略）；保留已有规则，无 `.gitignore` 时新建 |
+
+## 项目阶段判定（写入 `.agents/t-tools.json` 的 `supported_phases`）
+
+按目标项目真实交付面与目录结构确定 `supported_phases`（kebab-case、无重复，数组顺序即默认执行顺序）；不套用固定枚举，也不写入项目不存在的交付端：
+
+| 项目交付形态（基于代码、配置与 AGENTS.md 事实） | 推荐 `supported_phases` |
+| --- | --- |
+| 单一服务、CLI、库或不按分端拆分的仓库 | `["implementation"]` |
+| 包含独立后端与 Web 前端交付面的项目 | `["backend", "frontend"]`（仅有一端时只写对应端） |
+| 存在其他真实交付端（如浏览器扩展、移动端、小程序、pi 包、独立 SDK/CLI 交付端等） | 按项目实际交付端命名（如 `["extension"]`、`["backend", "flutter", "flutter-demo"]`、`["pi"]`、`["backend", "frontend", "sdk"]`） |
+| 存在 `demo/` / Playwright Demo 或本次带 `--web-demo` | 在末尾追加 `"web-demo"` |
+
+若项目包含多个子目录/工作区但无法确定哪些应拆分为独立交付阶段、或阶段顺序存在歧义，使用 `AskUserQuestion` 向用户确认后再写入，不得静默猜写。
 
 ## 域适用性与映射表
 
@@ -53,7 +66,7 @@
 - **新建**：写入 `.agents/t-tools.json`，带空 `custom` 骨架（`{"guides": {"overrides": {}, "append": {}}, "protocols": {"append": {}}}`）便于团队后续按需定制。
 - **重跑合并**：
   1. 先读取现有 `.agents/t-tools.json`；若非合法 JSON、根节点非对象或 `$schema_version` 不为 `1`，停止写入并报告冲突，不覆盖。
-  2. 仅更新 `source_revision`（源仓库 `HEAD` 前 12 位）、`domains`、`guides` 与 `protocols`；**完整保留**现有 `custom` 节。
+  2. 仅更新 `domains`、`guides` 与 `protocols`（若旧配置残留已废弃的 `source_revision` 键一并移除）；**完整保留**现有 `custom` 节与已确认的 `supported_phases`（若现有配置缺少 `supported_phases` 则按上节推断并确认后补写；若本次带 `--web-demo` 且未包含 `web-demo` 则在末尾增补；若项目交付面已明显变化则先向用户确认再更新，不静默覆盖）。
   3. 对 `.agents/t-tools-source.json` 仅更新 `root` 与 `revision`，原样保留其他工具写入的外源键。
 - **校验门禁**：写入后运行 `uv run ${CLAUDE_PLUGIN_ROOT}/scripts/resolve-project-config.py --project . --check`，要求返回 `status: "ok"` 且退出码为 `0`。
 - **旧版路由层迁移提示**：若校验输出中 `legacy_artifacts` 非空（存在旧版 `.agents/skills/t-tool/SKILL.md`、`.claude/skills/t-tool/SKILL.md` 或 `.agents/guides/index.md`），不静默删除，在收尾报告中列出可安全移除的路径；若旧 `.agents/guides/index.md` 含「项目自订条目」，提醒用户迁入 `.agents/t-tools.json` 的 `custom.guides.append` 后再删除。
