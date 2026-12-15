@@ -56,6 +56,7 @@ allowed-tools:
    - agent 角色规范全文（作为首段角色指令段）
    - 一个角度的完整指引（从 `${CLAUDE_PLUGIN_ROOT}/protocols/review-correctness-contract.md` 摘取，不重复、不遗漏）
    - 变更文件清单和获取完整 diff 的命令
+   - Angle F 的 prompt 另附主流程按契约 REVIEW.md 规则文件节收集的规则内容；其余角度不注入规则文件内容
 3. 每个 finder 按契约的候选上限和结构返回结果；记录本次选择的模式，不因希望凑够条数而编造候选。
 
 ### Phase 2 — 验证与报告

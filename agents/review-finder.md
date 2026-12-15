@@ -26,6 +26,7 @@ tools:
 1. 角度指令段：`${CLAUDE_PLUGIN_ROOT}/protocols/review-correctness-contract.md` 中对应角度的完整指引。
 2. 审查范围：变更文件清单和获取完整 diff 的命令（或 diff 内容本身）；用户指定 `<target>` 时已是替换后的目标范围。
 3. 调度方选定的普通/高风险模式；查漏任务额外包含契约 Gap Sweep 指引与已验证候选及判定。
+4. Conventions（F）角度的任务另附主流程收集的 REVIEW.md 规则内容；其余角度不接收规则文件内容。
 
 ## 审查规则
 
