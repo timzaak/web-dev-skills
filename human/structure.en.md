@@ -10,7 +10,7 @@ T-Tools separates engineering workflow from project domains: the plugin owns rel
 | guides/ | General practices plus retained Web Demo/Figma guides |
 | scripts/ | Repeatable operations requiring deterministic execution |
 | templates/project-profiles/ | Opt-in domain sources exported with a pinned matching runtime |
-| human/ | Explanations and proposals, never runtime state |
+| human/ | Explanations and usage notes, never runtime state |
 
 ## Main workflow
 
@@ -26,6 +26,6 @@ Prechecks remain optional; post-implementation acceptance requires reviewable ev
 
 ## Domain knowledge
 
-The plugin no longer bundles production-domain guides, implementation roles or application scaffolds. Knowledge comes from actual implementation and verification. New preferences require human selection before becoming formal rules. See the [generalization rationale](/human/generalization.en.md) and [proposal](/human/generalization-plan.en.md).
+The plugin no longer bundles production-domain guides, implementation roles or application scaffolds. Knowledge comes from actual implementation and verification. New preferences require human selection before becoming formal rules.
 
 Skill deliverables use the [authoring guide](/guides/core/skill-authoring.md), including its testing and iteration rules. Load Web Demo/Figma resources through their respective guide entries rather than loading every guide.

@@ -10,7 +10,7 @@ Decision -> PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> �
 
 ![T-Tools 工程工作流知识图谱](knowledge-graph.zh-CN.webp)
 
-先读 [结构说明](human/structure.md)，需求表达参考 [口述模板](human/speech-template.md)。泛化边界见 [generalization.md](human/generalization.md)，从项目沉淀领域知识的后续设计见 [方案](human/generalization-plan.md)；项目内闭环尚未实现为新命令，把真实项目经验回灌领域模板的入口是 `t-harvest`。
+先读 [结构说明](human/structure.md)，需求表达参考 [口述模板](human/speech-template.md)。把真实项目经验回灌领域模板的入口是 `t-harvest`。
 
 ## 快速上手
 

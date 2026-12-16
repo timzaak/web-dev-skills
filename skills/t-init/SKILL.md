@@ -23,4 +23,4 @@ allowed-tools:
 6. 按需复制 Web Demo runner、批次 runner 及其 lib 依赖到目标项目 scripts/。不复制任何预设应用启停实现。环境由项目本地 demo-start.py、demo-health.py、demo-stop.py 管理；已有环境或 fixture 管理时用 --no-auto-env。运行要求见 `${CLAUDE_PLUGIN_ROOT}/protocols/demo-run-repair-contract.md`。
 7. 核对索引与实际入口一致；重复执行时按 `${CLAUDE_PLUGIN_ROOT}/guides/core/environment-and-testing-guide.md` 检查验证入口是否漂移（只修正索引或报告缺口，不改业务代码）。映射配置运行 `uv run ${CLAUDE_PLUGIN_ROOT}/scripts/resolve-project-config.py --project . --check`，确认返回 `status: "ok"` 且全部 `source:`/`local:` 路径真实存在、无协议覆写冲突。Web Demo 配置运行安装、lint、type-check 和独立 smoke（仅测试浏览器/日志通路）；真实故事另经 web-demo 阶段验收，不能以 smoke 代替。依赖工具缺失或执行失败明确标未验证，不能报告接入完全成功。
 
-完成时报告变更、验证与缺口，单列源工作树路径与 revision、已确认 `supported_phases`、已启用域、`custom` 保留项、待确认域与旧路由层残留项（`legacy_artifacts` 非空时仅提示迁移与手动移除，不静默删除）；重复执行只补缺失入口并复核已有配置。写入失败保留用户文件，报告失败位置并从同一命令恢复。领域知识沉淀的后续设计见仓库 human/generalization-plan.md；该方案尚未作为新命令实现。
+完成时报告变更、验证与缺口，单列源工作树路径与 revision、已确认 `supported_phases`、已启用域、`custom` 保留项、待确认域与旧路由层残留项（`legacy_artifacts` 非空时仅提示迁移与手动移除，不静默删除）；重复执行只补缺失入口并复核已有配置。写入失败保留用户文件，报告失败位置并从同一命令恢复。

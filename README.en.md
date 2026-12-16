@@ -10,7 +10,7 @@ Decision -> PRD / Tech Research -> Design -> Implementation / Testing -> Indepen
 
 ![T-Tools engineering workflow knowledge graph](knowledge-graph.en.webp)
 
-Read the [structure overview](human/structure.en.md), [intent template](human/speech-template.en.md), [generalization rationale](human/generalization.en.md), and [proposed project knowledge workflow](human/generalization-plan.en.md). The project-local knowledge loop is not implemented as a command yet; feeding lessons from real projects back into domain templates is provided by `t-harvest`.
+Read the [structure overview](human/structure.en.md) and [intent template](human/speech-template.en.md). Feeding lessons from real projects back into domain templates is provided by `t-harvest`.
 
 ## Why T-Tools
 
