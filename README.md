@@ -79,6 +79,7 @@ Decision -> PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> �
 - **客户端与小程序**：[flutter](templates/project-profiles/flutter/index.md)、[miniapp](templates/project-profiles/miniapp/index.md)
 - **浏览器扩展与电商**：[chrome-extension](templates/project-profiles/chrome-extension/index.md)、[shopify](templates/project-profiles/shopify/index.md)
 - **Agent 扩展**：[pi-agent](templates/project-profiles/pi-agent/index.md)
+- **游戏**：[web-game](templates/project-profiles/web-game/index.md)，浏览器游戏（Canvas/WebGL）在当前通用运行时上的 PRD、设计、测试指南与专项验收协议
 
 ```bash
 python scripts/export-template.py list

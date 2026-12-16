@@ -1,0 +1,52 @@
+# 浏览器游戏项目接入
+
+在游戏项目中运行 `t-init`、更新其验证入口，或回答“这个游戏项目怎样使用 t-tools”时读取。本指南只写游戏项目的差异：通用接入卫生见 ${CLAUDE_PLUGIN_ROOT}/guides/core/environment-and-testing-guide.md，映射配置的结构、写入步骤与校验命令见 ${CLAUDE_PLUGIN_ROOT}/skills/t-init/references/project-config-template.md 与 ${CLAUDE_PLUGIN_ROOT}/protocols/project-routing-contract.md。
+
+## 1. 取得项目事实
+
+先读目标项目 AGENTS.md、依赖清单与锁文件、构建配置、真实脚本和 CI，记录：
+
+- 引擎与锁定版本：例如依赖清单中的 `phaser`、`pixi.js`、`three`；自研 Canvas/WebGL 项目记录渲染入口。版本写入 `scripts/index.md` 的前置条件。本模板不绑定引擎，也不预设任何引擎 API；引擎行为以项目锁定版本的官方文档为准，不凭记忆假设。
+- 真实入口：启动与构建命令、游戏页面地址、存档位置（所用存储与键名）、已有测试命令。缺失的记为缺口，不生成虚构命令。
+- 交付面：浏览器游戏通常声明 `supported_phases: ["implementation"]`；需要用可玩故事做演示验收时带 `--web-demo`，并在末尾追加 `"web-demo"`。存在独立服务端（账号、排行榜、云存档）时按实际交付面另列阶段。
+
+## 2. 写入映射
+
+`t-init` 按映射表的 `game` 域适用条件写入 `domains`、`guides.game` 与 `protocols.game`。团队手工维护时在 `guides` 下写入同样的分组：
+
+```json
+"game": [
+  { "path": "source:guides/game/initialization.md", "when": "接入游戏项目或更新其验证入口时" },
+  { "path": "source:guides/game/prd.md", "when": "写游戏功能的 PRD 或用户故事前" },
+  { "path": "source:guides/game/design.md", "when": "设计或实现游戏功能前" },
+  { "path": "source:guides/game/testing.md", "when": "规划游戏测试或编写、运行游戏 Demo 前" }
+]
+```
+
+`protocols` 下同名的 `game` 分组写入 `source:protocols/game-acceptance-contract.md`（执行游戏功能或游戏 Demo 的独立验收前）。写入后运行 `uv run ${CLAUDE_PLUGIN_ROOT}/scripts/resolve-project-config.py --project . --check`，要求 `status: "ok"`。
+
+四份指南的分工：`${CLAUDE_PLUGIN_ROOT}/guides/game/prd.md` 负责游戏 PRD 与用户故事，`${CLAUDE_PLUGIN_ROOT}/guides/game/design.md` 负责设计中的可验证性约束，`${CLAUDE_PLUGIN_ROOT}/guides/game/testing.md` 负责测试与 Demo 的写法；本指南只负责接入。
+
+## 3. 让后续角色找得到
+
+通用角色（`project-dev`、`project-test`、`project-accept`、`web-demo-*`）不会自动加载本模板的指南：它们通过目标项目的 AGENTS.md、映射配置、任务与设计文档获得项目规则。接入时在根 AGENTS.md 的 t-tools 工作流入口下增补一行，让映射里的 `game` 分组在游戏功能的相关步骤前被注意到：
+
+```markdown
+- 游戏功能：写 PRD、设计、实现、测试或验收前，先读 `.agents/t-tools.json` 中 `game` 分组的指南与协议
+```
+
+通用入口已经指向 `.agents/t-tools.json`；这一行让 `game` 分组不会被淹没在其他域的条目里。已有等价指引时保留原文，不重复追加。
+
+## 4. 接入 Web Demo
+
+需要用可玩故事验收时执行 `/t-tools:t-init --web-demo`。测试包、runner、日志 fixture 与环境 hooks 和通用 Web Demo 相同（见 ${CLAUDE_PLUGIN_ROOT}/guides/web-demo/e2e-testing.md），游戏只有两处差异：画布内没有 DOM 可选，观察通道是游戏暴露的状态接口；输入用真实的键盘、指针或触摸事件。菜单、HUD 等 DOM 界面仍按通用选择器策略。
+
+- `scripts/demo-start.py` 启动本轮要验证的构建；`demo-health.py` 确认服务可用（页面与关键资源可达，而不只是端口可连）；`demo-stop.py` 停止并清理。退出码 0 为成功。游戏是否完成初始化由 Demo 的状态断言确认。
+- Demo 使用独立的存档命名空间，或每次运行前清理存档；不读写玩家的真实存档。
+- 状态接口尚不存在时不臆造：在收尾报告里列为设计阶段的待办，要求见 ${CLAUDE_PLUGIN_ROOT}/guides/game/design.md。
+
+## 5. 收尾报告
+
+在 `t-init` 常规报告之外单列：引擎与锁定版本、`supported_phases`、已写入的 `game` 条目、AGENTS.md 指引是否已增补、状态接口是否存在、未取得的验证入口。
+
+玩法、手感、关卡与类型等设计知识不在本模板范围。项目选用外部 skill 合集时，其内容属于项目资产，经用户确认后才成为执行约束。

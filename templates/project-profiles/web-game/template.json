@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "web-game",
+  "category": "game",
+  "description": "Browser game (Canvas/WebGL) workflow template on the current generic runtime: game PRD, testable design, testing guide, acceptance gates and the t-init game domain (from main)",
+  "upstream_branch": "main",
+  "upstream_revision": "e384e5b0577a5a55ec24200c9da16429e25d025a",
+  "source_paths": [
+    "guides/game/design.md",
+    "guides/game/initialization.md",
+    "guides/game/prd.md",
+    "guides/game/testing.md",
+    "protocols/game-acceptance-contract.md",
+    "skills/t-init/references/project-config-template.md"
+  ]
+}
