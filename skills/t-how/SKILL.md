@@ -49,7 +49,7 @@ t-decision -> t-prd / t-tech-research（无固定顺序，进设计前收敛）
 | Web Demo / E2E | `/t-tool t-web-demo-run <file>` 或 `/t-tool t-web-demo-run-all` | 之后 `/t-tool t-web-demo-accept <role>` |
 | 提交推送 | `/t-tool t-review`、`/t-tool t-simplify`，再 `/t-tool t-push` | review 只报告，发现缺陷先修复；push 运行项目实际 CI |
 | 扫描依赖 CVE | `/t-tool t-security-deps [<target>]` | 容器化 Trivy 扫描依赖清单并出修复方案报告；只报告不升级，升级后重跑复核 |
-| 发版 | `/t-tool t-release [版本号]` | semver 不带 `v`，git tag 带 `v` |
+| 发版 | `/t-tool t-release [版本号]` | semver 不带 `v`，git tag 带 `v`；发布完成后起草英文 release notes，先确认再更新 |
 | 在当前项目内创建或更新 skill | `/t-tool t-skill [名称或能力描述]` | 默认落位当前目录 `.agents/skills/`（可显式指定其他目录）；feature 中已规划的 skill 交付物走 `t-super-run` 对应 phase |
 | 给 t-tools 源仓库新增或修改 skill | `/t-tool t-skill [名称或能力描述]` | 在 `t-tools` 源码工作树内执行时自动按源仓库规范写入 `skills/` |
 | 写项目教程 / 文档 | `/t-tool t-doc [名称]` | 不用于 PRD 和技术设计 |

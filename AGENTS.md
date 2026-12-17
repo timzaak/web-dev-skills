@@ -51,5 +51,5 @@
 - 新增或修改脚本时直接运行脚本，并覆盖本次变更涉及的错误路径。
 - Markdown 链接使用 `${T_TOOLS_ROOT}/scripts/check-markdown-links.py` 检查。
 - `playwright-unified-logger` 已迁移为独立仓库，本仓库只按 npm 包名引用它，不维护其源码。
-- 发布仍由 `${T_TOOLS_ROOT}/scripts/release.py` 和 `/t-tool t-release` 约束：语义版本不带 `v`，git tag 使用 `v` 前缀。
+- 发布仍由 `${T_TOOLS_ROOT}/scripts/release.py` 和 `/t-tool t-release` 约束：语义版本不带 `v`，git tag 使用 `v` 前缀；tag 推送后监控发布完成，英文 release notes 按 `${T_TOOLS_ROOT}/protocols/release-notes-contract.md` 收口，先确认后更新。
 - 仓库可能有用户未提交改动；不要回滚或覆盖与当前任务无关的内容。
