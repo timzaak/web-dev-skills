@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import io
 import json
@@ -33,6 +34,9 @@ class PushRecoveryTests(unittest.TestCase):
         self.command("git", "config", "user.name", "Push Test")
         self.command("git", "config", "user.email", "push-test@example.invalid")
         self.command("git", "config", "core.hooksPath", str(Path(temporary.name) / "no-hooks"))
+        # Mirror real repos: workflow state under .ai/ is ignored, so a
+        # mid-run state write never turns a push retry into a new commit.
+        (self.root / ".gitignore").write_text(".ai\n", encoding="utf-8")
         self.source = self.root / "sample.txt"
         self.source.write_text("base\n", encoding="utf-8")
         ci = self.root / "scripts" / "ci.py"
@@ -83,7 +87,6 @@ class PushRecoveryTests(unittest.TestCase):
         self.assertEqual(code, 0, output)
         self.assertEqual(push.current_head(), head)
         self.assertEqual(self.remote_head(), head)
-        self.assertEqual(push.load_push_record("recovery")["status"], "completed")
 
     def test_clean_tree_with_new_session_pushes_unpublished_commit(self) -> None:
         head = self.create_failed_push()
@@ -91,45 +94,45 @@ class PushRecoveryTests(unittest.TestCase):
         self.assertEqual(code, 0, output)
         self.assertEqual(self.remote_head(), head)
 
-    def test_runtime_cursor_write_does_not_block_pending_recovery(self) -> None:
-        self.create_failed_push()
+    def test_runtime_state_write_does_not_turn_retry_into_new_commit(self) -> None:
+        head = self.create_failed_push()
         runtime = self.root / ".ai" / "super-run" / "demo" / ".state.json"
         runtime.parent.mkdir(parents=True)
         runtime.write_text('{"status":"in_progress"}\n', encoding="utf-8")
         code, output = self.run_script()
         self.assertEqual(code, 0, output)
-        self.assertEqual(self.remote_head(), push.current_head())
+        self.assertEqual(push.current_head(), head)
+        self.assertEqual(self.remote_head(), head)
 
-    def test_interruption_after_commit_recovers_from_committing_record(self) -> None:
+    def test_reboot_after_unpushed_commit_pushes_head_without_duplicate(self) -> None:
+        # Commit created but the process died before any push: git state alone
+        # (clean tree, unpublished HEAD) must recover the push without a new commit.
         self.source.write_text("implementation\n", encoding="utf-8")
-        save = push.save_push_record
-
-        def interrupt(session: str, record: dict) -> None:
-            if record["status"] == "pending":
-                raise RuntimeError("simulated interruption after git commit")
-            save(session, record)
-
-        with patch.object(push, "save_push_record", side_effect=interrupt):
-            code, _ = self.run_script()
-        self.assertEqual(code, 1)
+        self.command("git", "add", ".")
+        self.command("git", "commit", "-m", "phase implementation")
         head = push.current_head()
-        self.assertEqual(push.load_push_record("recovery")["status"], "committing")
         code, output = self.run_script()
         self.assertEqual(code, 0, output)
-        self.assertEqual((push.current_head(), self.remote_head()), (head, head))
+        self.assertEqual(push.current_head(), head)
+        self.assertEqual(self.remote_head(), head)
 
-    def test_code_or_target_change_blocks_pending_recovery(self) -> None:
+    def test_edits_after_failed_push_are_regated_and_pushed_to_configured_ref(self) -> None:
         self.create_failed_push()
         self.source.write_text("later edit\n", encoding="utf-8")
         code, output = self.run_script()
-        self.assertEqual(code, 1)
-        self.assertIn("Code changed", output)
-        self.source.write_text("implementation\n", encoding="utf-8")
+        self.assertEqual(code, 0, output)
+        count = int(self.command("git", "rev-list", "--count", f"{self.base_head}..HEAD").stdout.strip())
+        self.assertEqual(count, 2, "the new edit must go through the gate as its own commit, not ride the unpublished one")
+        self.assertEqual(self.command("git", "show", "HEAD:sample.txt").stdout.strip(), "later edit")
+        main_head = self.remote_head()
+
         self.command("git", "config", "branch.main.merge", "refs/heads/other")
+        self.source.write_text("target change\n", encoding="utf-8")
         code, output = self.run_script()
-        self.assertEqual(code, 1)
-        self.assertIn("Push target changed", output)
-        self.assertEqual(self.remote_head(), self.base_head)
+        self.assertEqual(code, 0, output)
+        other = self.command("git", "--git-dir", str(self.remote), "rev-parse", "refs/heads/other").stdout.strip()
+        self.assertEqual(other, push.current_head())
+        self.assertEqual(self.remote_head(), main_head)
 
     def test_remote_descendant_and_unconfirmed_remote_handling(self) -> None:
         self.source.write_text("implementation\n", encoding="utf-8")
@@ -137,9 +140,9 @@ class PushRecoveryTests(unittest.TestCase):
             code, output = self.run_script()
         self.assertEqual(code, 1)
         self.assertIn("Remote has not confirmed", output)
-        self.assertEqual(push.load_push_record("recovery")["status"], "pending")
-
+        # The real push happened; only the remote confirmation check failed.
         head = push.current_head()
+        self.assertEqual(self.remote_head(), head)
         other = self.root.parent / "other"
         self.command("git", "clone", "--branch", "main", str(self.remote), str(other))
         for key, value in (("user.name", "Other"), ("user.email", "other@example.invalid")):
@@ -154,13 +157,7 @@ class PushRecoveryTests(unittest.TestCase):
         self.assertEqual(code, 0, output)
         self.assertEqual((push.current_head(), self.remote_head()), (head, remote_head))
 
-    def test_invalid_record_preserved_and_commit_hook_change_blocked(self) -> None:
-        path = push.push_record_path("corrupt")
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("{broken", encoding="utf-8")
-        self.assertEqual(self.run_script(session="corrupt")[0], 1)
-        self.assertEqual(path.read_text(encoding="utf-8"), "{broken")
-
+    def test_commit_hook_change_blocks_push_and_keeps_local_commit(self) -> None:
         self.source.write_text("implementation\n", encoding="utf-8")
         original_git = push.git
 
@@ -175,6 +172,21 @@ class PushRecoveryTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("Commit hooks changed", output)
         self.assertEqual(self.remote_head(), self.base_head)
+        self.assertNotEqual(push.current_head(), self.base_head)
+
+
+class CiCachePathTests(unittest.TestCase):
+    def test_cache_path_is_temp_dir_and_keyed_per_repo(self) -> None:
+        temporary = tempfile.TemporaryDirectory(prefix="t-tools-push-cache-")
+        self.addCleanup(temporary.cleanup)
+        repo = Path(temporary.name)
+        with patch.object(push, "REPO_ROOT", repo):
+            path = push.ci_cache_path("session-1")
+        # Outside the repo so t-push never writes into .git or the worktree,
+        # keyed per repo so two clones never share a cache entry.
+        key = hashlib.sha256(str(repo).encode("utf-8")).hexdigest()[:12]
+        self.assertEqual(path.parent, Path(tempfile.gettempdir()) / "t-tools-push-ci")
+        self.assertEqual(path.name, f"{key}-session-1.json")
 
 
 class ProjectAreaTests(unittest.TestCase):
