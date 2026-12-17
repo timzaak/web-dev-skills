@@ -60,7 +60,7 @@
 | `D1` | 产品执行决策：默认流程、关键异常、可见性、验收优先级 | 影响 PRD 时记录 |
 | `D2` | 工程决策：实现方式、测试组织、内部重构 | 不进入 Decision Brief |
 
-Product Decisions 必须分配 `${CLAUDE_PLUGIN_ROOT}/protocols/decision-continuity-contract.md` 定义的稳定 DEC ID，并同步进入 Decision Log。Open Questions 必须分配 Q ID；未确认问题不得写入 Active Decisions。
+Product Decisions 必须分配 `${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md` 定义的稳定 DEC ID，并同步进入 Decision Log。Open Questions 必须分配 Q ID；未确认问题不得写入 Active Decisions。
 
 ## Downstream
 

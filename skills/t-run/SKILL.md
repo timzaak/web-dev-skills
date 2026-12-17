@@ -19,7 +19,7 @@ allowed-tools:
 
 # 任务执行
 
-运行时边界统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`
+运行时边界统一参考：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`
 
 执行时以当前 item 的成功标准和最小必要验证为目标；遇到冲突、缺失上下文或无法判断的语义问题时停止并说明。
 
@@ -32,8 +32,8 @@ allowed-tools:
 
 执行单元、slot 顺序、item 选择（含启动归一化）、agent 最小上下文和失败处理统一参考：
 
-- `${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md`（解析参数和校验状态前读 Phases，确定支持值与启用条件；执行前读 Slot Order 和 Item Selection）
-- `${CLAUDE_PLUGIN_ROOT}/protocols/task-state-contract.md`
+- `${T_TOOLS_ROOT}/protocols/task-phase-execution.md`（解析参数和校验状态前读 Phases，确定支持值与启用条件；执行前读 Slot Order 和 Item Selection）
+- `${T_TOOLS_ROOT}/protocols/task-state-contract.md`
 
 ## 参数
 
@@ -57,7 +57,7 @@ allowed-tools:
 
 1. 读取状态并确定执行范围，按共享契约校验状态与执行顺序；已有完成项先按 Evidence Invalidation 核对证据并重新打开失效项。
 2. 完成校验后、启动任何 agent 前，将目标 phase 中全部 `generated` item 归一化为 `pending`，重新聚合对应 slot/phase 并一次性写回 `.state.json`（保留其他状态不变）；归一化写回失败时按状态写入失败处理，不得启动 agent。
-3. 按共享契约选择第一个 `pending` 或 `failed` item，通过 `Agent` tool 启动 `subagent_type` 为 item `agent` 字段值的 sub agent（调度规则见 `${CLAUDE_PLUGIN_ROOT}/protocols/subagent-dispatch.md`，最小上下文按 task-phase-execution 的 Agent Context）。
+3. 按共享契约选择第一个 `pending` 或 `failed` item，通过 `Agent` tool 启动 `subagent_type` 为 item `agent` 字段值的 sub agent（调度规则见 `${T_TOOLS_ROOT}/protocols/subagent-dispatch.md`，最小上下文按 task-phase-execution 的 Agent Context）。
 
    最小上下文示例：
 
@@ -68,7 +68,7 @@ allowed-tools:
    slot: dev
    item_id: IM-D02
    agent: project-dev
-   agent_spec: ${CLAUDE_PLUGIN_ROOT}/agents/project-dev.md
+   agent_spec: ${T_TOOLS_ROOT}/agents/project-dev.md
    item_file: .ai/task/sample-feature/implementation/dev/IM-D02-domain-models.md
    slot_manifest: .ai/task/sample-feature/implementation/dev.md
    phase_index: .ai/task/sample-feature/implementation/index.md
@@ -76,12 +76,12 @@ allowed-tools:
      IM-D01: completed, file=.ai/task/sample-feature/implementation/dev/IM-D01-domain-models.md, handoff=<必要片段>
    ```
 
-4. accept item 按 `${CLAUDE_PLUGIN_ROOT}/protocols/acceptance-contract.md` 校验结论和报告，按 task-state-contract 的 Acceptance Result 写入状态与恢复入口；其他 item 按通用输出判断成功。
+4. accept item 按 `${T_TOOLS_ROOT}/protocols/acceptance-contract.md` 校验结论和报告，按 task-state-contract 的 Acceptance Result 写入状态与恢复入口；其他 item 按通用输出判断成功。
 
    item 成功后写入 `tasks[phase][slot].items[item_id].status = completed`；失败后写入 `status = failed`、`last_error = <summary>`，并把 `tasks[phase][slot].status` 与 `phases[phase].status` 聚合为 `failed`，停止当前 phase 的后续执行。
 5. 每个 item 完成或失败后重新聚合 slot 和 phase 状态；item 成功且仍有可执行 item 时回到步骤 3 继续串行执行。implementation 阶段在 `accept` slot 全部 completed 后聚合为 completed。
 
-执行验证和阶段收尾时读取 `${CLAUDE_PLUGIN_ROOT}/protocols/verification-evidence-contract.md`：accept 独立复核证据；报告当前 phase 结果及后续待验证场景。最后承接阶段不得遗漏上游交接的业务验证。
+执行验证和阶段收尾时读取 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md`：accept 独立复核证据；报告当前 phase 结果及后续待验证场景。最后承接阶段不得遗漏上游交接的业务验证。
 
 ## 禁止事项
 

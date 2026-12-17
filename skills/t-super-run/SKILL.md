@@ -28,21 +28,21 @@ allowed-tools:
 
 把任务规划与阶段执行合并为一个可恢复闭环。只做 `phase -> task` 目标级规划，由当前主会话直接完成实现、测试和修复；验收按共享协议派发对应只读 accept subagent，除此之外不调用 subagent。每次调用只执行 `--phase` 显式指定的一个 phase；该 phase 完成后停止并报告剩余未完成 phase，不自动进入下一个 phase。
 
-运行时边界统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`
-设计生成状态统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/design-contract.md` 的 Design State 节
+运行时边界统一参考：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`
+设计生成状态统一参考：`${T_TOOLS_ROOT}/protocols/design-contract.md` 的 Design State 节
 
 需求与决策边界统一参考：
 
-- `${CLAUDE_PLUGIN_ROOT}/protocols/requirement-source-contract.md`
-- `${CLAUDE_PLUGIN_ROOT}/protocols/decision-continuity-contract.md`
+- `${T_TOOLS_ROOT}/protocols/requirement-source-contract.md`
+- `${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md`
 
-解析 phase、选择设计输入或规划角色与执行顺序时，读取 `${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md` 的 Phases、Design Inputs、Role Mapping 和 Slot Order。
+解析 phase、选择设计输入或规划角色与执行顺序时，读取 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 的 Phases、Design Inputs、Role Mapping 和 Slot Order。
 
 规划或恢复时读取计划、状态、资源加载和验收回退规则：
 
-- `${CLAUDE_PLUGIN_ROOT}/protocols/super-run-state-contract.md`
+- `${T_TOOLS_ROOT}/protocols/super-run-state-contract.md`
 
-规划测试与验收时读取 `${CLAUDE_PLUGIN_ROOT}/protocols/verification-evidence-contract.md`，将受影响行为的验证入口、关键断言和承接位置写入现有设计测试章节/阶段计划；交付收尾按同一协议核对证据和待验证项。
+规划测试与验收时读取 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md`，将受影响行为的验证入口、关键断言和承接位置写入现有设计测试章节/阶段计划；交付收尾按同一协议核对证据和待验证项。
 
 ## 参数
 
@@ -56,9 +56,9 @@ allowed-tools:
 - `--phase` 必填；缺失时终止并提示 `--phase <phase>`，非法或不适用时按 task-phase-execution 的 Phases 规则提示可选阶段。
 - feature 必须是单个目录名，拒绝路径分隔符、`.` 和 `..`。
 - `.ai/design/[feature].md` 必须存在。
-- 按状态协议的 Design Source Gate 校验来源；首次规划运行 `python "${CLAUDE_PLUGIN_ROOT}/scripts/check-design.py" ".ai/design/[feature].md" --require-complete --json`，恢复时核对生成状态与设计文档集合。失败时停止，不进入执行；`t-prd-check`、`t-design-check` 和 `t-task-check` 均不是强制前置。
+- 按状态协议的 Design Source Gate 校验来源；首次规划运行 `python "${T_TOOLS_ROOT}/scripts/check-design.py" ".ai/design/[feature].md" --require-complete --json`，恢复时核对生成状态与设计文档集合。失败时停止，不进入执行；`t-prd-check`、`t-design-check` 和 `t-task-check` 均不是强制前置。
 - 不读取或修改 `.ai/task/[feature]/` 作为 super-run 状态。
-- 已有状态且请求的 phase 为 `completed | skipped` 时，按 `${CLAUDE_PLUGIN_ROOT}/protocols/verification-evidence-contract.md` 核对证据适用性；仍有效则报告阶段结果和待验证项，相关输入变化时按状态协议只重新打开受影响 task 及验收，不选择其他 phase。
+- 已有状态且请求的 phase 为 `completed | skipped` 时，按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md` 核对证据适用性；仍有效则报告阶段结果和待验证项，相关输入变化时按状态协议只重新打开受影响 task 及验收，不选择其他 phase。
 
 ## 来源加载
 
@@ -75,7 +75,7 @@ allowed-tools:
 
 ## 计划与状态
 
-- 按 `${CLAUDE_PLUGIN_ROOT}/protocols/super-run-state-contract.md` 创建或更新：
+- 按 `${T_TOOLS_ROOT}/protocols/super-run-state-contract.md` 创建或更新：
   - `.ai/super-run/[feature]/.state.json`
   - `.ai/super-run/[feature]/[phase].md`
 - 按 task-phase-execution 的 Slot Order 和 Role Mapping 规划当前 phase 的 task 顺序与角色。
@@ -120,4 +120,4 @@ allowed-tools:
 - accept task 给出允许进入下游的结论；整个 phase 为 `skipped` 时必须有明确不适用证据。
 - `.state.json` 已按最终结果聚合。
 
-输出当前 phase、task 状态、主要变更、验证证据和剩余未完成 phase，然后停止本次调用；剩余 phase 由用户再次显式传入 `--phase` 启动。仅当全部 active phases 已完成且按 `${CLAUDE_PLUGIN_ROOT}/protocols/verification-evidence-contract.md` 核对全部必要场景均有有效证据时，报告 feature 的 super-run 已完成；否则列出待验证项并按共享协议重新打开承接验收，不宣称交付完成。
+输出当前 phase、task 状态、主要变更、验证证据和剩余未完成 phase，然后停止本次调用；剩余 phase 由用户再次显式传入 `--phase` 启动。仅当全部 active phases 已完成且按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md` 核对全部必要场景均有有效证据时，报告 feature 的 super-run 已完成；否则列出待验证项并按共享协议重新打开承接验收，不宣称交付完成。

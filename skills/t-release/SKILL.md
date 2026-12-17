@@ -27,7 +27,7 @@ allowed-tools:
    ```
 2. 没有项目脚本 → 用插件脚本：
    ```bash
-   uv run ${CLAUDE_PLUGIN_ROOT}/scripts/release.py [版本号]
+   uv run ${T_TOOLS_ROOT}/scripts/release.py [版本号]
    ```
 
 如果用户未提供版本号，先不带参数运行脚本获取推荐版本（在报错输出里），用户确认后再带版本号执行。

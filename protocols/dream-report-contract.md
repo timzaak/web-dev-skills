@@ -24,27 +24,27 @@
 
 ## Phase Consistency
 
-`--phase <phase>` 进入阶段一致性模式；解析时读取 `${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md` 的 Phases 获取支持值，且阶段必须是目标项目真实存在的交付端，否则停止并按该节提示可选阶段。
+`--phase <phase>` 进入阶段一致性模式；解析时读取 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 的 Phases 获取支持值，且阶段必须是目标项目真实存在的交付端，否则停止并按该节提示可选阶段。
 
-阶段一致性模式只启动该阶段对应的一致性维度和"候选问题验证"。各交付端的一致性对象与证据定位按 `${CLAUDE_PLUGIN_ROOT}/protocols/prd-code-consistency.md` 的实现事实定位执行。
+阶段一致性模式只启动该阶段对应的一致性维度和"候选问题验证"。各交付端的一致性对象与证据定位按 `${T_TOOLS_ROOT}/protocols/prd-code-consistency.md` 的实现事实定位执行。
 
 
 phase 模式对指定阶段做全量核对，不扩大到其他阶段；范围仍由 feature 或 --all 确定。
 
 ## Candidate Issue
 
-所有参与评分的问题必须使用 `${CLAUDE_PLUGIN_ROOT}/protocols/prd-code-consistency.md` 的候选问题输出字段。在本契约基础上：
+所有参与评分的问题必须使用 `${T_TOOLS_ROOT}/protocols/prd-code-consistency.md` 的候选问题输出字段。在本契约基础上：
 
 - 修复方向可扩展 `整理文档结构|调整代码结构|调整测试结构`。
 - 专项 agent 可以增加 `权威上下文地图`、`结构地图`、`整理计划`、`模块评分` 等字段，但不得省略候选问题字段。
 
-候选问题可增加可选字段 `验证方式: 脚本|LLM|人工`。脚本验证指经确定性脚本确认的问题，当前为 `t-anchor` 锚点校验的 `drifted` / `missing-file`（契约见 `${CLAUDE_PLUGIN_ROOT}/protocols/doc-anchor-contract.md`）；验证方式为脚本的问题视为已完成验证，置信度计 100，不再重复读取核验。
+候选问题可增加可选字段 `验证方式: 脚本|LLM|人工`。脚本验证指经确定性脚本确认的问题，当前为 `t-anchor` 锚点校验的 `drifted` / `missing-file`（契约见 `${T_TOOLS_ROOT}/protocols/doc-anchor-contract.md`）；验证方式为脚本的问题视为已完成验证，置信度计 100，不再重复读取核验。
 
 最终 P0/P1 必须经过验证，且置信度不低于 80。低于 80 的发现只能进入“未能确认 / 观察项”，除非主线程二次验证后提高置信度。
 
 ## 提取类别与差异分级
 
-描述声明提取、实现事实定位和差异分级统一按 `${CLAUDE_PLUGIN_ROOT}/protocols/prd-code-consistency.md` 执行；该契约按交付端组织的一致性对象与证据定位即本文件各一致性维度的检查来源。
+描述声明提取、实现事实定位和差异分级统一按 `${T_TOOLS_ROOT}/protocols/prd-code-consistency.md` 执行；该契约按交付端组织的一致性对象与证据定位即本文件各一致性维度的检查来源。
 
 从 PRD、用户故事和 Demo 测试中提取可核验声明，只记录可被文件证据验证的类别见该契约的描述声明提取；实现事实从项目 AGENTS.md、实际代码、配置、测试与运行日志定位，不按语言或固定目录猜测，每个检查模块必须能回连本轮有效需求。
 
@@ -79,7 +79,7 @@ phase 模式对指定阶段做全量核对，不扩大到其他阶段；范围�
 
 默认 audit 的实现一致性分只对已抽样核验的关键声明负责；报告必须列出抽样范围和未覆盖范围。
 
-`t-anchor` 锚点校验结果（`${CLAUDE_PLUGIN_ROOT}/protocols/doc-anchor-contract.md`）不新增评分维度和权重，只作为 Traceability 完整性、证据链完整性和描述一致性的证据输入；`ok` 锚点支撑的声明可免于重复抽样核验。
+`t-anchor` 锚点校验结果（`${T_TOOLS_ROOT}/protocols/doc-anchor-contract.md`）不新增评分维度和权重，只作为 Traceability 完整性、证据链完整性和描述一致性的证据输入；`ok` 锚点支撑的声明可免于重复抽样核验。
 
 ## Report
 

@@ -25,7 +25,7 @@
 
 这些文件表达当前工作流中的候选需求、决策和技术事实。它们可供设计、任务、实现、测试和 Demo 阶段追溯，但不是长期权威源。
 
-`.ai/decision-log/**/*.md` 是当前 feature 跨阶段决策连续性的结构化来源。其记录规则、稳定 ID 和用户决策暴露门禁统一参考 `${CLAUDE_PLUGIN_ROOT}/protocols/decision-continuity-contract.md`。已发布 feature 的账本随 `/t-prd-publish` 内化进正式 PRD 后移除；后续轮次从已发布产物重建，不得因账本缺失停止。
+`.ai/decision-log/**/*.md` 是当前 feature 跨阶段决策连续性的结构化来源。其记录规则、稳定 ID 和用户决策暴露门禁统一参考 `${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md`。已发布 feature 的账本随 `/t-prd-publish` 内化进正式 PRD 后移除；后续轮次从已发布产物重建，不得因账本缺失停止。
 
 ## Read Rules
 
@@ -54,7 +54,7 @@
 - `/t-prd-check` 只写质量报告，不写 `docs/prd` 或 `docs/user-stories`。
 - `/t-design`、`/t-super-run` 和 Demo 阶段可以读取 draft sources，不得把 draft user story 发布到 `docs/user-stories`。
 - `/t-prd-publish` 是把仍然成立的 PRD 草稿和 draft user stories 合并进 `docs/` 的标准入口。
-- `t-dream` 只读审计 published sources，不读取 draft sources 和 `.ai/` 下其他内容（边界见 `${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md` 的 Input Boundary）；治理建议只写入质量报告，不执行任何写入。`t-dream` 可为已发布文档输出建议 `t-anchor` 锚点行（见 `${CLAUDE_PLUGIN_ROOT}/protocols/doc-anchor-contract.md`），同样只作为报告建议，不执行写入。
+- `t-dream` 只读审计 published sources，不读取 draft sources 和 `.ai/` 下其他内容（边界见 `${T_TOOLS_ROOT}/protocols/dream-report-contract.md` 的 Input Boundary）；治理建议只写入质量报告，不执行任何写入。`t-dream` 可为已发布文档输出建议 `t-anchor` 锚点行（见 `${T_TOOLS_ROOT}/protocols/doc-anchor-contract.md`），同样只作为报告建议，不执行写入。
 
 ## Reference Rules
 

@@ -134,7 +134,7 @@ Tech Research、Design 和 Task 在自身文档或现有决策章节中提供下
 生成阶段在交付 PRD、Tech Research 或 Design 前，必须运行：
 
 ```bash
-python ${CLAUDE_PLUGIN_ROOT}/scripts/check-decision-closure.py <artifact-path>
+python ${T_TOOLS_ROOT}/scripts/check-decision-closure.py <artifact-path>
 ```
 
 扫描结果只是候选未决表达，不代替语义分类：

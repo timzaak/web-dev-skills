@@ -157,7 +157,7 @@ class ResolveProjectConfigTests(unittest.TestCase):
             "--source",
             str(self.source),
             "--check",
-            env={"CLAUDE_PLUGIN_ROOT": str(self.tmp / "ignored")},
+            env={"T_TOOLS_ROOT": str(self.tmp / "ignored")},
         )
         self.assertEqual(code2, 0)
         self.assertEqual(result2["source_from"], "arg:--source")

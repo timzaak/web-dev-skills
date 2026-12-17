@@ -7,7 +7,7 @@ allowed-tools:
 
 # Push with Local CI
 
-运行时边界统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`；确定性操作由 `${CLAUDE_PLUGIN_ROOT}/scripts/push.py` 执行。
+运行时边界统一参考：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`；确定性操作由 `${T_TOOLS_ROOT}/scripts/push.py` 执行。
 
 ## Fixed Flow
 
@@ -16,17 +16,17 @@ allowed-tools:
 在生成 commit message 和调用脚本前，AI 必须清理本次变更源码文件中的注释。先运行预筛脚本取得候选清单：
 
 ```bash
-uv run ${CLAUDE_PLUGIN_ROOT}/scripts/comment-audit.py
+uv run ${T_TOOLS_ROOT}/scripts/comment-audit.py
 ```
 
-脚本只读不改，从本次未提交变更输出 JSON 候选：`remove-candidate`（命中禁止条款，含变更文件内 diff 未触及的存量违规，`scope=existing`）默认删除，除非能指认"必须保留"类别；`review-candidate`（注释密度超标文件的注释）与其余 diff 新增注释一样，逐条对照"必须保留"类别，命中不了就删除。判定标准以 `${CLAUDE_PLUGIN_ROOT}/protocols/code-comment-contract.md` 为准，清理范围只限本次变更文件，不做全仓历史清理。
+脚本只读不改，从本次未提交变更输出 JSON 候选：`remove-candidate`（命中禁止条款，含变更文件内 diff 未触及的存量违规，`scope=existing`）默认删除，除非能指认"必须保留"类别；`review-candidate`（注释密度超标文件的注释）与其余 diff 新增注释一样，逐条对照"必须保留"类别，命中不了就删除。判定标准以 `${T_TOOLS_ROOT}/protocols/code-comment-contract.md` 为准，清理范围只限本次变更文件，不做全仓历史清理。
 
 清理后重新查看必要的 `git diff`，逐条确认剩余的 diff 新增注释都能指认所属的保留类别（含未被脚本列出的新增注释），再总结本次变更并生成简洁 commit message。commit message 必须来自 AI 对清理后实际变更的总结，不能由脚本根据目录名自动猜测。
 
 然后为本次 `/t-push` 执行生成一个新的 session id（例如 `YYYYMMDD-HHMMSS` 或短 UUID），并调用脚本：
 
 ```bash
-uv run ${CLAUDE_PLUGIN_ROOT}/scripts/push.py --ci-session "<本次 t-push session id>" --message "<AI 生成的 commit message>"
+uv run ${T_TOOLS_ROOT}/scripts/push.py --ci-session "<本次 t-push session id>" --message "<AI 生成的 commit message>"
 ```
 
 session 规则只说一次：同一次 `/t-push` 执行内（含 CI 失败后 AI 修复重跑与中断恢复）复用同一 session id；新的 `/t-push` 执行必须生成新 session id，避免复用上一次的区域通过缓存。`--force-checks` 忽略当前 session 的 CI 缓存。

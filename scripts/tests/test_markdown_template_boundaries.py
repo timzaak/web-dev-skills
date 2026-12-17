@@ -18,10 +18,12 @@ class TemplateLinkBoundariesTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             catalog = Path(temporary) / "index.md"
             catalog.write_text("[agents/backend-dev.md](files/agents/backend-dev.md)\n"
-                               "Read /agents/project-dev.md and ${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md\n",
+                               "Read /agents/project-dev.md and ${T_TOOLS_ROOT}/protocols/task-phase-execution.md\n"
+                               "and ${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md\n",
                                encoding="utf-8")
             urls = [link.url for link in checker.extract_links_from_file(catalog)]
             self.assertEqual(urls, ["files/agents/backend-dev.md", "/agents/project-dev.md",
+                                    "${T_TOOLS_ROOT}/protocols/task-phase-execution.md",
                                     "${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md"])
 
     def test_template_payload_is_checked_in_exported_runtime_only(self):
@@ -38,6 +40,7 @@ class TemplateLinkBoundariesTests(unittest.TestCase):
     def test_root_argument_validates_exported_references_and_reports_broken_links(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
+            # Exported template payloads keep the Claude plugin placeholder.
             (root / "README.md").write_text("[broken](${CLAUDE_PLUGIN_ROOT}/agents/missing.md)", encoding="utf-8")
             result = subprocess.run([sys.executable, "-X", "utf8", str(SCRIPT), "--root", str(root)],
                                     capture_output=True, text=True, encoding="utf-8")

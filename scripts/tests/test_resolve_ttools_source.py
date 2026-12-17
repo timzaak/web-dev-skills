@@ -21,22 +21,18 @@ sys.modules[SPEC.name] = resolve_source
 SPEC.loader.exec_module(resolve_source)
 
 
-def create_worktree(parent: Path, name: str = "tools-repo", *,
-                    plugin_name: str = "t-tools", tracked_skill: bool = True) -> Path:
+def create_worktree(parent: Path, name: str = "tools-repo", *, tracked_skill: bool = True) -> Path:
     root = parent / name
     root.mkdir()
     subprocess.run(["git", "init", "-b", "main"], cwd=root, capture_output=True, check=True)
     subprocess.run(["git", "config", "user.name", "Resolve Test"], cwd=root, capture_output=True, check=True)
     subprocess.run(["git", "config", "user.email", "resolve-test@example.invalid"], cwd=root, capture_output=True, check=True)
-    manifest = root / ".claude-plugin" / "plugin.json"
-    manifest.parent.mkdir()
-    manifest.write_text(json.dumps({"name": plugin_name}), encoding="utf-8")
     if tracked_skill:
         skill = root / "skills" / "t-skill" / "SKILL.md"
         skill.parent.mkdir(parents=True)
         skill.write_text("# Skill\n", encoding="utf-8")
     subprocess.run(["git", "add", "."], cwd=root, capture_output=True, check=True)
-    subprocess.run(["git", "commit", "-m", "base"], cwd=root, capture_output=True, check=True)
+    subprocess.run(["git", "commit", "--allow-empty", "-m", "base"], cwd=root, capture_output=True, check=True)
     return root
 
 
@@ -51,7 +47,7 @@ class ResolveSourceTests(unittest.TestCase):
 
     def run_script(self, *args: str, env_value: str | None = None) -> tuple[int, dict]:
         output = io.StringIO()
-        environment = {"CLAUDE_PLUGIN_ROOT": env_value} if env_value is not None else {}
+        environment = {"T_TOOLS_ROOT": env_value} if env_value is not None else {}
         with redirect_stdout(output), patch.dict("os.environ", environment, clear=False):
             code = resolve_source.main(list(args))
         return code, json.loads(output.getvalue())
@@ -79,18 +75,16 @@ class ResolveSourceTests(unittest.TestCase):
     def test_rejects_non_git_directory(self) -> None:
         plain = self.parent / "plain"
         plain.mkdir()
-        (plain / ".claude-plugin").mkdir()
-        (plain / ".claude-plugin" / "plugin.json").write_text('{"name": "t-tools"}', encoding="utf-8")
         code, result = self.run_script(str(plain))
         self.assertEqual(code, 1)
         self.assertEqual(result["status"], "error")
         self.assertIn("not inside a Git worktree", result["candidates"][0]["reason"])
 
-    def test_rejects_wrong_plugin_name(self) -> None:
-        other = create_worktree(self.parent, "other-repo", plugin_name="other-plugin")
+    def test_rejects_repo_without_t_skill_marker(self) -> None:
+        other = create_worktree(self.parent, "other-repo", tracked_skill=False)
         code, result = self.run_script(str(other))
         self.assertEqual(code, 1)
-        self.assertIn("not 't-tools'", result["candidates"][0]["reason"])
+        self.assertIn("missing skills/t-skill/SKILL.md", result["candidates"][0]["reason"])
 
     def test_rejects_untracked_skill(self) -> None:
         other = create_worktree(self.parent, "untracked-repo", tracked_skill=False)
@@ -101,10 +95,10 @@ class ResolveSourceTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("not tracked by Git", result["candidates"][0]["reason"])
 
-    def test_uses_plugin_root_environment_without_arguments(self) -> None:
+    def test_uses_t_tools_root_environment_without_arguments(self) -> None:
         code, result = self.run_script(env_value=str(self.worktree))
         self.assertEqual(code, 0)
-        self.assertEqual(result["source"], "env:CLAUDE_PLUGIN_ROOT")
+        self.assertEqual(result["source"], "env:T_TOOLS_ROOT")
 
     def test_all_candidates_invalid_reports_every_attempt(self) -> None:
         plain = self.parent / "plain2"

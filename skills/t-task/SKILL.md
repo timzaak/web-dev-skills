@@ -15,16 +15,16 @@ allowed-tools:
 
 # 任务规划生成
 
-运行时边界：`${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`（判断产物写入位置或项目事实与插件默认冲突时读）
-需求来源边界：`${CLAUDE_PLUGIN_ROOT}/protocols/requirement-source-contract.md`（区分草稿与已发布需求来源时读）
-决策连续性和用户决策暴露：`${CLAUDE_PLUGIN_ROOT}/protocols/decision-continuity-contract.md`（提问、更新决策账本或处理决策暴露门禁时读）
-设计生成状态：`${CLAUDE_PLUGIN_ROOT}/protocols/design-contract.md` 的 Design State 节（校验设计 `.state.json` 时读）
+运行时边界：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`（判断产物写入位置或项目事实与插件默认冲突时读）
+需求来源边界：`${T_TOOLS_ROOT}/protocols/requirement-source-contract.md`（区分草稿与已发布需求来源时读）
+决策连续性和用户决策暴露：`${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md`（提问、更新决策账本或处理决策暴露门禁时读）
+设计生成状态：`${T_TOOLS_ROOT}/protocols/design-contract.md` 的 Design State 节（校验设计 `.state.json` 时读）
 
 任务拆分必须服务于边界清楚、验证闭环明确的执行；如果设计文档、guide 或 protocol 冲突，停止并说明冲突。
 
-影响规划方向的缺口（任务拆分、交付范围、权限/安全边界、数据模型、兼容性策略、验收标准、测试闭环）先按 Topic 查 Decision Log；仍未解决时用 `AskUserQuestion` 获取答案，回答前不得生成或更新任务。回答后先更新 Decision Log 和设计文档。slot item 数量超过 `${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md` 的默认上限时，同样必须由用户授权后才能写入。
+影响规划方向的缺口（任务拆分、交付范围、权限/安全边界、数据模型、兼容性策略、验收标准、测试闭环）先按 Topic 查 Decision Log；仍未解决时用 `AskUserQuestion` 获取答案，回答前不得生成或更新任务。回答后先更新 Decision Log 和设计文档。slot item 数量超过 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 的默认上限时，同样必须由用户授权后才能写入。
 
-规划测试与验收时读取 `${CLAUDE_PLUGIN_ROOT}/protocols/verification-evidence-contract.md`，将受影响行为的验证入口、关键断言和承接位置写入现有设计测试章节/阶段计划；交付收尾按同一协议核对证据和待验证项。
+规划测试与验收时读取 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md`，将受影响行为的验证入口、关键断言和承接位置写入现有设计测试章节/阶段计划；交付收尾按同一协议核对证据和待验证项。
 
 ## 目标
 
@@ -52,9 +52,9 @@ allowed-tools:
 可选输入：
 - `.ai/task/[feature]/.state.json` — 已有任务状态（增量生成时）
 - `docs/prd/**/*.md`、`.ai/user-stories/**/*.md`、`docs/user-stories/**/*.md`、`.ai/tech-research/**/*.md` — 需求来源
-- `${CLAUDE_PLUGIN_ROOT}/guides/` — 开发规范
+- `${T_TOOLS_ROOT}/guides/` — 开发规范
 
-解析参数和规划阶段前读取 `${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md` 的 Phases 与 Slot Order，校验支持值、active phases 和 slot 顺序；非法或不适用时按协议提示可选阶段，未启用的 phase 不参与生成。
+解析参数和规划阶段前读取 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 的 Phases 与 Slot Order，校验支持值、active phases 和 slot 顺序；非法或不适用时按协议提示可选阶段，未启用的 phase 不参与生成。
 
 ## Output Contract
 
@@ -66,26 +66,26 @@ allowed-tools:
 
 状态结构、item 字段、slot 顺序、测试集中执行统一参考：
 
-- `${CLAUDE_PLUGIN_ROOT}/protocols/task-state-contract.md`
-- `${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md`
+- `${T_TOOLS_ROOT}/protocols/task-state-contract.md`
+- `${T_TOOLS_ROOT}/protocols/task-phase-execution.md`
 
 ## 生成流程
 
 - 校验 `.ai/design/[feature].md` 存在。读取 Decision Log，核对设计的 Decision Trace，并把 `Must Resolve Before=t-task` 的 Deferred Question 升级为 `needs_user_answer`。
 - 解析 `[feature]` 和 `--phase`；按 task-phase-execution 检测 active phases，未传 `--phase` 时选择第一个 active phase。
 - 按 task-phase-execution 的 Design Inputs 提取当前 phase 的设计文档最小相关上下文：主文档包含目标范围、交付端范围、跨端契约、测试汇总和文件影响范围。未命中相关章节时记录警告，不得编造设计事实。
-- 按 `${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md` 判断是否规划 test slot。仅运行现有测试或编译、类型检查、构建时，阶段计划只生成 dev 与 accept；index 说明测试选择和适用的后续 Demo 计划，dev item 的 Validation 至少包含一项可执行验证。需要测试角色编写测试用例、fixture/helper 或专项验证脚本时才规划 test slot。
+- 按 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 判断是否规划 test slot。仅运行现有测试或编译、类型检查、构建时，阶段计划只生成 dev 与 accept；index 说明测试选择和适用的后续 Demo 计划，dev item 的 Validation 至少包含一项可执行验证。需要测试角色编写测试用例、fixture/helper 或专项验证脚本时才规划 test slot。
 - 调度 slot agent 前，先要求其识别当前 slot 的责任闭环（业务能力、接口能力、页面主流程、组件族、测试资产闭环或验收闭环）；技术层、文件类型和实现步骤只作为拆分的辅助线索。
-- 按当前阶段 slot 串行调度相应 agent（映射见下表），每次调度按 `${CLAUDE_PLUGIN_ROOT}/protocols/subagent-dispatch.md` 通过 `Agent` tool 启动。prompt 保持精简：阶段设计摘要、上游 handoff、验证责任表及 verification-evidence-contract 路径、目标 guide/protocol 路径、责任闭环识别要求、输出字段要求、`needs_user_answer` 规则；不得复制 guide、protocol 或 agent 文档中的长篇规则。
+- 按当前阶段 slot 串行调度相应 agent（映射见下表），每次调度按 `${T_TOOLS_ROOT}/protocols/subagent-dispatch.md` 通过 `Agent` tool 启动。prompt 保持精简：阶段设计摘要、上游 handoff、验证责任表及 verification-evidence-contract 路径、目标 guide/protocol 路径、责任闭环识别要求、输出字段要求、`needs_user_answer` 规则；不得复制 guide、protocol 或 agent 文档中的长篇规则。
 - slot agent 返回后按"Agent Output Contract"执行写入前硬校验；校验失败时终止当前 slot，不写入成功状态，要求重新生成该 slot。硬校验通过后写入当前 slot manifest 和 item 文件，再继续调用下游 slot。
 - 当前阶段已规划的 slot 齐备后生成 `<phase>/index.md`，用 `Decision ID | Status | Task/Item Location | Notes` 表追踪影响当前 phase 的 Active Decision；没有 test slot 时在 index 中说明测试选择和 dev 验证。
-- 收集当前 phase 的 `index.md`、slot manifest 和 item Markdown，运行 `python ${CLAUDE_PLUGIN_ROOT}/scripts/check-decision-closure.py <all-phase-markdown-paths>`；命中项按 Decision Exposure Gate 处理，重新扫描通过前不得交付任务计划。
+- 收集当前 phase 的 `index.md`、slot manifest 和 item Markdown，运行 `python ${T_TOOLS_ROOT}/scripts/check-decision-closure.py <all-phase-markdown-paths>`；命中项按 Decision Exposure Gate 处理，重新扫描通过前不得交付任务计划。
 - 写入或更新 `.state.json`：当前 phase 新生成且尚未执行的 item 写为 `generated`，再按 task-state-contract 聚合 slot 和 phase；不得在 `/t-task` 中提前改为 `pending`。
 - 返回下一步建议：复杂或高风险任务先运行 `/t-task-check [feature] --phase [phase]`；简单任务可直接运行 `/t-run [feature] --phase [phase]`。
 
 ## Agent 调度映射
 
-规划 slot 时读取 `${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md` 的 Role Mapping，按当前 phase 与 slot 选择 `subagent_type`；不得按名称猜测角色。
+规划 slot 时读取 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 的 Role Mapping，按当前 phase 与 slot 选择 `subagent_type`；不得按名称猜测角色。
 
 ## Slot Manifest 契约
 

@@ -15,11 +15,11 @@ allowed-tools:
 
 # PRD 发布总结与正式文档修正
 
-运行时边界：`${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`（判断产物写入位置或脚本入口与插件默认冲突时读）
-需求来源边界：`${CLAUDE_PLUGIN_ROOT}/protocols/requirement-source-contract.md`（区分草稿与已发布需求来源或处理两者冲突时读）
-决策连续性和用户决策暴露：`${CLAUDE_PLUGIN_ROOT}/protocols/decision-continuity-contract.md`（提问、更新决策账本、内化 PRD 内容或处理决策暴露门禁时读）
-一致性检查契约：`${CLAUDE_PLUGIN_ROOT}/protocols/prd-code-consistency.md`（构造一致性检查上下文、分级候选问题或验证 subagent 输出时读）
-Subagent 派发：`${CLAUDE_PLUGIN_ROOT}/protocols/subagent-dispatch.md`（派发一致性检查 subagent 时读）
+运行时边界：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`（判断产物写入位置或脚本入口与插件默认冲突时读）
+需求来源边界：`${T_TOOLS_ROOT}/protocols/requirement-source-contract.md`（区分草稿与已发布需求来源或处理两者冲突时读）
+决策连续性和用户决策暴露：`${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md`（提问、更新决策账本、内化 PRD 内容或处理决策暴露门禁时读）
+一致性检查契约：`${T_TOOLS_ROOT}/protocols/prd-code-consistency.md`（构造一致性检查上下文、分级候选问题或验证 subagent 输出时读）
+Subagent 派发：`${T_TOOLS_ROOT}/protocols/subagent-dispatch.md`（派发一致性检查 subagent 时读）
 
 若草稿、正式 PRD、用户故事或规范之间冲突，以明确澄清为继续条件：停止、说明冲突并等待决策。
 
@@ -35,10 +35,10 @@ Subagent 派发：`${CLAUDE_PLUGIN_ROOT}/protocols/subagent-dispatch.md`（派�
 ## 核心约束
 
 - 固定在实现、测试和 Demo 验收完成之后运行；缺少完成证据时停止。
-- 发布摘要确认前，按 `${CLAUDE_PLUGIN_ROOT}/protocols/prd-code-consistency.md` 派发只读 subagent 核对草稿与已交付实现的一致性；主线程负责派发、验证与裁决，检查不修改交付代码。
+- 发布摘要确认前，按 `${T_TOOLS_ROOT}/protocols/prd-code-consistency.md` 派发只读 subagent 核对草稿与已交付实现的一致性；主线程负责派发、验证与裁决，检查不修改交付代码。
 - 核心动作是先做发布总结并获用户确认，再修正增补现有正式文档；以差异归纳和事实合并为主，只把仍然成立、且属于长期产品语义的内容写入 `docs/prd`。
 - 正式 PRD 内容聚焦产品语义；端点明细、schema、建表、代码类型和实施进度状态留在设计、任务或实现证据中。
-- 发布范围限定为正式 PRD、正式用户故事、PRD 索引、草稿清理和决策账本内化移除；不修改交付代码。故事追溯按 `${CLAUDE_PLUGIN_ROOT}/protocols/requirement-source-contract.md` 的 Story Traceability。
+- 发布范围限定为正式 PRD、正式用户故事、PRD 索引、草稿清理和决策账本内化移除；不修改交付代码。故事追溯按 `${T_TOOLS_ROOT}/protocols/requirement-source-contract.md` 的 Story Traceability。
 - 决策内容的内化和旧决策章节迁移按决策连续性协议的 Artifact Trace 执行；发布前利用账本 PRD Trace 核对正文覆盖，发布后核验正式 PRD 可独立表达产品要求。
 
 ## Input Contract
@@ -52,12 +52,12 @@ Subagent 派发：`${CLAUDE_PLUGIN_ROOT}/protocols/subagent-dispatch.md`（派�
 - `.ai/design/<feature>.md` — 相关技术设计（如存在）
 - `.ai/decision-log/<feature>.md` — 跨阶段决策账本（存在时必须读取）
 - `.ai/task/<feature>/.state.json` — 可选实现阶段背景材料（如存在）
-- 本轮交付实现 — 一致性检查的核对对象，按 `${CLAUDE_PLUGIN_ROOT}/protocols/prd-code-consistency.md` 的实现事实定位检索
-- `${CLAUDE_PLUGIN_ROOT}/guides/product/prd.md`
-- `${CLAUDE_PLUGIN_ROOT}/guides/product/user-story.md`
-- `${CLAUDE_PLUGIN_ROOT}/protocols/requirement-source-contract.md`
-- `${CLAUDE_PLUGIN_ROOT}/protocols/prd-check-rubric.md`
-- `${CLAUDE_PLUGIN_ROOT}/protocols/prd-code-consistency.md`
+- 本轮交付实现 — 一致性检查的核对对象，按 `${T_TOOLS_ROOT}/protocols/prd-code-consistency.md` 的实现事实定位检索
+- `${T_TOOLS_ROOT}/guides/product/prd.md`
+- `${T_TOOLS_ROOT}/guides/product/user-story.md`
+- `${T_TOOLS_ROOT}/protocols/requirement-source-contract.md`
+- `${T_TOOLS_ROOT}/protocols/prd-check-rubric.md`
+- `${T_TOOLS_ROOT}/protocols/prd-code-consistency.md`
 
 如果找不到草稿，立即失败并提示先执行 `/t-prd [feature]`。
 
@@ -79,15 +79,15 @@ Subagent 派发：`${CLAUDE_PLUGIN_ROOT}/protocols/subagent-dispatch.md`（派�
 - 是否存在 `Must Resolve Before=t-prd-publish` 或更早但尚未解决的 Deferred Question；存在时先完成用户裁决。账本在发布时移除，因此任何剩余 Deferred Question（无论最迟解决阶段）都必须先解决或经用户确认关闭，不得随账本一起丢失
 - 现有正式 PRD / 用户故事的缺失、过期或与已交付产品语义不一致问题
 - 草稿中哪些内容应写入、删去、降级或仅作为发布摘要说明；draft 用户故事中哪些应追加、合并、改写、删去或仅作摘要说明；索引是否需要新增或更新条目
-- 是否已有实现和适用测试/Demo 的验收完成证据；按 `${CLAUDE_PLUGIN_ROOT}/protocols/verification-evidence-contract.md` 核对验证责任表与原始证据，所有必要场景已收口，不能把上游“本阶段通过、业务验收待完成”当作发布完成证据
+- 是否已有实现和适用测试/Demo 的验收完成证据；按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md` 核对验证责任表与原始证据，所有必要场景已收口，不能把上游“本阶段通过、业务验收待完成”当作发布完成证据
 
 #### 草稿与交付实现一致性检查
 
 发布摘要确认前，派发只读 subagent 核对草稿与已交付实现：
 
 - 主线程依据设计、`.ai/task/<feature>/.state.json`（如存在）和验收证据确定本轮交付端与各端实现检索路径；无法定位任何交付实现时停止发布并列出检索路径。
-- 按 `${CLAUDE_PLUGIN_ROOT}/protocols/subagent-dispatch.md` 以 `Agent(subagent_type="general_agent")` 派发（内置 agent，跳过角色注入）；跨多个交付端时按端并行派发，每个 subagent 只负责一个交付端。
-- 派发上下文必须包含：草稿 PRD 路径、draft 用户故事路径、现有正式 PRD 路径（如存在）、该交付端实现检索路径、`${CLAUDE_PLUGIN_ROOT}/protocols/prd-code-consistency.md` 的提取/定位/分级规则与候选问题输出字段、只读约束（不修改代码和文档）。
+- 按 `${T_TOOLS_ROOT}/protocols/subagent-dispatch.md` 以 `Agent(subagent_type="general_agent")` 派发（内置 agent，跳过角色注入）；跨多个交付端时按端并行派发，每个 subagent 只负责一个交付端。
+- 派发上下文必须包含：草稿 PRD 路径、draft 用户故事路径、现有正式 PRD 路径（如存在）、该交付端实现检索路径、`${T_TOOLS_ROOT}/protocols/prd-code-consistency.md` 的提取/定位/分级规则与候选问题输出字段、只读约束（不修改代码和文档）。
 - subagent 返回后由主线程验证：重读 P0/P1 候选问题的描述位置与实现证据，剔除证据不足或无法定位的条目并合并重复；无法核实的移入"未能确认"。
 - 差异分级与修复方向按该契约执行，并按以下方式收口：
   - 修复方向为"修正实现"的已验证 P0 → 停止发布并输出修复建议；确属需求变更的，按决策连续性协议完成裁决并更新草稿后重入发布。
@@ -124,7 +124,7 @@ Subagent 派发：`${CLAUDE_PLUGIN_ROOT}/protocols/subagent-dispatch.md`（派�
 - 草稿不存在 → 提示先执行 `/t-prd [feature]`；多个草稿匹配 → 停止并要求用户指定 feature/domain
 - 草稿或 draft 用户故事存在 P0 问题 → 停止并列出必须修复项
 - 一致性检查修复方向为"修正实现"的已验证 P0 → 停止发布，输出修复建议；确属需求变更的按决策连续性协议改草稿后重入
-- 一致性检查 subagent 调用失败或输出结构不合格 → 主线程按 `${CLAUDE_PLUGIN_ROOT}/protocols/prd-code-consistency.md` 自行完成检查，并在发布摘要中注明由主线程执行
+- 一致性检查 subagent 调用失败或输出结构不合格 → 主线程按 `${T_TOOLS_ROOT}/protocols/prd-code-consistency.md` 自行完成检查，并在发布摘要中注明由主线程执行
 - 无法定位本轮交付实现 → 停止发布，列出交付端判断依据与已尝试的检索路径
 - 存在未解决或未经用户确认关闭的 Deferred Question → 先完成裁决或关闭，再执行发布
 - 缺少实现、测试或 Demo 验收完成证据 → 停止并提示先完成对应阶段

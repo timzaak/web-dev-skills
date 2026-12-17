@@ -1,6 +1,6 @@
 # PRD HTML Preview Contract
 
-通用规则见 `${CLAUDE_PLUGIN_ROOT}/protocols/html-show-contract.md`。
+通用规则见 `${T_TOOLS_ROOT}/protocols/html-show-contract.md`。
 
 ## File Location
 
@@ -92,7 +92,7 @@ Preview 使用固定结构：
 
 检查项：
 
-- 可使用 `${CLAUDE_PLUGIN_ROOT}/scripts/check-html-show.py --type prd` 执行机械检查。
+- 可使用 `${T_TOOLS_ROOT}/scripts/check-html-show.py --type prd` 执行机械检查。
 - Preview 文件路径是否为 `.ai/preview/<domain>/<feature>.html`。
 - 如使用外部脚本、样式、CDN、npm 包或构建工具，是否声明依赖来源、用途和打开/运行方式。
 - 是否包含来源 PRD 路径。

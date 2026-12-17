@@ -13,7 +13,7 @@ allowed-tools:
 
 `前置校验 → security-deps-scan.py 容器化 Trivy 扫描 → 修复方案报告（全程只读）`
 
-运行时边界：`${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`（脚本入口或项目事实与插件默认冲突时读）
+运行时边界：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`（脚本入口或项目事实与插件默认冲突时读）
 
 ## 目标与边界
 
@@ -22,11 +22,11 @@ allowed-tools:
 
 ## 扫描执行
 
-1. 按运行时边界 Script Entry Rules 选择入口：目标项目存在 `scripts/security-deps-scan.py` 时用项目脚本，否则 `uv run ${CLAUDE_PLUGIN_ROOT}/scripts/security-deps-scan.py`；项目脚本失败时报告原因，不得用插件脚本绕过。
+1. 按运行时边界 Script Entry Rules 选择入口：目标项目存在 `scripts/security-deps-scan.py` 时用项目脚本，否则 `uv run ${T_TOOLS_ROOT}/scripts/security-deps-scan.py`；项目脚本失败时报告原因，不得用插件脚本绕过。
 2. 命令形态（文件名、参数、JSON 输出、退出码是稳定契约；镜像与缓存目录可被项目覆盖）：
 
 ```bash
-uv run ${CLAUDE_PLUGIN_ROOT}/scripts/security-deps-scan.py scan <target> --json \
+uv run ${T_TOOLS_ROOT}/scripts/security-deps-scan.py scan <target> --json \
   [--severity HIGH,CRITICAL] [--image aquasec/trivy:0.68.1] [--cache-dir <dir>]
 ```
 

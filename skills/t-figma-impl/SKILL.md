@@ -18,7 +18,7 @@ allowed-tools:
 
 # Figma 整页实现
 
-按人确认的本轮范围重建 Figma UI 并实现到既有前端文件；遵循工作流契约的「协作范围」，不补全未确认设计，不下载、转换素材。还原方法见 `${CLAUDE_PLUGIN_ROOT}/guides/figma/reconstruction.md`（分块前读），banner、hero 等整幅大图块的适配规则见 `${CLAUDE_PLUGIN_ROOT}/guides/figma/banner-adaptation.md`（分派对应块前读），manifest 与交付规则见 `${CLAUDE_PLUGIN_ROOT}/protocols/figma-workflow-contract.md`，agent 派发遵循 `${CLAUDE_PLUGIN_ROOT}/protocols/subagent-dispatch.md`。
+按人确认的本轮范围重建 Figma UI 并实现到既有前端文件；遵循工作流契约的「协作范围」，不补全未确认设计，不下载、转换素材。还原方法见 `${T_TOOLS_ROOT}/guides/figma/reconstruction.md`（分块前读），banner、hero 等整幅大图块的适配规则见 `${T_TOOLS_ROOT}/guides/figma/banner-adaptation.md`（分派对应块前读），manifest 与交付规则见 `${T_TOOLS_ROOT}/protocols/figma-workflow-contract.md`，agent 派发遵循 `${T_TOOLS_ROOT}/protocols/subagent-dispatch.md`。
 
 ## 前置
 
@@ -35,4 +35,4 @@ allowed-tools:
 ## 交付
 
 4. 按契约检查本轮块进度与待裁决项，存在未完成部分时如实报告，不宣称完成。存在留空素材时按本轮节点树与 manifest 对照得出留空清单并报告，提示以同一主稿 URL 运行 `t-figma-assets`，本轮以待绑定状态结束。素材补齐后重跑 impl：重读 manifest，按「素材类型保真」绑定并核对目标代码实际引用，重跑栈验证；已实现布局不重做。
-5. 按契约核对本轮进度与素材绑定，再在目标项目根运行 `python ${CLAUDE_PLUGIN_ROOT}/scripts/figma-assets.py verify <工作目录>/assets-plan.json`；plan/manifest 缺失、旧产物缺少验证证据或复验失败时交回 assets 修复，保留布局。栈验证和素材门禁均通过才按契约「验收」交付范围、布局调整依据、preview URL（如有）和 baseline 位置，并列出本轮人工检查项；未做页面比对不报告视觉验收通过。
+5. 按契约核对本轮进度与素材绑定，再在目标项目根运行 `python ${T_TOOLS_ROOT}/scripts/figma-assets.py verify <工作目录>/assets-plan.json`；plan/manifest 缺失、旧产物缺少验证证据或复验失败时交回 assets 修复，保留布局。栈验证和素材门禁均通过才按契约「验收」交付范围、布局调整依据、preview URL（如有）和 baseline 位置，并列出本轮人工检查项；未做页面比对不报告视觉验收通过。

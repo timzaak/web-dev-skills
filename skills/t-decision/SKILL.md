@@ -16,8 +16,8 @@ allowed-tools:
 
 # 产品立项决策
 
-契约：`${CLAUDE_PLUGIN_ROOT}/protocols/decision-brief-contract.md`
-跨阶段决策连续性：`${CLAUDE_PLUGIN_ROOT}/protocols/decision-continuity-contract.md`
+契约：`${T_TOOLS_ROOT}/protocols/decision-brief-contract.md`
+跨阶段决策连续性：`${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md`
 
 `/t-decision` 位于 `/t-tech-research` 和 `/t-prd` 之前，用来判断一个 feature 是否值得进入后续工程流程。它只做产品立项和范围取舍，不写 PRD、不做技术设计、不拆任务、不实现代码。
 
@@ -26,7 +26,7 @@ allowed-tools:
 - `.ai/decision/<feature>.md`
 - `.ai/decision-log/<feature>.md`
 
-Markdown 使用 [template.md](${CLAUDE_PLUGIN_ROOT}/skills/t-decision/template.md)。
+Markdown 使用 [template.md](${T_TOOLS_ROOT}/skills/t-decision/template.md)。
 
 ## 参数
 
@@ -105,7 +105,7 @@ Markdown 使用 [template.md](${CLAUDE_PLUGIN_ROOT}/skills/t-decision/template.m
 
 四套框架（Product / Internal / Engineering Enabler / Builder）是六问主线跑完后的**场景深化透镜**，不重复六问，只补充该场景特有的判断。按场景选择问题，不需要机械问完；已有上下文能回答的，直接引用，不重复问。
 
-问题与红旗清单见 [references/inquiry-lenses.md](${CLAUDE_PLUGIN_ROOT}/skills/t-decision/references/inquiry-lenses.md)（六问已有结论、需要按场景深化追问时读取对应一节）。
+问题与红旗清单见 [references/inquiry-lenses.md](${T_TOOLS_ROOT}/skills/t-decision/references/inquiry-lenses.md)（六问已有结论、需要按场景深化追问时读取对应一节）。
 
 ## 前提挑战
 

@@ -13,8 +13,8 @@ allowed-tools: [Read, Glob, Grep, Bash, Write, Agent]
 
 ## 编排
 
-1. 读取 `${CLAUDE_PLUGIN_ROOT}/protocols/acceptance-contract.md`，取得公共输入、报告、结构化输出和批量结论规则。按 `${CLAUDE_PLUGIN_ROOT}/protocols/requirement-source-contract.md` 的 Story Traceability 解析真实故事来源、US ID 与本轮必要场景，不要求先发布草稿。
-2. 按 `${CLAUDE_PLUGIN_ROOT}/protocols/subagent-dispatch.md` 读取并注入 `${CLAUDE_PLUGIN_ROOT}/agents/web-demo-accept.md` 全文，逐文件串行派发独立 accept subagent。传入目标、feature/设计、故事映射、dev/test 原始证据入口、验证责任表和上游待验证场景；只加载当前文件相关上下文。
+1. 读取 `${T_TOOLS_ROOT}/protocols/acceptance-contract.md`，取得公共输入、报告、结构化输出和批量结论规则。按 `${T_TOOLS_ROOT}/protocols/requirement-source-contract.md` 的 Story Traceability 解析真实故事来源、US ID 与本轮必要场景，不要求先发布草稿。
+2. 按 `${T_TOOLS_ROOT}/protocols/subagent-dispatch.md` 读取并注入 `${T_TOOLS_ROOT}/agents/web-demo-accept.md` 全文，逐文件串行派发独立 accept subagent。传入目标、feature/设计、故事映射、dev/test 原始证据入口、验证责任表和上游待验证场景；只加载当前文件相关上下文。
 3. 由 agent 按领域 guide 核查真实类型检查入口、整文件运行与质量门禁，复用有效证据，仅补缺失/失效验证。入口不另抄命令或清单。
 4. 按公共协议验证返回和报告；拒绝时记录责任与缺口，不修改源码或自动转入修复。中断时先确认旧 agent 已结束，核对已落盘结果再重派，避免重复运行。
 

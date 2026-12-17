@@ -9,8 +9,8 @@
 ## 命令
 
 ```text
-/t-tools:t-figma-assets <figma-url> <target-file> [--asset-url <figma-node-url> ...] [--video-source <node-id>=<url-or-local-path> ...]
-/t-tools:t-figma-impl <figma-url> <target-file> <preview-url>
+/t-tool t-figma-assets <figma-url> <target-file> [--asset-url <figma-node-url> ...] [--video-source <node-id>=<url-or-local-path> ...]
+/t-tool t-figma-impl <figma-url> <target-file> <preview-url>
 ```
 
 - `target-file` 必须已存在、位于目标项目内且路径不含 `..`。
@@ -40,7 +40,7 @@ impl 可先于 assets 启动，也可在素材只准备了一部分时继续：m
 
 - 目标项目代码、配置与 `AGENTS.md` 是当前约束；`source/` 的 baseline 供本轮实现与验收比对，`asset-<node-id>.png` 由 manifest 的 SHA-256 绑定、verify 消费，均不代替生产素材。MCP 返回的节点树不是 DOM。
 - 截图定结构：按视觉边界与 stacking 划分 block，记录绝对定位、裁切、重叠与合成素材，不照搬 frame/group 层次；节点树补精确数值、Auto Layout、约束、文本缩放与组件属性，不用截图目测代替。
-- 优先映射项目已有组件、token、动效与响应式模式。测量宽高本身不足以证明布局意图；与视觉一致的显式布局规则应保留，缺失时按 `${CLAUDE_PLUGIN_ROOT}/guides/figma/reconstruction.md` 的「尺寸语义」重建，依据写入本轮 context 供交付报告引用。颜色、变量、字号、字重和文本内容保留精确事实，不借布局重建擅自更改。
+- 优先映射项目已有组件、token、动效与响应式模式。测量宽高本身不足以证明布局意图；与视觉一致的显式布局规则应保留，缺失时按 `${T_TOOLS_ROOT}/guides/figma/reconstruction.md` 的「尺寸语义」重建，依据写入本轮 context 供交付报告引用。颜色、变量、字号、字重和文本内容保留精确事实，不借布局重建擅自更改。
 - 整页按块推进：单次 dispatch 只承担一个块或少量相邻小块，全部完成后交付人工验收。
 
 ## 布局决策
@@ -58,7 +58,7 @@ impl 可先于 assets 启动，也可在素材只准备了一部分时继续：m
 
 ### 实现 agent 输出
 
-沿用 `${CLAUDE_PLUGIN_ROOT}/protocols/agent-task-output-contract.md` 的 `task_completion` envelope，扩展字段也放在该对象内：
+沿用 `${T_TOOLS_ROOT}/protocols/agent-task-output-contract.md` 的 `task_completion` envelope，扩展字段也放在该对象内：
 
 - `blocks_implemented`：本次完成的块名称数组；部分实现的块不计入。
 - `assets_referenced`：本次实际引用的 manifest 条目 id 数组。
@@ -94,7 +94,7 @@ batch 在任何转换前检查全部来源和隔离证据、禁止输出覆盖�
 
 参考采集的 fileKey/nodeId 一致性由 MCP 调用方保证；脚本检查像素、边界和颜色一致性，不能认证文件的远端来源。数值误差阈值用于识别受支持的恒定底色烘焙，不代表任意渐变底色或复杂混合模式都能自动恢复；证据不确定时必须重新导出，不能降级放行。
 
-全部转换、产物复验成功后才原子写 manifest（无素材为 `[]`），stdout 返回 `manifestPath`、`total`、`warnings`（透明问题阻断，不作为可忽略 warning；当前为空数组）。失败不写半成功 manifest，已有旧 manifest 不表示本次成功。执行与恢复见 `${CLAUDE_PLUGIN_ROOT}/guides/figma/assets.md`。
+全部转换、产物复验成功后才原子写 manifest（无素材为 `[]`），stdout 返回 `manifestPath`、`total`、`warnings`（透明问题阻断，不作为可忽略 warning；当前为空数组）。失败不写半成功 manifest，已有旧 manifest 不表示本次成功。执行与恢复见 `${T_TOOLS_ROOT}/guides/figma/assets.md`。
 
 ## 资产 manifest
 
@@ -134,7 +134,7 @@ batch 在任何转换前检查全部来源和隔离证据、禁止输出覆盖�
 
 ## 验收
 
-素材门禁由 `python ${CLAUDE_PLUGIN_ROOT}/scripts/figma-assets.py verify <plan>` 执行（目标项目根运行，`--manifest` 可指定路径）：plan 与 manifest 必须逐项对应，映射与 plan 摘要一致、输出文件 SHA-256 一致；每个 image 的真实 WebP 格式、持久化参考 SHA-256、完整输出 alpha、透明结果和尺寸也必须通过复验；每个 SVG 重新校验 XML 根、尺寸与比例。成功 stdout 为 `{"manifestPath": "...", "total": 1, "verified": true}`，失败返回非零退出码。空 manifest 仅在 plan 也为空时通过；旧 manifest、已变更 plan 或已替换文件不能因路径存在而放行。verify 不读取 raw，便于清理后重跑；其不重新执行 RGB 拟合，通过摘要绑定已完成 batch 的产物。旧 plan/manifest 必须回到 assets 重新生成。
+素材门禁由 `python ${T_TOOLS_ROOT}/scripts/figma-assets.py verify <plan>` 执行（目标项目根运行，`--manifest` 可指定路径）：plan 与 manifest 必须逐项对应，映射与 plan 摘要一致、输出文件 SHA-256 一致；每个 image 的真实 WebP 格式、持久化参考 SHA-256、完整输出 alpha、透明结果和尺寸也必须通过复验；每个 SVG 重新校验 XML 根、尺寸与比例。成功 stdout 为 `{"manifestPath": "...", "total": 1, "verified": true}`，失败返回非零退出码。空 manifest 仅在 plan 也为空时通过；旧 manifest、已变更 plan 或已替换文件不能因路径存在而放行。verify 不读取 raw，便于清理后重跑；其不重新执行 RGB 拟合，通过摘要绑定已完成 batch 的产物。旧 plan/manifest 必须回到 assets 重新生成。
 
 验收以人工为主，不派发审计 agent。impl 的本轮块完成、无未决待裁决项、通过栈验证和素材门禁后交付人工验收：报告实现范围、布局调整及依据、preview URL（如提供）与 baseline 截图位置。素材是否齐全由素材门禁与目标代码引用核对保证。栈验证和素材 verify 不证明布局正确，未做页面比对时不得报告视觉验收通过。
 

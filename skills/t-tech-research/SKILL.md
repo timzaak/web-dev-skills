@@ -16,9 +16,9 @@ allowed-tools:
 
 # 需求技术预研
 
-运行时边界统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`
-需求来源边界统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/requirement-source-contract.md`
-跨阶段决策连续性和用户决策暴露统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/decision-continuity-contract.md`
+运行时边界统一参考：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`
+需求来源边界统一参考：`${T_TOOLS_ROOT}/protocols/requirement-source-contract.md`
+跨阶段决策连续性和用户决策暴露统一参考：`${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md`
 
 ## 目标
 
@@ -105,10 +105,10 @@ allowed-tools:
 
 ### 8. 写入报告
 
-使用 [template.md](${CLAUDE_PLUGIN_ROOT}/skills/t-tech-research/template.md) 的结构生成 `.ai/tech-research/<file-name>.md`。不适用章节保留并标记"不适用"及原因。报告必须包含 Decision Trace，逐项说明相关 Active Decision 的应用位置。写入后运行：
+使用 [template.md](${T_TOOLS_ROOT}/skills/t-tech-research/template.md) 的结构生成 `.ai/tech-research/<file-name>.md`。不适用章节保留并标记"不适用"及原因。报告必须包含 Decision Trace，逐项说明相关 Active Decision 的应用位置。写入后运行：
 
 ```bash
-python ${CLAUDE_PLUGIN_ROOT}/scripts/check-decision-closure.py .ai/tech-research/<file-name>.md
+python ${T_TOOLS_ROOT}/scripts/check-decision-closure.py .ai/tech-research/<file-name>.md
 ```
 
 命中项按 Decision Exposure Gate 分类处理；重新扫描通过前不得交付报告。

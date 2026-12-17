@@ -4,8 +4,8 @@
 
 单一真相源：
 
-- 状态字段、状态取值和聚合规则只以 `${CLAUDE_PLUGIN_ROOT}/protocols/task-state-contract.md` 为准。
-- phase/slot/item 执行顺序、active phases、测试集中执行只以 `${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md` 为准。
+- 状态字段、状态取值和聚合规则只以 `${T_TOOLS_ROOT}/protocols/task-state-contract.md` 为准。
+- phase/slot/item 执行顺序、active phases、测试集中执行只以 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 为准。
 - 评分、严重度和报告字段只以本文件为准。
 - skill、agent、README 可以引用上述协议，但不得复制出第二套冲突规则。
 
@@ -13,7 +13,7 @@
 
 最终结论的证据优先级必须为：
 
-`docs/`、`.ai/tech-research/`、`${CLAUDE_PLUGIN_ROOT}/guides/` 与仓库实际文件 > 当前 phase 任务文档 > sub agent 评审意见
+`docs/`、`.ai/tech-research/`、`${T_TOOLS_ROOT}/guides/` 与仓库实际文件 > 当前 phase 任务文档 > sub agent 评审意见
 
 规则：
 
@@ -23,7 +23,7 @@
 
 ## Clarification Gate
 
-用户决策查重、Decision Log 更新和完成态要求统一参考 `${CLAUDE_PLUGIN_ROOT}/protocols/decision-continuity-contract.md`。
+用户决策查重、Decision Log 更新和完成态要求统一参考 `${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md`。
 
 设计、规划或检查过程中，凡问题会影响任务是否可执行、拆分方向、交付范围、权限/安全边界、数据模型、兼容性策略、验收标准或测试闭环，且无法从真源文档、仓库事实或用户已给上下文裁决时，必须停止当前阶段并使用 `AskUserQuestion` 向用户提问。
 
@@ -42,7 +42,7 @@
 `.state.json` 必须满足：
 
 - `feature` 存在
-- `phase` 属于 `${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md` 的 Phases 定义的 `supported_phases`（校验前读取）
+- `phase` 属于 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 的 Phases 定义的 `supported_phases`（校验前读取）
 - `phases` 包含当前任务的 active phases；不要求包含未启用阶段
 - `phases[*].status` 存在
 - `tasks[phase]` 存在
@@ -52,7 +52,7 @@
 
 缺失或非法 => `TASK_SCHEMA_INVALID`
 
-结构真相以 `${CLAUDE_PLUGIN_ROOT}/protocols/task-state-contract.md` 为准。
+结构真相以 `${T_TOOLS_ROOT}/protocols/task-state-contract.md` 为准。
 
 ## Execution Checks
 
@@ -69,11 +69,11 @@
 - item 文件包含必填字段
 - item 文件包含 `id/title/agent` 和 `Goal/Work/Files/Validation/Handoff` 五个章节
 - 仅运行现有测试、编译、类型检查或构建时，验证归 dev，不据此要求 test slot
-- 按 `${CLAUDE_PLUGIN_ROOT}/protocols/verification-evidence-contract.md` 核对受影响业务场景的验证入口、关键断言及承接位置；静态检查不能代替业务运行验证。
+- 按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md` 核对受影响业务场景的验证入口、关键断言及承接位置；静态检查不能代替业务运行验证。
 - 所有阶段检查新增测试的可观察回归、场景测试/Demo 覆盖缺口；仅为覆盖率、技术分层或重复已有路径规划的测试记为过度拆分
 - 各阶段 的测试资产必须由合并 item 或排在其后的集中 runner 完成定向执行；按 task-phase-execution 选择，检查 Expected Test Manifest，不得默认规划全量测试
-- slot item 数量符合 `${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md` 的上限，或具有用户授权证据
-- 大范围重构、旧架构替换或旧模块迁移任务包含旧代码清理清单，并按 `${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md` 先删除旧实现再改写新结构
+- slot item 数量符合 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 的上限，或具有用户授权证据
+- 大范围重构、旧架构替换或旧模块迁移任务包含旧代码清理清单，并按 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 先删除旧实现再改写新结构
 - 检查是否存在过度拆分：同一责任闭环被拆成多个无法独立验收的 item，或多个 item 只是在技术层之间传递 handoff
 - 设计文档与任务文档一致
 - 调用当前阶段对应 agents 做专业校验
@@ -155,15 +155,15 @@ agent 评审边界：
 - slot 状态与 item 聚合状态不匹配
 - 没有 test slot，且阶段 index 缺少原因或 dev Validation 没有可执行验证，导致 accept 无法核查测试风险
 - item 缺少关键章节
-- slot item 数量超过 `${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md` 的上限且无用户授权证据，或 item 职责、验证、恢复边界可疑且无合理说明
+- slot item 数量超过 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 的上限且无用户授权证据，或 item 职责、验证、恢复边界可疑且无合理说明
 - item 职责混杂，单次 agent 调用高概率无法完成
 - item 合并多个弱相关、可独立交付、独立验证的主交付物
 - item 过度拆分：同一责任闭环被拆成多个无法独立验收的 item，多个 item 修改同一小文件集并重复相同验证命令，或执行序列只是在 DTO/domain/repository/service/route、API/store/page/error/permission 等技术层之间传递 handoff
 - HTTP/API item 覆盖超过 10 个 endpoint，或混合不同资源域、读写操作、状态操作、配置类接口，导致单次执行或验证闭环不可恢复
 - item 略大但责任闭环单一、验证定向、失败可定位、顺序清晰、handoff 可恢复时不应仅因规模、步骤数或文件数记 P1
 - web-demo item 同时创建复用 helper 并覆盖多个完整用户故事或多个业务状态流
-- 大范围重构缺少旧代码清理清单，清单没有说明删除边界与残留搜索方式，或未按 `${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md` 的“先删除旧实现再改写新结构”顺序组织
-- 没有真实兼容约束（按 `${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md` 的兼容性来源判定：PRD、设计文档、外部 API 契约、数据保留、跨版本部署或用户显式要求均不成立）时，任务计划仍以兼容层、adapter、bridge、fallback、双路径分支或“以后再删”作为主路径
+- 大范围重构缺少旧代码清理清单，清单没有说明删除边界与残留搜索方式，或未按 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 的“先删除旧实现再改写新结构”顺序组织
+- 没有真实兼容约束（按 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 的兼容性来源判定：PRD、设计文档、外部 API 契约、数据保留、跨版本部署或用户显式要求均不成立）时，任务计划仍以兼容层、adapter、bridge、fallback、双路径分支或“以后再删”作为主路径
 - 后续 item 缺少 `Handoff` 追溯
 - 设计文档与任务文档严重不一致但暂不直接阻塞执行
 

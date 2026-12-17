@@ -13,10 +13,10 @@ allowed-tools:
 
 # 上下文整理与工程事实重组
 
-运行时边界：`${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`（写报告或调用目标项目脚本前读）
-读取边界、评分权重、报告结构和模式写入边界：`${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md`（确定检查范围、计算评分或写报告前读）
-描述声明提取、实现事实定位、差异分级与候选问题字段：`${CLAUDE_PLUGIN_ROOT}/protocols/prd-code-consistency.md`（构造 subagent 输出、提取声明或分级候选问题前读）
-锚点语法、校验状态与脚本契约：`${CLAUDE_PLUGIN_ROOT}/protocols/doc-anchor-contract.md`（校验或建议 `t-anchor` 锚点时读）
+运行时边界：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`（写报告或调用目标项目脚本前读）
+读取边界、评分权重、报告结构和模式写入边界：`${T_TOOLS_ROOT}/protocols/dream-report-contract.md`（确定检查范围、计算评分或写报告前读）
+描述声明提取、实现事实定位、差异分级与候选问题字段：`${T_TOOLS_ROOT}/protocols/prd-code-consistency.md`（构造 subagent 输出、提取声明或分级候选问题前读）
+锚点语法、校验状态与脚本契约：`${T_TOOLS_ROOT}/protocols/doc-anchor-contract.md`（校验或建议 `t-anchor` 锚点时读）
 
 ## 目标
 - 识别 PRD、用户故事、Demo 注释、实现事实和项目结构中偏离当前可信上下文的问题，并给出收敛建议。
@@ -40,7 +40,7 @@ allowed-tools:
 `t-dream` 所有模式都只读，不修改目标项目文档或代码；PRD 治理内容（合并、归档、重写、改引用）只作为报告建议输出，见"PRD 治理建议"。未传入 `[feature]` 或 `--all` 时，先提示可用模块来源是 `docs/prd/**/*.md`，再建议用户指定范围。
 
 ## 输入范围
-只读取已发布的长期事实。`.ai/` 是临时工作流目录，任何模式都不读取其内容，也不作为证据；Glob、Grep 和 shell 检索一律排除 `.ai/`。边界与后果见 `${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md` 的 Input Boundary。
+只读取已发布的长期事实。`.ai/` 是临时工作流目录，任何模式都不读取其内容，也不作为证据；Glob、Grep 和 shell 检索一律排除 `.ai/`。边界与后果见 `${T_TOOLS_ROOT}/protocols/dream-report-contract.md` 的 Input Boundary。
 
 - PRD：`docs/prd/**/*.md`（排除模板、索引和说明文件）
 - 用户故事：`docs/user-stories/**/*.md`
@@ -56,7 +56,7 @@ allowed-tools:
 - 并行发现：专用 subagent 与多个 `general_agent` 从不同维度独立发现候选问题。
 - 统一验证：主线程或专门的验证 subagent 根据真实文件证据过滤误报、去重、定级和评分。
 
-模式语义（`audit` / `phase` / `deep` 的写入边界和覆盖范围）以 `${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md` 的模式表为准。补充约定：
+模式语义（`audit` / `phase` / `deep` 的写入边界和覆盖范围）以 `${T_TOOLS_ROOT}/protocols/dream-report-contract.md` 的模式表为准。补充约定：
 - 默认聚焦 context health：当前上下文是否准确、收敛、可导航、可追踪、结构上可持续。措辞、格式、风格偏好仅在导致业务含义失真、查找成本显著增加或后续 agent 容易误用时进入问题清单。
 - PRD 治理建议只写入报告，不在本 skill 内执行任何治理写入。
 - `--phase`（阶段一致性模式）适合对应交付阶段收口，只输出该阶段一致性结论，不输出上下文治理或结构组织结论；阶段必须是目标项目真实存在的交付端，不得为满足命令而编造检查范围。
@@ -70,8 +70,8 @@ allowed-tools:
 
 用户请求整理、合并、精简 PRD 或清理过期过程文档时，仍在只读 audit 内完成：`context-curator` 识别重复、过期、冲突内容并输出整理计划，主线程验证后把 PRD 治理建议（合并、归档、重写、改引用计划）写入报告对应章节。
 
-- 治理判定原则、合并判定和计划要素读取 `${CLAUDE_PLUGIN_ROOT}/guides/product/prd-governance.md`。
-- 建议结构遵循 `${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md` 的 PRD Governance Recommendations。
+- 治理判定原则、合并判定和计划要素读取 `${T_TOOLS_ROOT}/guides/product/prd-governance.md`。
+- 建议结构遵循 `${T_TOOLS_ROOT}/protocols/dream-report-contract.md` 的 PRD Governance Recommendations。
 - 本 skill 不执行任何治理写入；归档、删除、合并、改引用由用户确认后另行执行。
 
 ## 并行 subagent 维度
@@ -89,28 +89,28 @@ allowed-tools:
 | Traceability | 核对 PRD -> 用户故事 -> 代码 -> 测试/Demo 链路是否存在断链、错链或重复链 |
 | 候选问题验证 | 复核各维度候选问题是否有文件定位、真实证据、合理分级和修复方向 |
 
-`--phase` 只启动该阶段对应的一致性维度和"候选问题验证"，阶段模式的语义以 `${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md` 的 Phase Consistency 为准，各交付端的一致性对象和证据定位以 `${CLAUDE_PLUGIN_ROOT}/protocols/prd-code-consistency.md` 的实现事实定位为准。`--deep` 扩大到当前范围内全部项目模块，不绑定专用技术栈角色。
+`--phase` 只启动该阶段对应的一致性维度和"候选问题验证"，阶段模式的语义以 `${T_TOOLS_ROOT}/protocols/dream-report-contract.md` 的 Phase Consistency 为准，各交付端的一致性对象和证据定位以 `${T_TOOLS_ROOT}/protocols/prd-code-consistency.md` 的实现事实定位为准。`--deep` 扩大到当前范围内全部项目模块，不绑定专用技术栈角色。
 
 ### subagent 调用要求
-- 使用 `Task` 或 `Agent` 启动 `subagent_type="context-curator"`、`subagent_type="structure-review"`、`subagent_type="general_agent"`；调用按 `${CLAUDE_PLUGIN_ROOT}/protocols/subagent-dispatch.md` 执行，`general_agent` 为内置 agent，按协议跳过注入。
+- 使用 `Task` 或 `Agent` 启动 `subagent_type="context-curator"`、`subagent_type="structure-review"`、`subagent_type="general_agent"`；调用按 `${T_TOOLS_ROOT}/protocols/subagent-dispatch.md` 执行，`general_agent` 为内置 agent，按协议跳过注入。
 - 各 subagent 必须只读检查，不修改代码或文档；只输出候选问题，不直接决定最终报告结论。
 - 各 subagent 必须接收同一份共享上下文包，保持检查范围一致；并行执行时各维度结论互不污染，冲突由主线程在汇总阶段处理。
-- 候选问题字段以 `${CLAUDE_PLUGIN_ROOT}/protocols/prd-code-consistency.md` 为准；置信度阈值、修复方向扩展和"专项 agent 可增加的字段"以 `${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md` 为准；最终 P0/P1 必须经过验证且置信度不低于 80。
+- 候选问题字段以 `${T_TOOLS_ROOT}/protocols/prd-code-consistency.md` 为准；置信度阈值、修复方向扩展和"专项 agent 可增加的字段"以 `${T_TOOLS_ROOT}/protocols/dream-report-contract.md` 为准；最终 P0/P1 必须经过验证且置信度不低于 80。
 
 共享上下文包必须包含：
 - 检查范围：`[feature]` / `--all` / `--phase` / `--deep`。
 - PRD 文件列表和目标模块列表。
 - 相关用户故事、Demo 测试和实现检索路径。
 - README、AGENTS/CLAUDE、ADR 或架构说明路径（如存在）。
-- 读取排除项：`.ai/` 不读取、不检索、不作为证据，按 `${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md` 的 Input Boundary 执行。
-- 上下文健康判定规则、结构组织判定规则、描述准确性判定规则（含 P0/P1/P2/P3 分级，按 `${CLAUDE_PLUGIN_ROOT}/protocols/prd-code-consistency.md`）和 `${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md` 报告格式要求。
+- 读取排除项：`.ai/` 不读取、不检索、不作为证据，按 `${T_TOOLS_ROOT}/protocols/dream-report-contract.md` 的 Input Boundary 执行。
+- 上下文健康判定规则、结构组织判定规则、描述准确性判定规则（含 P0/P1/P2/P3 分级，按 `${T_TOOLS_ROOT}/protocols/prd-code-consistency.md`）和 `${T_TOOLS_ROOT}/protocols/dream-report-contract.md` 报告格式要求。
 - 当前目标是整理和重组当前工程上下文。
 
 ## 执行流程
 
 ### 1. 确定检查范围
 - 解析 `[feature]`、`--all`、`--deep`、`--phase`。
-- 传入 `--phase` 时读取 `${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md` 的 Phases 校验支持值，并确认目标项目存在该交付端；非法或不适用时停止，按该协议提示支持值与可识别交付端。
+- 传入 `--phase` 时读取 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 的 Phases 校验支持值，并确认目标项目存在该交付端；非法或不适用时停止，按该协议提示支持值与可识别交付端。
 - 创建 `.ai/quality/`（如不存在）。
 - `--all`：扫描 `docs/prd/**/*.md` 自动提取模块名；默认先做索引级健康扫描，只对高风险模块继续深挖。
 - `[feature]`：优先匹配 PRD 文件名；若不存在精确文件，按标题、路径、模块名、用户故事引用和测试注释进行模糊定位。
@@ -123,7 +123,7 @@ allowed-tools:
 - 收集 README、AGENTS/CLAUDE、ADR 或架构说明路径。
 - 提取模块名、角色名、故事引用、测试引用和关键词。
 - 提取目录结构摘要：PRD 分组、项目实现、Demo 与测试模块。
-- 对检查范围内的已发布文档（`docs/prd/**`、`docs/user-stories/**`）运行锚点校验，按 `${CLAUDE_PLUGIN_ROOT}/protocols/doc-anchor-contract.md` 的脚本契约执行（目标项目 `scripts/check-doc-anchors.py` 优先，插件脚本回退），把各锚点状态注入上下文包；脚本缺失或执行失败时记录原因，不阻塞。
+- 对检查范围内的已发布文档（`docs/prd/**`、`docs/user-stories/**`）运行锚点校验，按 `${T_TOOLS_ROOT}/protocols/doc-anchor-contract.md` 的脚本契约执行（目标项目 `scripts/check-doc-anchors.py` 优先，插件脚本回退），把各锚点状态注入上下文包；脚本缺失或执行失败时记录原因，不阻塞。
 - 写明本次检查模式、排除项和无法定位的输入。
 - 将上下文包传给所有参与的 subagent。
 
@@ -136,10 +136,10 @@ allowed-tools:
 专项 agent 只输出候选问题和整理建议，不直接修改文件；主线程验证后只写入报告。
 
 ### 4. 并行提取"描述声明"与"实现事实"
-从 PRD、用户故事和 Demo 测试中提取可核验声明，并按目标项目真实结构定位实现。提取类别、实现事实定位和差异分级统一按 `${CLAUDE_PLUGIN_ROOT}/protocols/prd-code-consistency.md` 执行。
+从 PRD、用户故事和 Demo 测试中提取可核验声明，并按目标项目真实结构定位实现。提取类别、实现事实定位和差异分级统一按 `${T_TOOLS_ROOT}/protocols/prd-code-consistency.md` 执行。
 
 ### 5. 并行对比描述与事实
-逐项判断每个描述声明是否准确；差异的 P0/P1/P2 分级和"修正文档 / 修正实现 / 需确认"判定统一按 `${CLAUDE_PLUGIN_ROOT}/protocols/prd-code-consistency.md` 的差异分级执行。
+逐项判断每个描述声明是否准确；差异的 P0/P1/P2 分级和"修正文档 / 修正实现 / 需确认"判定统一按 `${T_TOOLS_ROOT}/protocols/prd-code-consistency.md` 的差异分级执行。
 
 ### 6. Traceability 检查
 检查 PRD、用户故事、实现、测试、Demo 之间是否存在可追踪关系：
@@ -157,7 +157,7 @@ allowed-tools:
 并行发现结束后，必须进行验证步骤。验证可由主线程完成，也可额外启动一个 `general_agent` 作为"候选问题验证"维度。
 
 验证动作：
-- 脚本校验为 `drifted` / `missing-file` 的锚点直接作为已验证问题进入，`验证方式: 脚本`，不再重复读取核验；`ok` 锚点支撑的声明免于重复抽样。状态语义按 `${CLAUDE_PLUGIN_ROOT}/protocols/doc-anchor-contract.md`。
+- 脚本校验为 `drifted` / `missing-file` 的锚点直接作为已验证问题进入，`验证方式: 脚本`，不再重复读取核验；`ok` 锚点支撑的声明免于重复抽样。状态语义按 `${T_TOOLS_ROOT}/protocols/doc-anchor-contract.md`。
 - 重新读取关键文件片段，确认描述声明和实现事实是否真实存在。
 - 剔除以 `.ai/` 路径作为描述位置或证据的候选问题；可改用 `docs/` 已发布来源重新取证的，重新取证后再验证。
 - 过滤没有文件定位、证据不足、只属于风格偏好的候选问题。
@@ -176,7 +176,7 @@ allowed-tools:
 - 检查是否存在 subagent 漏跑、范围不一致或输出结构不合格；存在时记录为 P1。
 
 ### 10. 评分计算与写入报告
-评分权重（默认 audit / deep / phase 模式）与报告结构以 `${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md` 为准，不得在此另立第二套权重。
+评分权重（默认 audit / deep / phase 模式）与报告结构以 `${T_TOOLS_ROOT}/protocols/dream-report-contract.md` 为准，不得在此另立第二套权重。
 
 写入 `.ai/quality/dream-check-[YYYYMMDD-HHMMSS].md`。默认 audit 的实现一致性分只对已抽样核验的关键声明负责；报告中必须列出抽样范围和未覆盖范围，不得暗示已完成全量实现审计。
 

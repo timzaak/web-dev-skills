@@ -18,6 +18,6 @@ tools:
 
 遇到影响产品规则、边界、测试策略或形成项目新约束的工程偏好的未决问题，返回 needs_user_answer 及证据，由 skill 查决策账本并裁决；不要把假设写为既定规则。
 
-运行时来源按 `${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`；证据按 `${CLAUDE_PLUGIN_ROOT}/protocols/verification-evidence-contract.md`。
+运行时来源按 `${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`；证据按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md`。
 
-执行结果按 `${CLAUDE_PLUGIN_ROOT}/protocols/agent-task-output-contract.md`；需要补测时按 `${CLAUDE_PLUGIN_ROOT}/protocols/tests-to-run-contract.md`。
+执行结果按 `${T_TOOLS_ROOT}/protocols/agent-task-output-contract.md`；需要补测时按 `${T_TOOLS_ROOT}/protocols/tests-to-run-contract.md`。

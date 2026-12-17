@@ -13,7 +13,7 @@
 
 ## Scoring
 
-本评分与 `${CLAUDE_PLUGIN_ROOT}/protocols/design-check-rubric.md`、`${CLAUDE_PLUGIN_ROOT}/protocols/task-check-rubric.md` 采用同一计分约定：
+本评分与 `${T_TOOLS_ROOT}/protocols/design-check-rubric.md`、`${T_TOOLS_ROOT}/protocols/task-check-rubric.md` 采用同一计分约定：
 
 - 评分对象按制品拆为两类，各出一份 **100 分** 分数：`PRD Score` 和 `User Story Score`。
 - 每份分数的维度分值之和必须等于 100；维度内逐项检查，达标得分，违规扣分，扣到 0 为止，不计负。
@@ -70,7 +70,7 @@
 | 代码类型示例 | 不出现 `pub struct`、`interface Xxx`、技术代码块 | -3 |
 | 技术设计承接 | 不出现 `技术设计承接`、`.ai/design/`、`.ai/future/` | -3 |
 | 过去时/历史内容 | 不出现 `已废弃`、`旧系统`、`原有`、`重设计前`、`架构迁移说明` | -2 |
-| 代码文件索引 | 不出现 `相关文件索引` 章节或具体代码文件路径列表（`t-anchor` 锚点注释除外，见 `${CLAUDE_PLUGIN_ROOT}/protocols/doc-anchor-contract.md`） | -3 |
+| 代码文件索引 | 不出现 `相关文件索引` 章节或具体代码文件路径列表（`t-anchor` 锚点注释除外，见 `${T_TOOLS_ROOT}/protocols/doc-anchor-contract.md`） | -3 |
 | 实施进度状态 | 不出现 `当前实现状态`、`已完成`、`未完成`、`已实现`、`未实现`、`完成比例`、`实现进度` 等易过期任务状态 | -3 |
 | 决策内容内化 | 满足决策连续性协议 Artifact Trace 的 PRD 内容边界，无账本形式的需求内容 | -3 |
 
@@ -164,7 +164,7 @@ draft story / 草稿 PRD 与已发布基线的差异按 [PRD Score — 草稿与
 - 用户故事无验收标准
 - 新文档含【技术实现】章节
 - PRD 含端点、schema、建表等实现细节
-- PRD 含技术设计承接、`.ai/` 路径引用或代码文件索引（`t-anchor` 锚点注释除外，见 `${CLAUDE_PLUGIN_ROOT}/protocols/doc-anchor-contract.md`）
+- PRD 含技术设计承接、`.ai/` 路径引用或代码文件索引（`t-anchor` 锚点注释除外，见 `${T_TOOLS_ROOT}/protocols/doc-anchor-contract.md`）
 - PRD 含当前任务是否完成、是否实现、完成比例、实现进度等易过期实施状态
 - PRD 草稿与正式 PRD 在核心业务边界、权限规则或验收目标上存在未说明冲突
 - Draft user story 与已发布 user story 在核心角色、权限规则或验收目标上存在未说明冲突
@@ -209,10 +209,10 @@ PRD Score 与 User Story Score 分别按此表评级；一致性门禁 fail 或�
 
 ## Decision Closure Gate
 
-评分前必须按 `${CLAUDE_PLUGIN_ROOT}/protocols/decision-continuity-contract.md` 执行：
+评分前必须按 `${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md` 执行：
 
 1. 读取账本（如存在）和相关需求来源，按决策连续性协议的 PRD Clarification Gate 重建覆盖与确认依据；正式基线不因发布后账本已移除而重新确认。
-2. 运行 `python ${CLAUDE_PLUGIN_ROOT}/scripts/check-decision-closure.py <prd-path>`。
+2. 运行 `python ${T_TOOLS_ROOT}/scripts/check-decision-closure.py <prd-path>`。
 3. 对扫描和覆盖检查发现的缺口区分 `fact_lookup`、`agent_decision`、`needs_user_answer`、`verification_action`。
 4. 存在 `needs_user_answer` 时立即使用 `AskUserQuestion`；回答前不得评分或给出通过结论。
 5. 回答写入 Decision Log 后，必须先由 `/t-prd` 更新 PRD，再重新扫描和检查。

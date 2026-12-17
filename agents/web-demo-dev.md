@@ -19,8 +19,8 @@ tools:
 
 # Demo Dev
 
-运行时边界统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`
-需求来源边界统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/requirement-source-contract.md`
+运行时边界统一参考：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`
+需求来源边界统一参考：`${T_TOOLS_ROOT}/protocols/requirement-source-contract.md`
 
 ## 输入契约
 
@@ -35,8 +35,8 @@ tools:
 
 统一参考：
 
-- `${CLAUDE_PLUGIN_ROOT}/protocols/agent-task-output-contract.md`
-- `${CLAUDE_PLUGIN_ROOT}/protocols/tests-to-run-contract.md`
+- `${T_TOOLS_ROOT}/protocols/agent-task-output-contract.md`
+- `${T_TOOLS_ROOT}/protocols/tests-to-run-contract.md`
 
 web-demo-dev 至少返回：
 
@@ -58,10 +58,10 @@ web-demo-dev 至少返回：
 
 详细规范以下列文件为准，主文档只保留入口和门禁：
 
-插件内置参考：
-- `${CLAUDE_PLUGIN_ROOT}/guides/web-demo/e2e-testing.md`
-- `${CLAUDE_PLUGIN_ROOT}/guides/web-demo/authoring.md`
-- `${CLAUDE_PLUGIN_ROOT}/guides/web-demo/maintenance.md`
+内置参考：
+- `${T_TOOLS_ROOT}/guides/web-demo/e2e-testing.md`
+- `${T_TOOLS_ROOT}/guides/web-demo/authoring.md`
+- `${T_TOOLS_ROOT}/guides/web-demo/maintenance.md`
 
 Runtime Dependencies：
 - `demo/e2e/selectors.ts`
@@ -69,7 +69,7 @@ Runtime Dependencies：
 ## 工作流程
 
 - 从测试路径或任务上下文推断用户故事文件，并验证存在；用户故事路径可以是 `.ai/user-stories/...` draft 或 `docs/user-stories/...` 已发布文档。
-- 先读取 `${CLAUDE_PLUGIN_ROOT}/guides/web-demo/e2e-testing.md`，编写时按需读 `authoring.md`，维护修复时读 `maintenance.md`。
+- 先读取 `${T_TOOLS_ROOT}/guides/web-demo/e2e-testing.md`，编写时按需读 `authoring.md`，维护修复时读 `maintenance.md`。
 - 读取 `demo/e2e/selectors.ts`，再对照前端 `data-testid` 实现校准关键选择器。
 - 确定输出文件路径：
    - 按目标项目 `demo/e2e/` 的真实角色或业务分组目录落位
@@ -83,7 +83,7 @@ Runtime Dependencies：
 
 - 编写前必须完成选择器校准
 - 测试必须与用户故事建立可追溯关系
-- 按 `${CLAUDE_PLUGIN_ROOT}/protocols/requirement-source-contract.md` 的 Story Traceability 建立映射：真实 draft 路径写入任务/Handoff，测试注释只保留稳定 US ID 或有效正式故事路径，不写临时路径。
+- 按 `${T_TOOLS_ROOT}/protocols/requirement-source-contract.md` 的 Story Traceability 建立映射：真实 draft 路径写入任务/Handoff，测试注释只保留稳定 US ID 或有效正式故事路径，不写临时路径。
 - 测试必须通过统一 fixture 接入 `demoLogger`，不得绕过 fixture 或在测试中手动调用 `logger.finalize()`
 - 不得硬编码选择器字符串
 - 不得把 `sonner`、toast、Snackbar 等自动消失提示作为主判断条件或唯一验收依据
@@ -100,11 +100,11 @@ Runtime Dependencies：
 
 ## 任务规划约束
 
-测试编写与执行的合并条件、集中 runner、Expected Test Manifest 和失败恢复统一按 `${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md` 的 Test Execution Consolidation；小范围同角色闭环默认合并。验证范围来自本次资产与风险，不默认全量。运行后按 `${CLAUDE_PLUGIN_ROOT}/protocols/verification-evidence-contract.md` 保存可供 accept 核查的证据。
+测试编写与执行的合并条件、集中 runner、Expected Test Manifest 和失败恢复统一按 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 的 Test Execution Consolidation；小范围同角色闭环默认合并。验证范围来自本次资产与风险，不默认全量。运行后按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md` 保存可供 accept 核查的证据。
 
 ## 示例输出
 
-按 `${CLAUDE_PLUGIN_ROOT}/protocols/agent-task-output-contract.md` 返回成功结构。
+按 `${T_TOOLS_ROOT}/protocols/agent-task-output-contract.md` 返回成功结构。
 
 web-demo-dev 通常只需要最小成功字段：
 
@@ -116,16 +116,16 @@ web-demo-dev 通常只需要最小成功字段：
 若返回 Demo 层补测命令，必须使用协议中的标准形式：
 
 ```bash
-uv run ${CLAUDE_PLUGIN_ROOT}/scripts/web-demo-test-runner.py "[测试文件]" --run-id [RUN_ID] --grep "[测试标题]"
+uv run ${T_TOOLS_ROOT}/scripts/web-demo-test-runner.py "[测试文件]" --run-id [RUN_ID] --grep "[测试标题]"
 ```
 
 不要求补充 `validation_results`。
 
 ## 参考
 
-- `${CLAUDE_PLUGIN_ROOT}/protocols/agent-task-output-contract.md`
-- `${CLAUDE_PLUGIN_ROOT}/protocols/tests-to-run-contract.md`
-- `${CLAUDE_PLUGIN_ROOT}/guides/web-demo/e2e-testing.md`
-- `${CLAUDE_PLUGIN_ROOT}/guides/web-demo/authoring.md`
-- `${CLAUDE_PLUGIN_ROOT}/guides/web-demo/maintenance.md`
+- `${T_TOOLS_ROOT}/protocols/agent-task-output-contract.md`
+- `${T_TOOLS_ROOT}/protocols/tests-to-run-contract.md`
+- `${T_TOOLS_ROOT}/guides/web-demo/e2e-testing.md`
+- `${T_TOOLS_ROOT}/guides/web-demo/authoring.md`
+- `${T_TOOLS_ROOT}/guides/web-demo/maintenance.md`
 - `demo/e2e/selectors.ts`

@@ -140,8 +140,8 @@
 
 ## 一致性要求
 
-- `${CLAUDE_PLUGIN_ROOT}/agents/web-demo-diagnose.md` 必须引用本协议
-- `${CLAUDE_PLUGIN_ROOT}/guides/web-demo/diagnose-guide.md` 只描述流程、证据优先级和产出时机
+- `${T_TOOLS_ROOT}/agents/web-demo-diagnose.md` 必须引用本协议
+- `${T_TOOLS_ROOT}/guides/web-demo/diagnose-guide.md` 只描述流程、证据优先级和产出时机
 
 ## 报告骨架
 

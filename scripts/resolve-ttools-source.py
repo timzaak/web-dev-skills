@@ -23,15 +23,6 @@ def worktree_root(candidate: Path) -> Path | None:
 
 def verify_root(root: Path) -> str | None:
     """Return None when the worktree is a valid t-tools source, otherwise the failure reason."""
-    manifest = root / ".claude-plugin" / "plugin.json"
-    if not manifest.is_file():
-        return "missing .claude-plugin/plugin.json"
-    try:
-        name = json.loads(manifest.read_text(encoding="utf-8")).get("name")
-    except (OSError, ValueError):
-        return "unreadable .claude-plugin/plugin.json"
-    if name != "t-tools":
-        return f"plugin name is {name!r}, not 't-tools'"
     skill = root / "skills" / "t-skill" / "SKILL.md"
     if not skill.is_file():
         return "missing skills/t-skill/SKILL.md"
@@ -68,7 +59,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     candidates = [(f"argument:{path}", path) for path in args.candidates]
     if not candidates:
-        for variable in ("CLAUDE_PLUGIN_ROOT", "T_TOOLS_ROOT"):
+        for variable in ("T_TOOLS_ROOT",):
             value = os.environ.get(variable)
             if value:
                 candidates.append((f"env:{variable}", Path(value)))

@@ -12,7 +12,7 @@ tools:
 
 # 候选缺陷验证专家
 
-运行时边界统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`
+运行时边界统一参考：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`
 
 ## 职责
 
@@ -20,7 +20,7 @@ tools:
 
 ## 输入
 
-按 `${CLAUDE_PLUGIN_ROOT}/protocols/review-correctness-contract.md` 的 Candidate Structure / Verify 节接收带稳定 ID 的候选列表、最小受审上下文及可读的补充入口。本 agent 没有 Bash；不能用 Git 命令代替可读内容，也不能用不匹配的工作区代替受审版本。
+按 `${T_TOOLS_ROOT}/protocols/review-correctness-contract.md` 的 Candidate Structure / Verify 节接收带稳定 ID 的候选列表、最小受审上下文及可读的补充入口。本 agent 没有 Bash；不能用 Git 命令代替可读内容，也不能用不匹配的工作区代替受审版本。
 
 ## 判定规则
 
@@ -29,4 +29,4 @@ tools:
 
 ## 输出结构
 
-按 `${CLAUDE_PLUGIN_ROOT}/protocols/review-correctness-contract.md` 的 Verify 输出结构返回 `results` 与 `unverified`，完整覆盖输入 ID，不得增补候选或合并判定。
+按 `${T_TOOLS_ROOT}/protocols/review-correctness-contract.md` 的 Verify 输出结构返回 `results` 与 `unverified`，完整覆盖输入 ID，不得增补候选或合并判定。

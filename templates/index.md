@@ -12,7 +12,7 @@
 | 浏览器扩展与电商 | [shopify](project-profiles/shopify/index.md) | Shopify 角色、开发/质量指南与初始化/设计模板 |
 | Agent 扩展 | [pi-agent](project-profiles/pi-agent/index.md) | pi extension、skill、prompt/theme、package 工作流模板 |
 
-导出工具：`${CLAUDE_PLUGIN_ROOT}/scripts/export-template.py`。从本仓库根目录运行：
+导出工具：`${T_TOOLS_ROOT}/scripts/export-template.py`。从本仓库根目录运行：
 
 ```powershell
 python scripts/export-template.py list

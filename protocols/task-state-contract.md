@@ -51,7 +51,7 @@
 
 ## State Rules
 
-- 校验 `phase` 时读取 `${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md` 的 Phases；只允许其中的 `supported_phases`，并按该节确定启用条件。
+- 校验 `phase` 时读取 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 的 Phases；只允许其中的 `supported_phases`，并按该节确定启用条件。
 - `phases` / `tasks` 只要求包含当前任务的 `active_phases`，不得强制要求未启用的阶段。
 - `status` 只允许 `pending | failed | completed | skipped | generated`。
   - `skipped`：阶段或已规划的 item 不适用于当前任务
@@ -71,11 +71,11 @@
 
 `/t-task-check` 只校验状态，不执行该迁移。`/t-task` 新生成且尚未进入执行队列的 item 保持 `generated`。
 
-阶段 `completed` 与业务交付的区别按 `${CLAUDE_PLUGIN_ROOT}/protocols/verification-evidence-contract.md`；后续行为验证记录在现有 index/Handoff，不增加状态枚举。
+阶段 `completed` 与业务交付的区别按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md`；后续行为验证记录在现有 index/Handoff，不增加状态枚举。
 
 ## Evidence Invalidation
 
-重新进入已执行阶段或交付收尾时，按 `${CLAUDE_PLUGIN_ROOT}/protocols/verification-evidence-contract.md` 核对相关证据：
+重新进入已执行阶段或交付收尾时，按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md` 核对相关证据：
 
 - 证据仍有效时保留 completed，不重复运行；skipped 只复核不适用依据，不要求不存在的执行日志。
 - 证据缺失或相关输入变化时，将持有失效验证的已完成 item、依赖其结果的已完成下游 item 及对应 accept item 置为 pending，并重新聚合 slot/phase；不重置无关 item 或尚未执行的 generated item。
@@ -84,7 +84,7 @@
 
 ## Acceptance Result
 
-`/t-run` 按 `${CLAUDE_PLUGIN_ROOT}/protocols/acceptance-contract.md` 校验返回与报告，仅有效通过结论将 accept item 写为 completed。有效拒绝保留 accept=failed、last_error 和 Handoff，按根因将对应 dev/test 及失效下游 item 重开为 pending，聚合后停止；同命令重入先修复、重测，再独立验收。仅缺环境/设备/用户裁决时，不重开无缺陷的 dev/test，记录解除条件后停止。无效输出记录失败，不代出结论。
+`/t-run` 按 `${T_TOOLS_ROOT}/protocols/acceptance-contract.md` 校验返回与报告，仅有效通过结论将 accept item 写为 completed。有效拒绝保留 accept=failed、last_error 和 Handoff，按根因将对应 dev/test 及失效下游 item 重开为 pending，聚合后停止；同命令重入先修复、重测，再独立验收。仅缺环境/设备/用户裁决时，不重开无缺陷的 dev/test，记录解除条件后停止。无效输出记录失败，不代出结论。
 
 accept 不可单独 skipped 绕过门禁；仅整个 phase 有不适用依据且全部 item skipped 时允许跳过。
 

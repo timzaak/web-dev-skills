@@ -2,7 +2,7 @@
 
 ## 目标
 
-本规范用于约束 `.ai/prd/**/*.md` 临时草稿和 `docs/prd/**/*.md` 正式 PRD 的内容边界，确保 PRD 聚焦“做什么/为什么做”，并与技术实现文档分层。用户故事的正式/候选来源边界参考 `${CLAUDE_PLUGIN_ROOT}/protocols/requirement-source-contract.md`。
+本规范用于约束 `.ai/prd/**/*.md` 临时草稿和 `docs/prd/**/*.md` 正式 PRD 的内容边界，确保 PRD 聚焦“做什么/为什么做”，并与技术实现文档分层。用户故事的正式/候选来源边界参考 `${T_TOOLS_ROOT}/protocols/requirement-source-contract.md`。
 
 每份 PRD 草稿或正式 PRD 必须同步具备 HTML Preview，用于人类快速审阅、反馈和迭代。
 
@@ -20,7 +20,7 @@
 - PRD 只保留当前有效的架构设计约束，不写过去时或历史变更说明。
 - PRD 不记录当前任务是否已实现、完成比例、已完成/未完成清单等会随实现推进快速过期的进度状态。
 
-从决策来源转写需求、维护追踪及迁移旧决策章节时，读取 `${CLAUDE_PLUGIN_ROOT}/protocols/decision-continuity-contract.md` 的 Artifact Trace；草稿和正式 PRD 使用同一内容边界。
+从决策来源转写需求、维护追踪及迁移旧决策章节时，读取 `${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md` 的 Artifact Trace；草稿和正式 PRD 使用同一内容边界。
 
 ## 明确禁止项
 
@@ -31,7 +31,7 @@ PRD 中禁止写入以下内容：
 - 数据库建表、迁移脚本、DDL、索引设计
 - 实现语言的结构体、接口或代码示例
 - 足以替代技术设计或实现代码的技术细节
-- 具体代码文件路径列表或文件索引（`t-anchor` 锚点注释除外，见 `${CLAUDE_PLUGIN_ROOT}/protocols/doc-anchor-contract.md`：锚点是机器验证元数据，不渲染、不构成正文代码引用；草稿默认不带，回填属发布后治理）
+- 具体代码文件路径列表或文件索引（`t-anchor` 锚点注释除外，见 `${T_TOOLS_ROOT}/protocols/doc-anchor-contract.md`：锚点是机器验证元数据，不渲染、不构成正文代码引用；草稿默认不带，回填属发布后治理）
 - 当前任务完成状态、实现进度、已完成/未完成清单
 
 ## API 章节规范

@@ -2,11 +2,11 @@
 
 t-review 的审查角度、severity、REVIEW.md、候选结构、Pass-Through、去重/三态验证和报告结构的单一事实源。
 
-本契约找正确性缺陷与 CLAUDE.md 规约违反，不做代码质量清理；清理属于 `t-simplify`（角度定义见 `${CLAUDE_PLUGIN_ROOT}/protocols/simplify-cleanup-contract.md`）。本契约默认只输出可复核的报告，不修复缺陷；`--fix` 模式在报告写入后按 Fix Mode 一节处置发现。
+本契约找正确性缺陷与 CLAUDE.md 规约违反，不做代码质量清理；清理属于 `t-simplify`（角度定义见 `${T_TOOLS_ROOT}/protocols/simplify-cleanup-contract.md`）。本契约默认只输出可复核的报告，不修复缺陷；`--fix` 模式在报告写入后按 Fix Mode 一节处置发现。
 
 ## Review Angles
 
-每个 finder agent 只负责注入的一个角度，各角度独立产出、互不压制。角度、severity、Dedup 与 REVIEW.md 语义翻译自 Claude Code 内置 `/code-review`（2026-12-14 核对 npm v2.1.346 安装包；其档位为 low 单遍 hunk 扫描、medium/high 四角度 inline 不验证、xhigh 六角度加查漏、max 多 reviewer subagent、ultra 云端，按模型路由）。本插件不复制档位路由：角度由 finder subagent 并行执行，候选经独立 verifier 小批量三态验证，报告落盘 Markdown。范围收集前读取 `${CLAUDE_PLUGIN_ROOT}/protocols/review-scope-contract.md`。
+每个 finder agent 只负责注入的一个角度，各角度独立产出、互不压制。角度、severity、Dedup 与 REVIEW.md 语义翻译自 Claude Code 内置 `/code-review`（2026-12-14 核对 npm v2.1.346 安装包；其档位为 low 单遍 hunk 扫描、medium/high 四角度 inline 不验证、xhigh 六角度加查漏、max 多 reviewer subagent、ultra 云端，按模型路由）。本插件不复制档位路由：角度由 finder subagent 并行执行，候选经独立 verifier 小批量三态验证，报告落盘 Markdown。范围收集前读取 `${T_TOOLS_ROOT}/protocols/review-scope-contract.md`。
 
 ### Angle A — 逐行 diff 扫描（line-by-line diff scan）
 
@@ -46,7 +46,7 @@ severity 只标注与排序，不用于丢弃发现：排序为 `important` > `p
 ## Dispatch
 
 - 启动前根据变更风险选择并记录模式。普通模式：A / B / C / F 各一个 finder 并行，单角度最多 6 条候选；安全敏感、并发、公共 API 或大范围变更选择高风险模式：A / B / C / D / E / F 各一个 finder 并行，单角度最多 8 条候选，首轮验证后执行一次 Gap Sweep。
-- 这是插件自身的调度规则，不根据 Claude Code 内置命令记忆的 effort 档位、当前模型或 REVIEW.md 的限额偷偷更换流程。每个角度独立产出，同一行不同缺陷机制不得互相压制；没有发现时返回空列表，不凑数，也不为凑数编造 severity。
+- 这是本工作流自身的调度规则，不根据 Claude Code 内置命令记忆的 effort 档位、当前模型或 REVIEW.md 的限额偷偷更换流程。每个角度独立产出，同一行不同缺陷机制不得互相压制；没有发现时返回空列表，不凑数，也不为凑数编造 severity。
 - 去重后给每个候选分配本次审查内稳定唯一的 `candidate_id`，验证、报告与修复沿用；后续查漏只为新候选增加 ID。
 - finder 失败时只重试失败角度；verifier 的分批、漏项与恢复按 Verify 执行。重试后仍无法完成则标明审查未完成，不得当作空结果、输出"未发现缺陷"或继续 `--fix`。工具不可用时由 skill 显式转入 inline 降级，重新完成受影响范围。
 
@@ -147,7 +147,7 @@ unverified:
 `--fix` 只改变报告之后的处置，不改变审查、验证与报告本身：
 
 - 修复只发生在报告成功写入之后；finder/verifier 阶段与原始审查结论保持只读。应用前按共享范围契约核对本地版本；目标不匹配则 pending，不自动切分支或覆盖文件。
-- CONFIRMED 发现由主会话切换到受影响端的 dev 角色边界修复：从 `${CLAUDE_PLUGIN_ROOT}/agents/` 读取对应的 dev agent 规范（业务实现用 `project-dev.md`，Web Demo 资产用 `web-demo-dev.md`）作为当前角色边界（与 `t-super-run` 的主会话角色切换一致），不为此新派 subagent。
+- CONFIRMED 发现由主会话切换到受影响端的 dev 角色边界修复：从 `${T_TOOLS_ROOT}/agents/` 读取对应的 dev agent 规范（业务实现用 `project-dev.md`，Web Demo 资产用 `web-demo-dev.md`）作为当前角色边界（与 `t-super-run` 的主会话角色切换一致），不为此新派 subagent。
 - PLAUSIBLE 发现先按其 `failure_scenario` 复现或确认；能确认的视同 CONFIRMED 修复，无法确认的保留为 pending 并写明确认途径。
 - 处置覆盖全部 severity：`nit` 与 `pre_existing` 同样按上述规则修复或标记 pending，不因档位低顺延、丢弃或静默跳过。
 - 会改变预期行为的修法跳过并标记 pending；不得用弱化断言、放宽校验、改需求含义或改写 verifier 结论的方式消除发现。

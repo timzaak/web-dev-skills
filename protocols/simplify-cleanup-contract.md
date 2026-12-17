@@ -2,11 +2,11 @@
 
 t-simplify 的审查角度、finding 结构、去重/跳过/修复边界和报告结构的单一事实源。
 
-本契约只做代码质量清理，不找正确性缺陷；正确性缺陷属于 `t-review`（`${CLAUDE_PLUGIN_ROOT}/protocols/review-correctness-contract.md`）与各阶段 accept 的职责。
+本契约只做代码质量清理，不找正确性缺陷；正确性缺陷属于 `t-review`（`${T_TOOLS_ROOT}/protocols/review-correctness-contract.md`）与各阶段 accept 的职责。
 
 ## Review Angles
 
-四个角度互不重叠，每个 reviewer agent 只负责注入的一个角度。以下指引按 Claude Code 内置 `/simplify` 翻译（源版本 v2.1.232，2026-12-14 复核 npm v2.1.346 安装包，四角度、并行/inline 和 Skip Rules 核心语义无变化）。报告落盘与定向验证是插件补充；范围收集前读取 `${CLAUDE_PLUGIN_ROOT}/protocols/review-scope-contract.md`。
+四个角度互不重叠，每个 reviewer agent 只负责注入的一个角度。以下指引按 Claude Code 内置 `/simplify` 翻译（源版本 v2.1.232，2026-12-14 复核 npm v2.1.346 安装包，四角度、并行/inline 和 Skip Rules 核心语义无变化）。报告落盘与定向验证是插件补充；范围收集前读取 `${T_TOOLS_ROOT}/protocols/review-scope-contract.md`。
 
 ### Reuse（复用）
 

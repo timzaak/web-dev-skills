@@ -1,6 +1,6 @@
 # T-Tools structure
 
-T-Tools separates engineering workflow from project domains: the plugin owns reliable progression; the target project supplies concrete engineering rules.
+T-Tools separates engineering workflow from project domains: the workflow suite owns reliable progression; the target project supplies concrete engineering rules.
 
 | Location | Responsibility |
 | --- | --- |
@@ -26,6 +26,6 @@ Prechecks remain optional; post-implementation acceptance requires reviewable ev
 
 ## Domain knowledge
 
-The plugin no longer bundles production-domain guides, implementation roles or application scaffolds. Knowledge comes from actual implementation and verification. New preferences require human selection before becoming formal rules.
+The suite no longer bundles production-domain guides, implementation roles or application scaffolds. Knowledge comes from actual implementation and verification. New preferences require human selection before becoming formal rules.
 
 Skill deliverables use the [authoring guide](/guides/core/skill-authoring.md), including its testing and iteration rules. Load Web Demo/Figma resources through their respective guide entries rather than loading every guide.
