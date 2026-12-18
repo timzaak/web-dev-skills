@@ -29,10 +29,13 @@ PRD 中禁止写入以下内容：
 - 具体端点明细，如 `GET /api/...`、`POST /api/...`
 - 请求参数表、响应字段表、状态码矩阵
 - 数据库建表、迁移脚本、DDL、索引设计
+- 数据库表名、字段名、代码常量名、错误码枚举和 webhook / 事件类型的完整清单（属于接口契约，由设计或接口文档承载）
 - 实现语言的结构体、接口或代码示例
 - 足以替代技术设计或实现代码的技术细节
 - 具体代码文件路径列表或文件索引（`t-anchor` 锚点注释除外，见 `${T_TOOLS_ROOT}/protocols/doc-anchor-contract.md`：锚点是机器验证元数据，不渲染、不构成正文代码引用；草稿默认不带，回填属发布后治理）
 - 当前任务完成状态、实现进度、已完成/未完成清单
+
+可机械判定的禁止项（端点、DDL、代码块、`.ai/` 路径）由 `${T_TOOLS_ROOT}/scripts/check-prd-boundary.py` 扫描；`/t-prd-publish` 写入正式 PRD 后必须运行并通过。正式 PRD 是项目长期记忆，发布修正是覆写而非追加：以当前产品语义重写过期内容，删除不再成立的段落，不因内容历史上存在而保留。
 
 ## API 章节规范
 
@@ -89,7 +92,7 @@ Preview 不强制限定为单文件、内联 CSS/JS、无 npm/CDN/构建工具�
 
 纯后端或无用户界面的功能仍需生成 Preview，但不生成伪 UI；应使用流程图、状态图、调用方场景、能力边界矩阵或验收矩阵表达。
 
-`/t-prd` 生成或更新草稿 Preview 后，应立即打开 HTML 供人类审阅。后续沟通优先围绕 HTML Preview 进行；如果审阅中调整了功能意图、流程、状态或验收目标，必须同步修改 Markdown PRD 草稿、draft user story 和 HTML Preview。草稿通过 `/t-prd-check` 后进入 `/t-design`；如果草稿继续被修正，必须再次运行 `/t-prd-check`。实现、测试和 Demo 验收完成后，使用 `/t-prd-publish` 基于草稿、现有正式 PRD / 用户故事和实现后证据做发布总结，并修正 `docs/prd` / `docs/user-stories` 中缺失、过期或冲突的问题；完成后对应 `.ai/prd` 与 `.ai/user-stories` 草稿应删除。
+`/t-prd` 生成或更新草稿 Preview 后，应立即打开 HTML 供人类审阅。后续沟通优先围绕 HTML Preview 进行；如果审阅中调整了功能意图、流程、状态或验收目标，必须同步修改 Markdown PRD 草稿、draft user story 和 HTML Preview。草稿通过 `/t-prd-check` 后进入 `/t-design`；如果草稿继续被修正，必须再次运行 `/t-prd-check`。实现、测试和 Demo 验收完成后，使用 `/t-prd-publish` 基于草稿、现有正式 PRD / 用户故事和实现后证据做发布总结，以当前产品语义覆写过期内容，修正 `docs/prd` / `docs/user-stories` 中缺失、过期或冲突的问题，并通过边界扫描；完成后对应 `.ai/prd` 与 `.ai/user-stories` 草稿应删除。
 
 ## 与一致性检查的关系
 
