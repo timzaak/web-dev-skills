@@ -63,6 +63,7 @@ class CommentAuditTests(unittest.TestCase):
             "// 改为使用 Redis 缓存",
             "// See .ai/design/login/backend.md section 2",
             "// ==== handlers ====",
+            "// TODO clean this up eventually",
             "export const a = 1;",
             "",
         ]))
@@ -87,6 +88,9 @@ class CommentAuditTests(unittest.TestCase):
         })
         keeps = {f["signals"][0] for f in self.findings(report, category="likely-keep")}
         self.assertEqual(keeps, {"license-header", "todo", "traceability", "lint-directive"})
+        # Ownerless TODOs are not auto-kept; they fall to density review for arbitration.
+        bare_todo = self.findings(report, file="src/app.ts", category="review-candidate")
+        self.assertEqual([f["text"] for f in bare_todo], ["TODO clean this up eventually"])
         self.assertEqual(len(self.findings(report, category="doc-comment")), 2)
 
     def test_density_flagging_and_threshold_override(self) -> None:

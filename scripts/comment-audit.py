@@ -40,7 +40,7 @@ KEEP_LINT = re.compile(
     r"|rustfmt::skip|noinspection|noqa|pragma once|coverage:|cspell:)",
     re.IGNORECASE,
 )
-KEEP_TODO = re.compile(r"\b(?:TODO|FIXME)\b")
+KEEP_TODO = re.compile(r"\b(?:TODO|FIXME)\s*\(")
 KEEP_TRACE = re.compile(r"\bUS[-_]?\d+\b|\buser[- ]?stor(?:y|ies)\b", re.IGNORECASE)
 HUNK_NEW = re.compile(r"\+(\d+)(?:,\d+)? @@")
 
