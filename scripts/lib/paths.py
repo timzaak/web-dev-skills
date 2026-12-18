@@ -12,17 +12,13 @@ def _resolve_repo_root() -> Path:
     3. Walk this scripts tree upward for AGENTS.md / .git marker
     4. parents[2] relative to this file
     """
-    override = os.environ.get("CLAUDE_PROJECT_DIR")
-    if override:
-        return Path(override).expanduser().resolve()
-
     override = os.environ.get("AI_PROJECT_ROOT")
     if override:
         return Path(override).expanduser().resolve()
 
     # Detect project from current working directory (CWD).
-    # When invoked from a project directory (e.g. via Claude Code Bash tool),
-    # the CWD is the project root — not the scripts repo.
+    # When invoked from a project directory (e.g. via an AI coding tool's
+    # shell), the CWD is the project root — not the scripts repo.
     try:
         result = subprocess.run(
             ["git", "rev-parse", "--show-toplevel"],

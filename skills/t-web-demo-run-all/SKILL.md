@@ -168,7 +168,7 @@ uv run scripts/web-demo-run-all.py cluster --json <json_report>
 
 ## 质量门禁
 
-- **由主会话直接驱动循环；禁止 fork 嵌套 `claude -p` 或任何把整批吞进单一长阻塞 Bash 调用的写法。**
+- **由主会话直接驱动循环；禁止 fork 嵌套 AI CLI 子进程或任何把整批吞进单一长阻塞 Bash 调用的写法。**
 - 不允许并行执行多个测试文件，不允许使用 slow/headed 模式。
 - 所有 `Agent` 调用必须先按 `subagent-dispatch.md` 注入角色规范。
 - 必须以 `finalize` 收尾产出报告；不得由主会话覆盖整份 JSON。

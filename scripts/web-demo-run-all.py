@@ -3,7 +3,7 @@
 Discovery + reporting helper for batch Demo E2E runs.
 
 This script is intentionally side-effect-free at execution time: it does NOT
-run tests or spawn nested `claude` processes. The actual per-file loop, the
+run tests or spawn nested AI CLI processes. The actual per-file loop, the
 diagnose -> fix -> rerun repair cycle, and the demo-environment restart are
 driven by the `/t-tool t-web-demo-run-all`
 skill in the main session. Driving the batch
@@ -438,7 +438,7 @@ def cmd_block(args: argparse.Namespace) -> int:
 # Subcommand: scan / scan-record / cluster (shared-root-cause optimization)
 #
 # Like discover/checkpoint/record, these stay side-effect-free re: test
-# execution: the script never runs tests or spawns Claude. The skill
+# execution: the script never runs tests or spawns an AI CLI. The skill
 # `/t-tool t-web-demo-run-all scan` drives `web-demo-test-runner.py` via Bash and calls
 # `scan` to initialize `scan_results[]`, `scan --file ...` to record each
 # file's outcome, then `cluster` to read the failing runs' Playwright logs
@@ -953,7 +953,7 @@ def main() -> int:
 
     if not getattr(args, "command", None):
         # No subcommand: do NOT execute any batch. The old default mode spawned
-        # nested `claude -p` subprocesses and locked the parent session for up
+        # nested AI CLI subprocesses and locked the parent session for up
         # to hours. Direct batch execution must go through a Demo run-all skill.
         parser.print_help()
         print("")

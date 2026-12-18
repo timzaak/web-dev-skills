@@ -1,6 +1,6 @@
 ---
 name: t-review
-description: Review changed code for correctness bugs and CLAUDE.md rule violations with parallel read-only finders and independent 3-state verification in small batches, isolating risky or complex candidates. Findings carry a severity rank; REVIEW.md rules are honored at report time. Add specialist angles and a gap sweep for high-risk changes. Write an evidence-backed report; apply fixes only with --fix. Quality cleanup belongs to t-simplify. Accepts a PR, branch, path, or Git revision range.
+description: Review changed code for correctness bugs and AGENTS.md / CLAUDE.md rule violations with parallel read-only finders and independent 3-state verification in small batches, isolating risky or complex candidates. Findings carry a severity rank; REVIEW.md rules are honored at report time. Add specialist angles and a gap sweep for high-risk changes. Write an evidence-backed report; apply fixes only with --fix. Quality cleanup belongs to t-simplify. Accepts a PR, branch, path, or Git revision range.
 argument-hint: "[<target>（可选：PR / 分支 / 路径 / revision range）] [--fix]"
 allowed-tools:
   - Read
@@ -20,7 +20,7 @@ allowed-tools:
 
 ## 目标
 
-- 找出本次变更引入的正确性缺陷与 CLAUDE.md 规约违反：逐行扫描、删除行为审计、跨文件追踪、Conventions 四个角度并行审查，候选按 severity 分级，经独立验证后输出可复核报告。
+- 找出本次变更引入的正确性缺陷与 AGENTS.md / CLAUDE.md 规约违反：逐行扫描、删除行为审计、跨文件追踪、Conventions 四个角度并行审查，候选按 severity 分级，经独立验证后输出可复核报告。
 - 默认只报告不修复：缺陷修复属于 dev 职责（`t-super-run` 或主会话确认后执行）；传入 `--fix` 时在报告写入后按修复模式处置全部保留发现。
 - 不做质量清理——复用/简化/效率/抽象层级属于 `/t-tool t-simplify`。
 
@@ -122,7 +122,7 @@ allowed-tools:
 - src/api/users.rs:42 | A | important | CONFIRMED | 分页参数 falsy-zero 被当缺失处理 | skip=0 时整页数据被跳过
 - src/api/users.rs:118 | C | important | CONFIRMED | 调用方未适配新的 Result 返回 | orders.rs:31 直接解包 panic
 - src/domain/order.rs:60 | B | important | PLAUSIBLE | 删除的余额守卫未在别处重建 | 并发扣减可能透支，需复现确认
-- web/src/lib/format.ts:12 | F | nit | CONFIRMED | 违反根 CLAUDE.md “禁用默认导出” | CLAUDE.md:8
+- web/src/lib/format.ts:12 | F | nit | CONFIRMED | 违反根 AGENTS.md “禁用默认导出” | AGENTS.md:8
 - 已排除: src/api/users.rs:7 | A | REFUTED | 解引用前已有非空守卫（users.rs:39）
 报告: .ai/quality/review-20260815-104500.md
 ```
