@@ -60,14 +60,14 @@ allowed-tools:
 
 发布完成门禁通过后执行：
 
-1. 读取 `${T_TOOLS_ROOT}/protocols/release-notes-contract.md`，按契约起草本版本英文 notes。
+1. 读取 `${T_TOOLS_ROOT}/protocols/release-notes-contract.md`，按契约起草本版本英文 notes；起草时按 [humanizer.md](${T_TOOLS_ROOT}/skills/t-doc/references/humanizer.md)（上游 humanizer v5.0.2 逐字副本）去除 AI 味，用户指定文风和已有 release notes 的既定文风优先于它。
 2. 确定变更区间并取 commit：
    ```bash
    git tag --sort=-v:refname --merged "v<版本号>^" | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1
    git log <上一tag>..v<版本号> --oneline --no-merges
    ```
    无上一 tag（首次发布）时区间覆盖全部 commit。
-3. 草稿写入 `log/release-notes-v<版本号>.md`，全文展示给用户确认；用户提出修改时更新草稿后再次确认。
+3. 草稿写入 `log/release-notes-v<版本号>.md`，按 humanizer.md 的编辑检查流程自查后全文展示给用户确认；用户提出修改时更新草稿后再次确认。
 4. 确认后执行：
    ```bash
    gh release edit v<版本号> --notes-file log/release-notes-v<版本号>.md
