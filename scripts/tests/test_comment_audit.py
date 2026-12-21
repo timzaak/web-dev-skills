@@ -88,10 +88,14 @@ class CommentAuditTests(unittest.TestCase):
         })
         keeps = {f["signals"][0] for f in self.findings(report, category="likely-keep")}
         self.assertEqual(keeps, {"license-header", "todo", "traceability", "lint-directive"})
-        # Ownerless TODOs are not auto-kept; they fall to density review for arbitration.
+        # Ownerless TODOs are not auto-kept; doc comments always surface for arbitration.
         bare_todo = self.findings(report, file="src/app.ts", category="review-candidate")
         self.assertEqual([f["text"] for f in bare_todo], ["TODO clean this up eventually"])
-        self.assertEqual(len(self.findings(report, category="doc-comment")), 2)
+        docs = self.findings(report, file="src/lib.rs", category="review-candidate")
+        self.assertEqual(
+            [(f["text"], f["signals"]) for f in docs],
+            [("! Crate-level docs.", ["doc"]), ("Sums two values.", ["doc"])],
+        )
 
     def test_density_flagging_and_threshold_override(self) -> None:
         self.write("src/dense.ts", "\n".join([
@@ -115,11 +119,13 @@ class CommentAuditTests(unittest.TestCase):
         sparse = next(d for d in report["density"] if d["file"] == "src/sparse.ts")
         self.assertTrue(dense["flagged"])
         self.assertFalse(sparse["flagged"])
+        # Density prioritizes only: sparse files' comments still surface for arbitration.
         self.assertEqual(len(self.findings(report, file="src/dense.ts", category="review-candidate")), 3)
-        self.assertEqual(self.findings(report, file="src/sparse.ts", category="review-candidate"), [])
+        self.assertEqual(len(self.findings(report, file="src/sparse.ts", category="review-candidate")), 3)
 
         strict = self.run_audit("--density-threshold", "0.05")
-        self.assertEqual(len(self.findings(strict, file="src/sparse.ts", category="review-candidate")), 3)
+        sparse_strict = next(d for d in strict["density"] if d["file"] == "src/sparse.ts")
+        self.assertTrue(sparse_strict["flagged"])
 
     def test_existing_vs_added_scope_across_git_states(self) -> None:
         self.write("src/legacy.py", "# Blocklist per .ai/task/T-42.md\nVALUE = 1\n")
@@ -161,11 +167,56 @@ class CommentAuditTests(unittest.TestCase):
         }
         self.assertEqual(removals, {(1, "section-banner"), (8, "change-narration")})
 
-        # Structural JSDoc lines carry nothing to audit; content lines are public API docs.
-        docs = sorted(f["line"] for f in self.findings(report, file="src/client.ts", category="doc-comment"))
-        self.assertEqual(docs, [4, 7])
+        # Structural JSDoc lines carry nothing to audit; doc content always surfaces.
+        docs = {
+            (f["line"], tuple(f["signals"]))
+            for f in self.findings(report, file="src/client.ts", category="review-candidate")
+        }
+        self.assertEqual(docs, {(2, ()), (4, ("doc",)), (7, ("doc",))})
         density = next(d for d in report["density"] if d["file"] == "src/client.ts")
         self.assertEqual(density["added_comments"], 5)
+
+    def test_long_block_trace_dup_and_restates_signals(self) -> None:
+        self.write("src/guard.ts", "\n".join([
+            "// The poll runs every two seconds while the attempt is pending",
+            "// so a failed poll is the concrete signal, registered before the",
+            "// failure is injected so it cannot be missed by the waiter, and",
+            "// the waiter resolves deterministically afterwards.",
+            "export const poll = 1;",
+            "",
+        ]))
+        self.write("src/trace.ts", "\n".join([
+            "// US-900 Scene 1: the list shows seeded rows after the batch",
+            "// finishes, covering the accumulation behaviour end to end,",
+            "// including the seeded legacy row from the migration.",
+            "export const trace = 1;",
+            "// The poll runs every two seconds while the attempt is pending",
+            "// so a failed poll is the concrete signal, registered before the",
+            "export const dup = 2;",
+            "/** Whether the session may open the manage dashboard. */",
+            "export function hasDashboardViewPermission(): boolean {",
+            "  return true;",
+            "}",
+            "",
+        ]))
+        report = self.run_audit()
+
+        guard = self.findings(report, file="src/guard.ts", category="review-candidate")
+        self.assertEqual({tuple(f["signals"]) for f in guard}, {("long-block",)})
+
+        trace = {(f["line"], tuple(f["signals"]))
+                 for f in self.findings(report, file="src/trace.ts", category="review-candidate")}
+        self.assertEqual(trace, {
+            # US marker on a >2-line block no longer blanket-keeps the comment.
+            (1, ("traceability", "long-block")),
+            (2, ()),
+            (3, ()),
+            # Verbatim repeats of an earlier added comment flag as duplicates.
+            (5, ("duplicated-comment",)),
+            (6, ("duplicated-comment",)),
+            # One-line doc that just re-names its declaration.
+            (8, ("doc", "restates-declaration")),
+        })
 
 
 if __name__ == "__main__":

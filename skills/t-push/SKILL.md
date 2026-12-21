@@ -19,9 +19,9 @@ allowed-tools:
 uv run ${T_TOOLS_ROOT}/scripts/comment-audit.py
 ```
 
-脚本只读不改，从本次未提交变更输出 JSON 候选：`remove-candidate`（命中禁止条款，含变更文件内 diff 未触及的存量违规，`scope=existing`）默认删除，除非能指认"必须保留"类别；`review-candidate`（注释密度超标文件的注释）与其余 diff 新增注释一样，逐条对照"必须保留"类别，命中不了就删除。判定标准以 `${T_TOOLS_ROOT}/protocols/code-comment-contract.md` 为准，清理范围只限本次变更文件，不做全仓历史清理。
+脚本只读不改，从本次未提交变更输出 JSON 候选：`remove-candidate`（命中禁止条款，含变更文件内 diff 未触及的存量违规，`scope=existing`）默认删除，除非能指认"必须保留"类别；`likely-keep`（license、lint 指令等硬保留标记）只确认标记属实；其余全部新增注释（`review-candidate`，含文档注释与超长、重复注释）逐条指认"必须保留"类别**和它阻止的具体错误修改**，指不出的删除——"合理""有信息量"不构成保留理由，多行注释先压缩再判定，同一约束的多处重复只保留一处。判定标准以 `${T_TOOLS_ROOT}/protocols/code-comment-contract.md` 为准，清理范围只限本次变更文件，不做全仓历史清理。
 
-清理后重新查看必要的 `git diff`，逐条确认剩余的 diff 新增注释都能指认所属的保留类别（含未被脚本列出的新增注释），再总结本次变更并生成简洁 commit message。commit message 必须来自 AI 对清理后实际变更的总结，不能由脚本根据目录名自动猜测。
+清理后重跑预筛脚本，`remove-candidate` 与存量违规必须归零；再重新查看必要的 `git diff`，逐条确认剩余的 diff 新增注释都能指认所属保留类别与具体错误修改（含未被脚本列出的新增注释），然后总结本次变更并生成简洁 commit message。commit message 必须来自 AI 对清理后实际变更的总结，不能由脚本根据目录名自动猜测。
 
 然后为本次 `/t-push` 执行生成一个新的 session id（例如 `YYYYMMDD-HHMMSS` 或短 UUID），并调用脚本：
 
