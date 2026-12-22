@@ -10,7 +10,7 @@
 | 浏览器扩展与电商 | [chrome-extension](project-profiles/chrome-extension/index.md) | Chrome 浏览器扩展角色、指南、协议与 Demo 验收 skill |
 | 浏览器扩展与电商 | [shopify](project-profiles/shopify/index.md) | Shopify 角色、开发/质量指南与初始化/设计模板 |
 | Agent 扩展 | [pi-agent](project-profiles/pi-agent/index.md) | pi extension、skill、prompt/theme、package 工作流模板 |
-| 游戏 | [web-game](project-profiles/web-game/index.md) | 浏览器游戏在当前通用运行时上的 PRD、设计、测试指南，游戏专项验收协议与 `t-init` 的 `game` 域 |
+| 游戏 | [web-game](project-profiles/web-game/index.md) | Phaser 4 + Vite + TypeScript 浏览器游戏前端模板：工程基线、PRD、设计、测试指南，分档验收协议与 `t-init` 的 `game` 域 |
 
 导出工具：`${T_TOOLS_ROOT}/scripts/export-template.py`。从本仓库根目录运行：
 

@@ -1,4 +1,4 @@
-# 浏览器游戏项目接入
+# Phaser 游戏项目接入
 
 在游戏项目中运行 `t-init`、更新其验证入口，或回答“这个游戏项目怎样使用 t-tools”时读取。本指南只写游戏项目的差异：通用接入卫生见 ${CLAUDE_PLUGIN_ROOT}/guides/core/environment-and-testing-guide.md，映射配置的结构、写入步骤与校验命令见 ${CLAUDE_PLUGIN_ROOT}/skills/t-init/references/project-config-template.md 与 ${CLAUDE_PLUGIN_ROOT}/protocols/project-routing-contract.md。
 
@@ -6,9 +6,9 @@
 
 先读目标项目 AGENTS.md、依赖清单与锁文件、构建配置、真实脚本和 CI，记录：
 
-- 引擎与锁定版本：例如依赖清单中的 `phaser`、`pixi.js`、`three`；自研 Canvas/WebGL 项目记录渲染入口。版本写入 `scripts/index.md` 的前置条件。本模板不绑定引擎，也不预设任何引擎 API；引擎行为以项目锁定版本的官方文档为准，不凭记忆假设。
-- 真实入口：启动与构建命令、游戏页面地址、存档位置（所用存储与键名）、已有测试命令。缺失的记为缺口，不生成虚构命令。
-- 交付面：浏览器游戏通常声明 `supported_phases: ["implementation"]`；需要用可玩故事做演示验收时带 `--web-demo`，并在末尾追加 `"web-demo"`。存在独立服务端（账号、排行榜、云存档）时按实际交付面另列阶段。
+- 引擎与锁定版本：依赖清单中的 `phaser`。本模板面向 **Phaser 4 + Vite + TypeScript**（工程基线见 ${CLAUDE_PLUGIN_ROOT}/guides/game/tech-stack.md）；项目锁定 Phaser 3 或其他引擎（`pixi.js`、`three`、自研 Canvas/WebGL）时照常接入，但须在收尾报告中说明模板的 v4 条目需按锁定版本文档核对后采用。版本写入 `scripts/index.md` 的前置条件。
+- 构建与真实入口：Vite 配置（`vite.config.ts`）、启动/构建/预览命令、游戏页面地址、存档位置（所用存储与键名）、已有测试命令。缺失的记为缺口，不生成虚构命令。
+- 交付面：浏览器游戏前端通常声明 `supported_phases: ["implementation"]`；需要用可玩故事做演示验收时带 `--web-demo`，并在末尾追加 `"web-demo"`。存在独立游戏服务端时按实际交付面另列阶段（后端形态未定时先不拆）。
 
 ## 2. 写入映射
 
@@ -17,6 +17,7 @@
 ```json
 "game": [
   { "path": "source:guides/game/initialization.md", "when": "接入游戏项目或更新其验证入口时" },
+  { "path": "source:guides/game/tech-stack.md", "when": "搭建、评审或改造游戏前端工程前" },
   { "path": "source:guides/game/prd.md", "when": "写游戏功能的 PRD 或用户故事前" },
   { "path": "source:guides/game/design.md", "when": "设计或实现游戏功能前" },
   { "path": "source:guides/game/testing.md", "when": "规划游戏测试或编写、运行游戏 Demo 前" }
@@ -25,7 +26,7 @@
 
 `protocols` 下同名的 `game` 分组写入 `source:protocols/game-acceptance-contract.md`（执行游戏功能或游戏 Demo 的独立验收前）。写入后运行 `uv run ${CLAUDE_PLUGIN_ROOT}/scripts/resolve-project-config.py --project . --check`，要求 `status: "ok"`。
 
-四份指南的分工：`${CLAUDE_PLUGIN_ROOT}/guides/game/prd.md` 负责游戏 PRD 与用户故事，`${CLAUDE_PLUGIN_ROOT}/guides/game/design.md` 负责设计中的可验证性约束，`${CLAUDE_PLUGIN_ROOT}/guides/game/testing.md` 负责测试与 Demo 的写法；本指南只负责接入。
+五份指南的分工：`${CLAUDE_PLUGIN_ROOT}/guides/game/tech-stack.md` 负责工程基线（引擎版本、目录、场景与构建），`${CLAUDE_PLUGIN_ROOT}/guides/game/prd.md` 负责游戏 PRD 与用户故事，`${CLAUDE_PLUGIN_ROOT}/guides/game/design.md` 负责设计中的可验证性约束，`${CLAUDE_PLUGIN_ROOT}/guides/game/testing.md` 负责测试与 Demo 的写法；本指南只负责接入。
 
 ## 3. 让后续角色找得到
 
@@ -47,6 +48,6 @@
 
 ## 5. 收尾报告
 
-在 `t-init` 常规报告之外单列：引擎与锁定版本、`supported_phases`、已写入的 `game` 条目、AGENTS.md 指引是否已增补、状态接口是否存在、未取得的验证入口。
+在 `t-init` 常规报告之外单列：引擎与锁定版本（v4 或其他）、构建工具、`supported_phases`、已写入的 `game` 条目、AGENTS.md 指引是否已增补、状态接口是否存在、未取得的验证入口。
 
 玩法、手感、关卡与类型等设计知识不在本模板范围。项目选用外部 skill 合集时，其内容属于项目资产，经用户确认后才成为执行约束。

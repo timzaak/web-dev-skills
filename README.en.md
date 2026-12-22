@@ -81,7 +81,7 @@ Need preset stack roles and practices? Export a standalone plugin from [template
 - **Client & Mini-program:** [miniapp](templates/project-profiles/miniapp/index.md)
 - **Browser Extension & Commerce:** [chrome-extension](templates/project-profiles/chrome-extension/index.md), [shopify](templates/project-profiles/shopify/index.md)
 - **Agent Extension:** [pi-agent](templates/project-profiles/pi-agent/index.md)
-- **Games:** [web-game](templates/project-profiles/web-game/index.md), PRD, design and testing guides plus an acceptance contract for browser games (Canvas/WebGL) on the current generic runtime
+- **Games:** [web-game](templates/project-profiles/web-game/index.md), a Phaser 4 + Vite + TypeScript browser game frontend template: tech-stack baseline, PRD, design and testing guides plus tiered acceptance gates (game backend template pending)
 
 ```bash
 python scripts/export-template.py list
