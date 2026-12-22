@@ -4,7 +4,9 @@
 Read-only. Emits a JSON candidate list; deletion decisions stay with the AI
 per protocols/code-comment-contract.md. Every added comment that hits no hard
 keep marker surfaces as review-candidate (long, duplicated and doc comments
-included) — density only prioritizes, it never gates visibility.
+included) — density only prioritizes, it never gates visibility. Summary and
+density counts always describe the full audit; --categories and --summary only
+trim what gets printed.
 """
 import argparse
 import json
@@ -25,6 +27,7 @@ BLOCK_EXTS = {".css", ".scss", ".less"}
 JS_EXTS = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"}
 SOURCE_EXTS = SLASH_LINE_EXTS | HASH_LINE_EXTS | BLOCK_EXTS
 MIN_DENSITY_COMMENTS = 3
+CATEGORIES = ("remove-candidate", "review-candidate", "likely-keep")
 
 WORKFLOW_REF = re.compile(r"\.ai/(?:design|task|user-stories)")
 NARRATION = re.compile(
@@ -337,12 +340,32 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--density-threshold", type=float, default=0.2,
                         help="Flag files whose added-comment/added-code ratio reaches this value.")
+    parser.add_argument("--categories", default=None,
+                        help="Only emit findings in these categories (comma-separated:"
+                             " remove-candidate, review-candidate, likely-keep).")
+    parser.add_argument("--summary", action="store_true",
+                        help="Only emit the summary counts, not findings or density.")
     args = parser.parse_args(argv)
+
+    categories = None
+    if args.categories is not None:
+        requested = [item.strip() for item in args.categories.split(",") if item.strip()]
+        unknown = [item for item in requested if item not in CATEGORIES]
+        if not requested or unknown:
+            print(f"comment-audit: invalid --categories '{args.categories}';"
+                  f" allowed: {', '.join(CATEGORIES)}", file=sys.stderr)
+            return 2
+        categories = requested
+
     try:
         report = audit(args.density_threshold)
     except RuntimeError as error:
         print(f"comment-audit: {error}", file=sys.stderr)
         return 1
+    if categories is not None:
+        report["findings"] = [finding for finding in report["findings"] if finding["category"] in categories]
+    if args.summary:
+        report = {"summary": report["summary"]}
     print(json.dumps(report, ensure_ascii=False, indent=1))
     return 0
 

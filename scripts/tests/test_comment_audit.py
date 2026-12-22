@@ -7,7 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
@@ -217,6 +217,39 @@ class CommentAuditTests(unittest.TestCase):
             # One-line doc that just re-names its declaration.
             (8, ("doc", "restates-declaration")),
         })
+
+    def test_categories_filter_findings_but_not_summary_counts(self) -> None:
+        self.write("src/mixed.ts", "\n".join([
+            "// US-142 keeps this traceable",
+            "// ---- section banner ----",
+            "export const tracked = 1;",
+            "// The poll runs every two seconds while the attempt is pending",
+            "export const poll = 2;",
+            "",
+        ]))
+        filtered = self.run_audit("--categories", "remove-candidate")
+        self.assertEqual(
+            {(f["category"], f["signals"][0]) for f in filtered["findings"]},
+            {("remove-candidate", "section-banner")},
+        )
+        # Summary and density still describe the full audit, not the filter.
+        full = self.run_audit()
+        self.assertEqual(filtered["summary"], full["summary"])
+        self.assertEqual(filtered["density"], full["density"])
+
+    def test_summary_only_output_drops_findings_and_density(self) -> None:
+        self.write("src/app.ts", "// ---- banner ----\nexport const a = 1;\n")
+        report = self.run_audit("--summary")
+        self.assertEqual(set(report), {"summary"})
+        self.assertEqual(report["summary"]["remove_candidates"], 1)
+
+    def test_unknown_category_is_rejected(self) -> None:
+        self.write("src/app.ts", "export const a = 1;\n")
+        output, errors = io.StringIO(), io.StringIO()
+        with redirect_stdout(output), redirect_stderr(errors):
+            code = audit.main(["--categories", "bogus"])
+        self.assertEqual(code, 2)
+        self.assertIn("invalid --categories", errors.getvalue())
 
 
 if __name__ == "__main__":

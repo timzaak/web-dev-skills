@@ -21,12 +21,12 @@ uv run ${T_TOOLS_ROOT}/scripts/comment-audit.py
 
 脚本只读不改，从本次未提交变更输出 JSON 候选：`remove-candidate`（命中禁止条款，含变更文件内 diff 未触及的存量违规，`scope=existing`）默认删除，除非能指认"必须保留"类别；`likely-keep`（license、lint 指令等硬保留标记）只确认标记属实；其余全部新增注释（`review-candidate`，含文档注释与超长、重复注释）逐条指认"必须保留"类别**和它阻止的具体错误修改**，指不出的删除——"合理""有信息量"不构成保留理由，多行注释先压缩再判定，同一约束的多处重复只保留一处。判定标准以 `${T_TOOLS_ROOT}/protocols/code-comment-contract.md` 为准，清理范围只限本次变更文件，不做全仓历史清理。
 
-清理后重跑预筛脚本，`remove-candidate` 与存量违规必须归零；再重新查看必要的 `git diff`，逐条确认剩余的 diff 新增注释都能指认所属保留类别与具体错误修改（含未被脚本列出的新增注释），然后总结本次变更并生成简洁 commit message。commit message 必须来自 AI 对清理后实际变更的总结，不能由脚本根据目录名自动猜测。
+清理后重跑预筛脚本（`uv run ${T_TOOLS_ROOT}/scripts/comment-audit.py --categories remove-candidate --summary`），`summary` 的 `remove_candidates` 与 `existing_violations` 必须归零；再重新查看必要的 `git diff`，逐条确认剩余的 diff 新增注释都能指认所属保留类别与具体错误修改（含未被脚本列出的新增注释），然后总结本次变更并生成简洁 commit message。commit message 必须来自 AI 对清理后实际变更的总结，不能由脚本根据目录名自动猜测。
 
 然后为本次 `/t-push` 执行生成一个新的 session id（例如 `YYYYMMDD-HHMMSS` 或短 UUID），并按 Script Entry Rules 选择脚本入口调用：
 
 ```bash
-# 项目根存在 scripts/push.py 时用项目入口（同 CLI 契约：-m/--message、--ci-session、--force-checks）：
+# 项目根存在 scripts/push.py 时用项目入口（同 CLI 契约：-m/--message、--ci-session、--force-checks、--verbose）：
 uv run scripts/push.py --ci-session "<本次 t-push session id>" --message "<AI 生成的 commit message>"
 
 # 项目未提供 scripts/push.py 时才回退套件脚本：
@@ -38,6 +38,8 @@ uv run ${T_TOOLS_ROOT}/scripts/push.py --ci-session "<本次 t-push session id>"
 session 规则只说一次：同一次 `/t-push` 执行内（含 CI 失败后 AI 修复重跑与中断恢复）复用同一 session id；新的 `/t-push` 执行必须生成新 session id，避免复用上一次的区域通过缓存。`--force-checks` 忽略当前 session 的 CI 缓存。
 
 脚本负责：检测 项目与 Demo 变更范围并为受影响区域并发运行本地 CI（区域 CI 内容见 CI Rules）；按 session 在系统临时目录记录每个区域通过 CI 时的 diff 指纹（按仓库区分键，不写入 `.git/` 或工作区），重跑时已通过且 diff 未变的区域直接跳过；CI 全部通过后执行 `git add -A`、`git commit` 和推送目标分支。无 diff 时仍核对并补推现有 commit。未提交变更需要 `--message`。
+
+CI 输出默认精简且具指引性：每步日志写入系统临时目录 `t-tools-push-ci/<repo>-<session>.logs/`，控制台每步只打一行状态（含日志路径）；失败时脚本直接打印失败步骤的日志尾部与路径，前台运行即可，不需要后台化或手动 tail 日志（`--verbose` 输出全量）。
 
 ## Commit Message 规范
 

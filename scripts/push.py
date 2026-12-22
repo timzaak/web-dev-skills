@@ -3,6 +3,8 @@ import argparse
 import hashlib
 import json
 import os
+import re
+import subprocess
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -86,6 +88,45 @@ def save_ci_cache(session: str, cache: dict[str, dict[str, str]]) -> None:
     path = ci_cache_path(session)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(cache, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+ANSI_ESCAPE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
+STEP_LOG_TAIL_LINES = 40
+
+
+def ci_log_dir(session: str) -> Path:
+    # Same per-repo temp layout as the CI cache; step logs never enter .git or the worktree.
+    repo_key = hashlib.sha256(str(REPO_ROOT).encode("utf-8")).hexdigest()[:12]
+    return Path(tempfile.gettempdir()) / "t-tools-push-ci" / f"{repo_key}-{session}.logs"
+
+
+def sanitize_step_name(name: str) -> str:
+    return re.sub(r"[^A-Za-z0-9._-]+", "-", name).strip("-") or "step"
+
+
+def strip_ansi(text: str) -> str:
+    return ANSI_ESCAPE.sub("", text)
+
+
+def run_logged(command: list[str], cwd: Path, log_path: Path) -> int:
+    # Full child output goes to the step log; the console keeps one line per step.
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    with log_path.open("w", encoding="utf-8", errors="replace") as handle:
+        result = subprocess.run(command, cwd=str(cwd), stdout=handle, stderr=subprocess.STDOUT)
+    return result.returncode
+
+
+def step_failure_message(step: Step, returncode: int, log_path: Path) -> str:
+    # Fix-loop guidance: error summary, full log path, and its tail.
+    message = f"{step.name} failed with exit code {returncode}. Log: {log_path}"
+    try:
+        lines = strip_ansi(log_path.read_text(encoding="utf-8", errors="replace")).splitlines()
+    except OSError:
+        return message
+    if lines:
+        tail = lines[-STEP_LOG_TAIL_LINES:]
+        message += f"\n--- last {len(tail)} log lines ---\n" + "\n".join(tail)
+    return message
 
 
 def normalize_ci_session(session: str) -> str:
@@ -174,16 +215,26 @@ def demo_steps() -> list[Step]:
     return steps
 
 
-def run_steps(area: str, steps: list[Step]) -> None:
-    for step in steps:
+def run_steps(area: str, steps: list[Step], *, verbose: bool = False, log_dir: Path | None = None) -> None:
+    if not verbose and log_dir is None:
+        raise RuntimeError("Quiet run_steps requires a step log directory.")
+
+    for index, step in enumerate(steps, start=1):
         rel_cwd = step.cwd.relative_to(REPO_ROOT)
-        print(f"[{area}] Running {step.name}: {' '.join(step.command)} (cwd: {rel_cwd})", flush=True)
-        result = run_cmd(step.command, cwd=step.cwd)
-        if result.returncode != 0:
-            raise RuntimeError(f"{step.name} failed with exit code {result.returncode}.")
+        if verbose:
+            print(f"[{area}] Running {step.name}: {' '.join(step.command)} (cwd: {rel_cwd})", flush=True)
+            result = run_cmd(step.command, cwd=step.cwd)
+            if result.returncode != 0:
+                raise RuntimeError(f"{step.name} failed with exit code {result.returncode}.")
+            continue
+        log_path = log_dir / f"{area}-{index:02d}-{sanitize_step_name(step.name)}.log"
+        print(f"[{area}] Running {step.name} (log: {log_path})", flush=True)
+        returncode = run_logged(step.command, step.cwd, log_path)
+        if returncode != 0:
+            raise RuntimeError(step_failure_message(step, returncode, log_path))
 
 
-def run_ci(areas: set[str], *, ci_session: str, force_checks: bool = False, files: list[str] | None = None) -> None:
+def run_ci(areas: set[str], *, ci_session: str, force_checks: bool = False, files: list[str] | None = None, verbose: bool = False) -> None:
     builders = {
         "project": project_steps,
         "demo": demo_steps,
@@ -207,9 +258,10 @@ def run_ci(areas: set[str], *, ci_session: str, force_checks: bool = False, file
 
     failures: list[str] = []
     passed: list[str] = []
+    log_dir = ci_log_dir(ci_session)
     with ThreadPoolExecutor(max_workers=len(selected)) as executor:
         future_to_area = {
-            executor.submit(run_steps, area, steps): area
+            executor.submit(run_steps, area, steps, verbose=verbose, log_dir=log_dir): area
             for area, steps in selected.items()
         }
         for future in as_completed(future_to_area):
@@ -340,6 +392,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("-m", "--message", help="Commit message summarized by the AI from the actual git changes.")
     parser.add_argument("--ci-session", required=True, help="Fresh id for this t-push execution; reuse only for its retries.")
     parser.add_argument("--force-checks", action="store_true", help="Ignore cached successful area checks and rerun selected local CI.")
+    parser.add_argument("--verbose", action="store_true", help="Stream full child CI output to the console instead of per-step logs.")
     args = parser.parse_args(argv)
 
     try:
@@ -368,7 +421,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"CI session: {ci_session}")
         print(f"Commit message: {message}")
 
-        run_ci(areas, ci_session=ci_session, force_checks=args.force_checks, files=files)
+        run_ci(areas, ci_session=ci_session, force_checks=args.force_checks, files=files, verbose=args.verbose)
         commit_hash = stage_commit_push(message)
         print(f"Changes committed and pushed: {commit_hash}")
         return 0

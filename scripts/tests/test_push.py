@@ -213,11 +213,63 @@ class ProjectAreaTests(unittest.TestCase):
         self.assertEqual(push.area_pathspecs("project"), push.area_pathspecs("demo"))
 
     def test_failed_project_ci_stops_execution(self):
-        script = self.root / "scripts/ci.py"
+        script = self.root / "scripts" / "ci.py"
         script.parent.mkdir()
         script.write_text("raise SystemExit(3)\n", encoding="utf-8")
         with self.assertRaisesRegex(RuntimeError, "exit code 3"):
-            push.run_steps("project", push.project_steps())
+            push.run_steps("project", push.project_steps(), log_dir=self.root / "logs")
+
+
+class QuietStepLogTests(unittest.TestCase):
+    """Console keeps one line per step; full child output lives in step logs."""
+
+    def setUp(self) -> None:
+        temporary = tempfile.TemporaryDirectory(prefix="t-tools-push-quiet-")
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name) / "work"
+        self.root.mkdir()
+        self.log_dir = Path(temporary.name) / "logs"
+        self.addCleanup(patch.stopall)
+        patch.object(push, "REPO_ROOT", self.root).start()
+
+    def step(self, name: str, code: str) -> push.Step:
+        return push.Step(name=name, command=[sys.executable, "-c", code], cwd=self.root)
+
+    def test_quiet_step_writes_full_output_to_log_and_one_console_line(self) -> None:
+        step = self.step("Clippy check", "print('full child output')\nraise SystemExit(0)")
+        output = io.StringIO()
+        with redirect_stdout(output):
+            push.run_steps("project", [step], log_dir=self.log_dir)
+
+        log_path = self.log_dir / "project-01-Clippy-check.log"
+        self.assertIn("full child output", log_path.read_text(encoding="utf-8"))
+        self.assertIn(f"[project] Running Clippy check (log: {log_path})", output.getvalue())
+        self.assertNotIn("full child output", output.getvalue())
+
+    def test_quiet_failure_message_carries_log_tail_and_path(self) -> None:
+        step = self.step("Clippy check", "print('boom marker line')\nraise SystemExit(3)")
+        with redirect_stdout(io.StringIO()):
+            with self.assertRaises(RuntimeError) as context:
+                push.run_steps("project", [step], log_dir=self.log_dir)
+
+        message = str(context.exception)
+        log_path = self.log_dir / "project-01-Clippy-check.log"
+        self.assertIn("Clippy check failed with exit code 3", message)
+        self.assertIn(f"Log: {log_path}", message)
+        self.assertIn("boom marker line", message)
+
+    def test_verbose_passthrough_writes_no_step_logs(self) -> None:
+        step = self.step("Clippy check", "print('passthrough marker')")
+        output = io.StringIO()
+        with redirect_stdout(output):
+            push.run_steps("project", [step], verbose=True)
+
+        self.assertIn("(cwd:", output.getvalue())
+        self.assertFalse(self.log_dir.exists())
+
+    def test_quiet_without_log_dir_is_rejected(self) -> None:
+        with self.assertRaisesRegex(RuntimeError, "log directory"):
+            push.run_steps("project", [])
 
 
 if __name__ == "__main__":
