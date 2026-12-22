@@ -37,7 +37,7 @@
 | `core` | 恒选 | `source:guides/core/quality.md`（开发、测试与验收前读质量基线）、`source:guides/core/environment-and-testing-guide.md`（环境分层与测试策略确认前）；若项目存在 `.agents/skills/` 或 `.claude/skills/`，补充 `source:guides/core/skill-authoring.md`（新增或修改项目 skill 前） |
 | `product` | 存在 `docs/prd/`、`docs/user-stories/` 或 `.ai/prd/` | `source:guides/product/prd.md`（写 PRD 前）、`source:guides/product/user-story.md`（写用户故事前）、`source:guides/product/prd-governance.md`（需求转正或治理前） |
 | `web-demo` | 存在 `demo/` 或 Playwright 配置/依赖，或本次带 `--web-demo` | `source:guides/web-demo/e2e-testing.md`（Demo 测试框架与运行前）、`source:guides/web-demo/authoring.md`（编写 Demo 故事前）、`source:guides/web-demo/quality.md`（Demo 验收前）、`source:guides/web-demo/maintenance.md`（维护已有 Demo 前）、`source:guides/web-demo/demo-debugging.md`（Demo 失败排查前） |
-| `game` | 依赖含 `phaser`，或用户说明为浏览器游戏项目 | `source:guides/game/initialization.md`（接入游戏项目或更新验证入口时）、`source:guides/game/tech-stack.md`（搭建、评审或改造游戏前端工程前）、`source:guides/game/prd.md`（写游戏功能 PRD 或用户故事前）、`source:guides/game/design.md`（设计或实现游戏功能前）、`source:guides/game/testing.md`（规划游戏测试或编写运行 Demo 前） |
+| `game` | 依赖含 `phaser`，或用户说明为浏览器游戏项目 | `source:guides/game/initialization.md`（接入游戏项目或更新验证入口时）、`source:guides/game/tech-stack.md`（搭建、评审或改造游戏前端工程前）、`source:guides/game/prd.md`（写游戏功能 PRD 或用户故事前）、`source:guides/game/design.md`（设计或实现游戏功能前）、`source:guides/game/testing.md`（规划游戏测试或编写运行 Demo 前）、`source:guides/game/methodology/numerical-design.md`（做数值、经济、成长曲线或付费留存结构设计前） |
 
 选定 `game` 域时，接入步骤与各指南的读取时机以 `${CLAUDE_PLUGIN_ROOT}/guides/game/initialization.md` 为准。
 

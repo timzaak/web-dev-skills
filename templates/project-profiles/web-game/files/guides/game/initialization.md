@@ -20,13 +20,14 @@
   { "path": "source:guides/game/tech-stack.md", "when": "搭建、评审或改造游戏前端工程前" },
   { "path": "source:guides/game/prd.md", "when": "写游戏功能的 PRD 或用户故事前" },
   { "path": "source:guides/game/design.md", "when": "设计或实现游戏功能前" },
-  { "path": "source:guides/game/testing.md", "when": "规划游戏测试或编写、运行游戏 Demo 前" }
+  { "path": "source:guides/game/testing.md", "when": "规划游戏测试或编写、运行游戏 Demo 前" },
+  { "path": "source:guides/game/methodology/numerical-design.md", "when": "做数值、经济、成长曲线或付费留存结构设计前" }
 ]
 ```
 
 `protocols` 下同名的 `game` 分组写入 `source:protocols/game-acceptance-contract.md`（执行游戏功能或游戏 Demo 的独立验收前）。写入后运行 `uv run ${CLAUDE_PLUGIN_ROOT}/scripts/resolve-project-config.py --project . --check`，要求 `status: "ok"`。
 
-五份指南的分工：`${CLAUDE_PLUGIN_ROOT}/guides/game/tech-stack.md` 负责工程基线（引擎版本、目录、场景与构建），`${CLAUDE_PLUGIN_ROOT}/guides/game/prd.md` 负责游戏 PRD 与用户故事，`${CLAUDE_PLUGIN_ROOT}/guides/game/design.md` 负责设计中的可验证性约束，`${CLAUDE_PLUGIN_ROOT}/guides/game/testing.md` 负责测试与 Demo 的写法；本指南只负责接入。
+六份指南的分工：`${CLAUDE_PLUGIN_ROOT}/guides/game/tech-stack.md` 负责工程基线（引擎版本、目录、场景与构建），`${CLAUDE_PLUGIN_ROOT}/guides/game/prd.md` 负责游戏 PRD 与用户故事，`${CLAUDE_PLUGIN_ROOT}/guides/game/design.md` 负责设计中的可验证性约束，`${CLAUDE_PLUGIN_ROOT}/guides/game/testing.md` 负责测试与 Demo 的写法，`${CLAUDE_PLUGIN_ROOT}/guides/game/methodology/` 是设计方法论的专门目录（数值、经济等理论工具，条目见其 index.md）；本指南只负责接入。
 
 ## 3. 让后续角色找得到
 
@@ -53,4 +54,4 @@
 
 在 `t-init` 常规报告之外单列：引擎与锁定版本（v4 或其他）、构建工具、`supported_phases`、已写入的 `game` 条目、AGENTS.md 指引是否已增补、状态接口是否存在、未取得的验证入口。
 
-玩法、手感、关卡与类型等设计知识不在本模板范围。项目选用外部 skill 合集时，其内容属于项目资产，经用户确认后才成为执行约束。
+玩法创意、手感与关卡布局等一次性的设计决策不在本模板范围；跨项目复用的设计方法论集中在 `${CLAUDE_PLUGIN_ROOT}/guides/game/methodology/`。项目选用外部 skill 合集时，其内容属于项目资产，经用户确认后才成为执行约束。

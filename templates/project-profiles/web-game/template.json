@@ -8,6 +8,8 @@
   "source_paths": [
     "guides/game/design.md",
     "guides/game/initialization.md",
+    "guides/game/methodology/index.md",
+    "guides/game/methodology/numerical-design.md",
     "guides/game/prd.md",
     "guides/game/tech-stack.md",
     "guides/game/testing.md",

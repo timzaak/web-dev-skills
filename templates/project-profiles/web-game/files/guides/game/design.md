@@ -30,3 +30,7 @@
 ## 性能预算
 
 写明目标设备类别、预算（帧时间、内存、首屏可玩时间）和测量方式（构建类型、场景、时长、统计口径）。没有测量方式的预算不作为验收目标；预算是产品约束，来自 PRD。Phaser 4 为 WebGL2-only，目标设备类别须覆盖最低支持 WebGL2 的环境。
+
+## 数值与经济设计
+
+涉及数值公式、成长曲线、经济或付费留存结构的设计，先读 ${CLAUDE_PLUGIN_ROOT}/guides/game/methodology/numerical-design.md（排队论、韦伯定律、心流锯齿、蒙特卡洛闭环四件套及其落地断言模板）；理论工具目录见 ${CLAUDE_PLUGIN_ROOT}/guides/game/methodology/index.md。

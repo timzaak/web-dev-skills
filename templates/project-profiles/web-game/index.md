@@ -1,6 +1,6 @@
 # Phaser 浏览器游戏前端模板
 
-把 **Phaser 4 + Vite + TypeScript** 浏览器游戏前端接到当前通用运行时上：在通用工作流之外补充游戏项目的工程基线（引擎版本、目录、场景分层、资源加载）、游戏需求的 PRD 写法、可测试的游戏设计约束、游戏测试与 Demo 写法、分档的游戏验收门禁，以及 `t-init` 映射表中的 `game` 域。不含玩法、手感、关卡设计知识，不新增 agent、skill 或 phase；引擎 API 以项目锁定版本的官方文档为准。
+把 **Phaser 4 + Vite + TypeScript** 浏览器游戏前端接到当前通用运行时上：在通用工作流之外补充游戏项目的工程基线（引擎版本、目录、场景分层、资源加载）、游戏需求的 PRD 写法、可测试的游戏设计约束、游戏测试与 Demo 写法、分档的游戏验收门禁、游戏设计方法论专目录（数值、经济等理论工具），以及 `t-init` 映射表中的 `game` 域。不含玩法创意、手感与关卡布局等一次性设计决策，不新增 agent、skill 或 phase；引擎 API 以项目锁定版本的官方文档为准。
 
 来源分支：`main`；固定提交：`f40fd2dbed3812d7159f93f81e12a44b3c5b19f1`（清理 figma-assets 与 flutter、含 web-demo 主干修复与 Phaser 4 重构运行时的提交）。导出结果是该提交的通用运行时加上 `files/` 叠加层，因此与当前主分支的 `implementation`、`web-demo` 阶段和状态契约同源。来源文件清单见 [template.json](template.json)，原始内容在 `files/`。
 
@@ -27,7 +27,7 @@
 
 ## 与历史模板的差异
 
-- `files/` 不来自 `v1` 或 `pi`：除 `project-config-template.md` 是在通用版本上增加 `game` 域之外，其余都是固定提交中不存在的新文件。`python scripts/template-drift.py web-game` 因此显示 `added`（含新增的 `tech-stack.md`）、`modified`（`project-config-template.md`）；推进基线提交时只需人工保留该文件的差异。
+- `files/` 不来自 `v1` 或 `pi`：除 `project-config-template.md` 是在通用版本上增加 `game` 域之外，其余都是固定提交中不存在的新文件（含 `guides/game/` 五份指南与 `methodology/` 方法论目录）。`python scripts/template-drift.py web-game` 因此显示 `added`、`modified`（`project-config-template.md`）各若干；推进基线提交时只需人工保留该文件的差异。
 - 未设置 `exclude_paths`：基线的 README（中英文）、`protocols/runtime-boundaries.md`、`skills/t-harvest` 与 `skills/t-how` 都链接到 `templates/`，裁掉会让导出目录出现死链。导出目录里的 `templates/` 是基线快照，不含 `.git`，不能从中再次导出。
 - 通用主目录没有改动：主分支的 `protocols/`、`skills/`、`agents/` 不加载本模板的任何内容。
 
@@ -44,6 +44,11 @@
 - [guides/game/prd.md](files/guides/game/prd.md)
 - [guides/game/design.md](files/guides/game/design.md)
 - [guides/game/testing.md](files/guides/game/testing.md)
+
+### 设计方法论（guides/game/methodology/）
+
+- [guides/game/methodology/index.md](files/guides/game/methodology/index.md)
+- [guides/game/methodology/numerical-design.md](files/guides/game/methodology/numerical-design.md) — 数值设计理论工具箱（排队论 · 韦伯定律 · 心流锯齿 · 蒙特卡洛闭环）
 
 ### protocols
 
