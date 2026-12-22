@@ -1,8 +1,10 @@
 # Sub-Agent Dispatch Contract
 
+**子代理（Subagent）**：由主会话派发、职责单一的从属代理。本协议定义其派发流程、角色注入与输出契约。
+
 ## Dispatch
 
-调用 `Agent` 前：
+**角色注入（Role Injection）**：把角色规范全文置于子代理 prompt 首段。调用 `Agent` 前按以下步骤执行：
 
 1. 确定 `subagent_type`。
 2. Read `${T_TOOLS_ROOT}/agents/` 下与 `subagent_type` 同名的 `.md` 文件全文。

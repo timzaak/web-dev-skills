@@ -18,7 +18,7 @@ Preview 是临时验证产物，不纳入版本控制。每次运行时重新生
 
 ## Source of Truth
 
-- Markdown 文档是当前 Preview 的结构化真相源。
+- Markdown 文档是当前 Preview 的结构化事实源（Source of Truth）。
 - HTML Preview 是从 Markdown 文档派生的可视化审阅视图。
 - HTML Preview 不允许引入源文档未声明的新需求、规则或约束。
 - 如果 Preview 为了演示流程使用示例数据，必须显式标注"示例数据，不是接口契约"。
@@ -33,7 +33,7 @@ HTML Preview 不再强制限定为单文件、内联 CSS/JS、无 npm/CDN/构建
 - Preview 主入口仍写入 `.ai/preview/` 下。
 - 如果使用外部资源、构建工具、npm 包、CDN 或第三方图形库，必须在 Preview 可见区域标注依赖来源、用途和打开/运行方式。
 - 如果生成辅助文件，必须写入 `.ai/preview/` 下与主 HTML 同名或同目录的资源目录，不得写入目标项目源码。
-- 不引用目标项目源码中的 应用组件作为 Preview 的运行依赖；目标项目已有 UI 只可作为入口或约束说明，不作为 Preview 主体复刻。
+- 不引用目标项目源码中的应用组件作为 Preview 的运行依赖；目标项目已有 UI 只可作为入口或约束说明，不作为 Preview 主体复刻。
 - 不要求所有 Preview 都能直接双击打开；如果需要本地服务或构建步骤，必须报告可复现命令。
 
 ### Visualization Dependencies
@@ -74,7 +74,7 @@ HTML Preview 不再强制限定为单文件、内联 CSS/JS、无 npm/CDN/构建
 规则：
 
 - `open_result` 结构：`{status: opened | open-command-executed | failed, verification, command, evidence}`；`status=opened` 仅当 `verification` 为 `verified-tab` 或 `verified-render`。
-- 浏览器工具可用性核对：主会话已连接 MCP 不代表 subagent 可用。执行前核对当前角色实际可调用的工具；缺失时降级到脚本级别并在 `evidence` 中说明缺口，不得用 Bash 伪装浏览器验证。
+- 浏览器工具可用性核对：主会话已连接 MCP 不代表 subagent 可用。执行前核对当前角色实际可调用的工具；缺失时降级到脚本级别并在 `evidence` 中说明缺口，不得以 Bash 命令伪造浏览器验证。
 - `verified-render` 的 console 检查同时是最小渲染自检：发现 Mermaid/CDN 等资源加载失败时，如实报告主视觉降级为 fallback，不得宣称渲染正常。
 - `verified-render` 打开的页面留给用户查看，不得关闭页面或标签。
 - 打开失败时保留已生成的 Preview 文件，如实报告命令与错误。
@@ -83,7 +83,7 @@ HTML Preview 不再强制限定为单文件、内联 CSS/JS、无 npm/CDN/构建
 
 优先 `verified-render`：当前角色有 `chrome-devtools` 浏览器工具时，`new_page` 打开 `file://<绝对路径>`，`take_screenshot` 留证，`list_console_messages` 检查资源加载失败。
 
-无 MCP 时运行脚本（收编三平台打开命令；macOS 用 Chrome 打开并尽力读回 tab URL，读回失败降级为 `verified-command`）：
+无 MCP 时运行脚本（封装三平台打开命令；macOS 用 Chrome 打开并尽力读回 tab URL，读回失败降级为 `verified-command`）：
 
 ```bash
 python ${T_TOOLS_ROOT}/scripts/open-preview.py <preview-path> --json
@@ -119,7 +119,7 @@ Preview 不是 Markdown 的 HTML 复写，而是面向人类快速判断的解�
 
 首屏主信息按文档的审阅任务分治，不是所有文档都"结论先行"：
 
-- **Decision / Tech Research（判断类）**：结论先行，首屏给结论、置信度、致命假设与风险。
+- **Decision / Tech Research（判断类）**：结论先行，首屏给结论、置信度、最高风险假设与风险。
 - **Task（执行/恢复类）**：首屏给 Current Progress（当前 phase/slot 进度）+ Blocking（阻塞门禁）+ Next Action（下一步命令），让执行者一眼定位"现在干什么、卡在哪"，而非一句话结论。这三段对应 Endsley 情境感知三层：Perception（当前到哪）→ Comprehension（卡在哪/为何阻塞）→ Projection（下一步干什么），也是 operational dashboard「status at a glance」的惯例。
 - **PRD（完整性审查类）**：不要结论先行 + 折叠细节。用强视觉层级（明确标题与区块）诱发 layer-cake 扫描以覆盖完整性；边界态、异常态、权限覆盖等完整性要点必须上提到注意项区域且禁止折叠，避免读者走 F-pattern 漏审。
 - **Design / Generic**：首屏给主变化或核心答案，细节折叠。
@@ -144,13 +144,13 @@ Preview 不是 Markdown 的 HTML 复写，而是面向人类快速判断的解�
 
 ### 决策关键内容必须可见
 
-kill criteria、阻塞门禁、边界态等**决定结论**的要点不得折叠进 `<details>`——折叠等于藏起 kill switch。`check_critical_content_visible` 按 doc type 校验：PRD（异常/空态/权限）、Decision（杀死/致命/不可逆）、Task（阻塞/门禁）。仅当某要点「全文仅出现在 `<details>` 内」才记违规（有可见副本即放行）。
+kill criteria、阻塞门禁、边界态等**决定结论**的要点不得折叠进 `<details>`。`check_critical_content_visible` 按 doc type 校验：PRD（异常/空态/权限）、Decision（杀死/致命/不可逆）、Task（阻塞/门禁）。仅当某要点「全文仅出现在 `<details>` 内」才记违规（有可见副本即放行）。
 
-禁止生成流水账式 Preview：连续卡片、长列表、按 Markdown 标题逐段复制、没有主视觉的表格堆叠，都不算合格 Preview。这类形态制造 *extraneous cognitive load*（Sweller 认知负荷理论）：读者把心智花在「拼接散落卡片」上而非理解内容，因此必须用主视觉把关系一次性外化。
+禁止按 Markdown 原文逐段复制的清单式 Preview：连续卡片、长列表、按标题逐段复制、没有主视觉的表格堆叠都不合格。此类形态制造 *extraneous cognitive load*（Sweller 认知负荷理论），必须以主视觉把关系一次性外化。
 
 ## Expression Library
 
-HTML Preview 的主视觉必须按语义选择表达方式，不能默认堆卡片。`.card` 只用于局部说明；连续 3 个以上 card 视为不合格。
+HTML Preview 的主视觉必须按语义选择表达方式，不得默认使用卡片布局。`.card` 只用于局部说明；连续 3 个以上 card 视为不合格。
 
 可选表达形态：
 
@@ -187,11 +187,11 @@ HTML Preview 的主视觉必须按语义选择表达方式，不能默认堆卡�
 - 位置：最重要的信息固定在首屏顶部或左上。
 - 大小与孤立：只有结论、阻塞、主变化可以放大。多个状态信号并列时，**有且仅有一个**最优先信号用 `data-rank="dominant"` 标记并放大（Von Restorff 孤立效应：唯一突出的元素才被记住；等权多信号互相抵消，无一成为真正的阻塞；亦即 Mayer 信号原理所依）。`check_attention_dominance` 校验 Attention 区 bad/warn ≥ 2 时有且仅有一个 dominant。
 - 颜色：只表达状态，不做装饰（Tufte 数据墨水比：最大化承载信息的墨水，最小化装饰墨水）。红色表示阻塞或高风险，黄色表示验证动作，绿色表示已满足，灰色表示背景信息。
-- 颜色冗余：状态色不得是唯一编码手段。红/黄/绿必须同时配**内联**文字标签或图标（如 ✓/⚠/✗），满足无障碍（WCAG 1.4.1 Use of Color）。图标必须内联在元素文本里，不得仅靠 CSS `::before` 注入——后者机械检查与部分读屏不可见，等于没有冗余。
+- 颜色冗余：状态色不得是唯一编码手段。红/黄/绿必须同时配**内联**文字标签或图标（如 ✓/⚠/✗），满足无障碍（WCAG 1.4.1 Use of Color）。图标必须内联在元素文本里，不得仅靠 CSS `::before` 注入——后者对机械检查与部分读屏不可见，不构成有效冗余。
 - 对比度：正文与背景对比度 ≥ 4.5:1（WCAG 1.4.3 AA）。`check_contrast` 校验 `:root` 调色板的正文/次要正文配对——防止修改设计令牌引入低对比度配色。
 - 空间邻近：标签须紧贴其描述对象（Mayer 空间邻近原理），例如 DAG 节点内联标注而非另设图例，避免读者在「图例↔图形」间反复对位。
 - 编码通道：需做大小判断的信号（风险、优先级、进度）必须用位置或长度编码，颜色和面积只能做辅助语义，不得单独承担判断（依据 Cleveland & McGill 1984 图形感知精度排序：位置（共同刻度）> 长度 > 方向/角度 > 面积 > 体积/曲度 > 饱和度 > 色相）。
-- 前注意加工：颜色、位置、长度是前注意属性（Treisman），<200ms 并行感知。这解释了「颜色快但不精确」：色相能瞬间吸引注意，却无法可靠传递量级，故只能做状态提示，不能做大小判断。
+- 前注意加工：颜色、位置、长度是前注意属性（Treisman），<200ms 并行感知。色相能快速吸引注意，但无法可靠传递量级，故只能做状态提示，不能做大小判断。
 - 分组：同一 phase、slot、模块、风险类别或验收域必须放在共同区域中（Gestalt 共同区域）。
 - 连线：只表达依赖、迁移、调用、状态流转或 handoff，不用作装饰。
 - 细节：能折叠的细节不要挤占首屏。
@@ -211,7 +211,7 @@ HTML Preview 的主视觉必须按语义选择表达方式，不能默认堆卡�
 
 **section 与 3-block 骨架的映射**：通用模板 `preview-template.html` 是「重点（PrimaryVisual）/ 结构（Map）/ 细节（Details）」三块骨架。上表每个文档类型的”推荐 section”是该类型应在结构区及其下展开的内容块，不要求页面逐字出现这些标题——agent 在 3-block 骨架内用对应组件（`change-map`、`dag`、`lane`、`matrix`、`signal`、`details` 分组等）表达这些内容。PRD 走 `prd-preview-contract.md` 的固定结构，不套用 3-block 骨架。
 
-不得为了套模板而制造源文档没有的内容。模板中的占位 section 如果源文档没有对应信息，生成时应删除或标注为”无”，不要编造。
+不得为了套模板而制造源文档没有的内容。模板中的占位 section 如果源文档没有对应信息，生成时应删除或标注为「无」，不得编造。
 
 ## Determinism Rules
 
@@ -241,7 +241,7 @@ Preview 使用固定结构：
 - 首屏一眼可读：结论先行型 hero 标题长度、task 的 Current/Blocking/Next 三锚点齐备且未折叠。
 - 主视觉非 card 化：Decision / Tech Research / Design / Task / Generic 必须有真正 graph/matrix/timeline 等主视觉；连续或主导性的 card 布局失败。
 - 孤立信号（Von Restorff）：Attention 区多信号时有且仅有一个 `dominant`。
-- 决策关键内容可见：kill criteria/阻塞门禁/边界态不得仅藏在 `<details>` 内。
+- 决策关键内容可见：kill criteria/阻塞门禁/边界态不得仅出现在 `<details>` 内。
 
 PRD 专用检查项见 `${T_TOOLS_ROOT}/protocols/prd-preview-contract.md`。
 

@@ -15,11 +15,11 @@
 
 ## Clarification Gate
 
-影响范围、业务规则、权限、公共契约、数据、兼容、验收或测试策略的缺口，先按 `${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md` 查账本；仍需用户回答时由 skill 提问，回答前不把问题写为假设或风险继续。needs_user_answer 不计入缺陷分，未清空不允许进入执行。
+影响范围、业务规则、权限、公共契约、数据、兼容、验收或测试策略的缺口，先按 `${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md` 查决策日志；仍需用户回答时由 skill 提问，回答前不把问题写为假设或风险继续。needs_user_answer 不计入缺陷分，未清空不允许进入执行。
 
 ## Detailed Checks
 
-- 按 `${T_TOOLS_ROOT}/protocols/requirement-source-contract.md` 核对草稿与发布基线；纯技术方案只能在不改变业务/产品/流程/验收目标时仅引用技术预研。
+- 按 `${T_TOOLS_ROOT}/protocols/requirement-source-contract.md` 核对需求草稿与发布基线（Draft vs. Published Baseline）；纯技术方案只能在不改变业务/产品/流程/验收目标时仅引用技术可行性调研（Technical Feasibility Study）。
 - 主文档与实际模块设计完整；模块来自真实项目，§4.2 路径明确。
 - 当前入口与 MODIFY/DELETE 路径真实存在，CREATE 有合法父目录和命名依据；新 skill 目录按结构检查例外处理。
 - 关键模块有责任边界、实现入口、异常路径和兼容策略；公共契约唯一，生产者与消费者一致。
@@ -43,4 +43,4 @@ P2：可压缩重复、非关键表述或导航改进，不阻塞。
 
 - PASS：总分至少 90，无 P0/P1，needs_user_answer=0，确定性扫描通过。
 - CONDITIONAL PASS：总分至少 75，无 P0 与阻塞实施的 P1，needs_user_answer=0，扫描通过；列出已知非阻塞改进。
-- 其余情况 FAIL；不得只凭总分越过硬门禁。该结论属于可选检查，不代替后续 accept。
+- 其余情况 FAIL；不得仅凭总分满足硬门禁。该结论属于可选检查，不代替后续 accept。

@@ -22,7 +22,7 @@
 
 `status` 与 `change_scope` 必填。`change_scope` 的键覆盖当前项目生效的 `supported_phases`（按 `task-phase-execution` 解析，`-` 替换为 `_`），每项为布尔值且仅将实际受影响范围标为 true；文件列表说明具体模块。
 
-修复或补测调用必须返回 tests_to_run，其条目按 `${T_TOOLS_ROOT}/protocols/tests-to-run-contract.md`；无法给出可靠补测时明确原因。可选添加 validation_results、tests_written 等证据索引，不复制日志全文。
+修复或补充验证调用必须返回 tests_to_run，其条目按 `${T_TOOLS_ROOT}/protocols/tests-to-run-contract.md`；无法给出可靠补充验证时明确原因。可选添加 validation_results、tests_written 等证据索引，不复制日志全文。
 
 失败仍使用相同 envelope，status=failed，并增加 error：severity（P0/P1/P2/P3）、type、message、location、details、suggested_fix、blocked_by。部分完成使用 partial，不能作为下游成功依据。
 

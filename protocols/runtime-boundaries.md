@@ -12,7 +12,7 @@
 | 目标项目 `.ai/` | 当前工作流的草稿、状态、质量报告、预览产物与原始证据 |
 | 目标项目 `scripts/` | 环境、测试和 Demo 的本地执行入口 |
 | 目标项目 skill 目录（`.claude/skills/`、`.agents/skills/` 等按项目运行时） | 项目级 AI 能力资产，由 `t-skill`（默认写入 `.agents/skills/`）或 skill 交付 task 写入 |
-| 目标项目 `.agents/t-tools.json` | `t-init` 写入的极简项目映射配置（提交进 Git），声明项目实际交付阶段（`supported_phases`）、按话题/阶段映射 `guides` 与 `protocols` 及项目本地覆写/追加，只引用单一事实源不复制正文 |
+| 目标项目 `.agents/t-tools.json` | `t-init` 写入的极简项目映射配置（提交进 Git），声明项目实际交付阶段（`supported_phases`）、按话题/阶段映射 `guides` 与 `protocols` 及项目本地覆写/追加，只引用单一事实源（Source of Truth）不复制正文 |
 | 目标项目 `.agents/t-tools-source.json` | 本机 t-tools 源路径记录，可同时承载其他工具的本机配置键；gitignore，不提交 |
 | `${T_TOOLS_ROOT}/protocols/` | 跨 skill 和 agent 的共享契约 |
 | `${T_TOOLS_ROOT}/guides/` | 通用工程指南，以及引擎无关的游戏 Demo（集成测试/试玩）实践 |
@@ -20,7 +20,7 @@
 | `${T_TOOLS_ROOT}/agents/` | subagent 角色边界和执行职责 |
 | `${T_TOOLS_ROOT}/templates/project-profiles/` | 显式选择后导出的领域源模板，不自动加载到当前运行时 |
 
-源仓库资源不是目标项目的业务事实来源。目标项目可以在不破坏共享契约的前提下覆盖通用默认规范。
+源仓库资源不是目标项目的业务事实源。目标项目可以在不破坏共享契约的前提下覆盖通用默认规范。
 
 ## Resolution Rules
 
@@ -32,7 +32,7 @@
 - 目标项目存在 `.agents/t-tools.json` 时，按 `${T_TOOLS_ROOT}/protocols/project-routing-contract.md` 解析本项目声明的 `supported_phases` 及应读取的 `guides` 与 `protocols`（含本地覆写/追加）；不存在 `.agents/t-tools.json` 时，`guides`/`protocols` 回退到 `${T_TOOLS_ROOT}/...` 引用，但 `supported_phases` **不设默认值**，进入阶段规划或执行前必须通过 `t-init` 或 `.agents/t-tools.json` 显式声明。双文件边界、源解析顺序、协议保护边界与幂等冲突规则见该协议；源工作树验证由 `${T_TOOLS_ROOT}/scripts/resolve-ttools-source.py` 提供，配置校验与解析由 `${T_TOOLS_ROOT}/scripts/resolve-project-config.py` 提供。
 - 不同来源冲突时不得静默覆盖；应报告冲突、涉及的来源以及继续执行需要采用的规则。
 
-PRD、用户故事和技术预研的正式来源与候选来源边界见 `${T_TOOLS_ROOT}/protocols/requirement-source-contract.md`。跨阶段已确认决策、已解决问题和延期问题写入目标项目 `.ai/decision-log/`，结构与门禁见 `${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md`。
+PRD、用户故事和技术可行性调研的正式来源与候选来源边界见 `${T_TOOLS_ROOT}/protocols/requirement-source-contract.md`。跨阶段已确认决策、已解决问题和延期问题写入目标项目 `.ai/decision-log/`，结构与门禁见 `${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md`。
 
 ## Optional Template Runtime
 

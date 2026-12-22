@@ -1,6 +1,6 @@
 # Demo 选择器与 Page Object 编写规范
 
-**定位**：本文件是 Demo/E2E 选择器策略与 Page Object Model (POM) 的唯一主规范。
+**定位**：本文件是 Demo/E2E 选择器（Selector / Locator）策略与页面对象模型（Page Object Model，POM）的唯一主规范。
 **适用对象**：game-demo-dev、project-dev、测试维护人员。
 **边界**：本规范约束 DOM 交互面。项目声明了非 DOM 观察通道（如画布游戏的状态接口）时，无 DOM 交互面的断言走该通道，选择器策略仅适用于其中的 DOM 界面（HUD、菜单等）。
 
@@ -26,7 +26,7 @@
 | 4 | `getByText` | 临时或低风险场景 | 注意国际化与歧义 |
 | 5 | `locator(css/xpath)` | 上述都不可用时 | 限制作用域并在代码旁说明原因 |
 
-AVOID：依赖样式类名（如 `.btn-primary`）、深层 DOM 路径（如 `div > div:nth-child(2)`）、全局无约束文本匹配，以及将 `sonner`、toast、Snackbar 等自动消失提示作为主判断条件或唯一验收依据。
+AVOID：依赖样式类名（如 `.btn-primary`）、深层 DOM 路径（如 `div > div:nth-child(2)`）、全局无约束文本匹配，以及将 `sonner`、toast、Snackbar 等瞬时提示（Transient Notification）作为主判断条件或唯一验收依据。
 
 ### 与 `data-testid` 协同及回退链
 
@@ -44,7 +44,7 @@ export const SELECTORS = {
 }
 ```
 
-## 3. Page Object Model (POM) 规范
+## 3. 页面对象模型（Page Object Model，POM）规范
 
 ### 文件结构与职责划分
 
@@ -59,8 +59,8 @@ demo/e2e/
 ```
 
 - `BasePage`：通用能力（导航、通用等待、通用断言）。
-- `XxxPage`（文件 `xxx-page.ts`）：页面级业务操作与页面级断言；元素定位器优先私有方法/字段，优先使用 `selectors.ts` 常量，对外暴露高层业务方法而非底层点击/填写碎方法。
-- 测试文件：组织用户故事流程，不散落硬编码 CSS 选择器。前端结构变更时优先改选择器层/POM 层，不直接改业务流程断言。
+- `XxxPage`（文件 `xxx-page.ts`）：页面级业务操作与页面级断言；元素选择器优先私有方法/字段，优先使用 `selectors.ts` 常量，对外暴露高层业务方法，不暴露底层点击/输入原子操作。
+- 测试文件：组织用户故事流程，不散布硬编码 CSS 选择器。前端结构变更时优先修改选择器层/POM 层，不直接修改业务流程断言。
 
 ### 数据类型与最小实现模板
 
@@ -143,14 +143,14 @@ test('user flow', async ({ page }) => {
 
 ### 实现边界（AVOID）
 
-- 不在 Page Object 中塞入跨页面业务编排（交给测试层）。
+- 不在 Page Object 中实现跨页面业务编排（由测试层承担）。
 - 不把一次性断言或临时调试逻辑固化到公共页面类。
 - 不在测试层直接依赖页面内部 DOM 结构细节。
-- 不使用 `waitForTimeout` 代替断言自动等待；不靠瞬时 toast/sonner 作为主验收断言。
+- 不使用 `waitForTimeout` 代替断言自动等待（Auto-waiting）；不以瞬时提示（toast/sonner）作为主验收断言。
 
 ## 4. 质量检查清单
 
 - [ ] 关键步骤优先语义化选择器，复杂元素提供稳定 testid 后备，回退链不超过 2 层
 - [ ] 共享选择器集中维护在 `selectors.ts`，无类名/深层 DOM 依赖
-- [ ] 复杂场景已使用 POM，页面类暴露高层业务方法、私有方法隐藏细节，通用逻辑沉淀到 `BasePage`
+- [ ] 复杂场景已使用 POM，页面类暴露高层业务方法、私有方法隐藏细节，通用逻辑归入 `BasePage`
 - [ ] 使用自动等待断言，不用固定 sleep；主验收断言落在持久状态或稳定结果上

@@ -1,6 +1,6 @@
 ---
 name: t-simplify
-description: Review the changed code for reuse, simplification, efficiency, and altitude issues with 4 parallel read-only reviewers, then apply the fixes directly. The default scope is the upstream range plus uncommitted changes; a PR / branch / file target replaces it. Quality cleanup only, not bug hunting.
+description: Review the changed code for reuse, simplification, efficiency, and altitude issues with 4 parallel read-only reviewers, then apply behavior-preserving fixes directly. Use after implementation and before push, on the default changed-code scope or a PR / branch / file target. Quality cleanup only; correctness defects belong to t-review.
 argument-hint: "[<target>（可选：PR / 分支 / 路径 / revision range）]"
 allowed-tools:
   - Read
@@ -12,7 +12,7 @@ allowed-tools:
   - Agent
 ---
 
-# 变更代码清理
+# 行为保持清理（Behavior-preserving Cleanup）
 
 `t-simplify → 4 个清理审查 agent 并行 → 直接应用修复`
 
@@ -20,9 +20,11 @@ allowed-tools:
 
 ## 目标
 
-- 提升本次变更代码的质量，不是找 bug：从复用、简化、效率、抽象层级四个角度审查并直接修复。
-- 不找正确性缺陷——那是 `/t-tool t-review` 与各阶段 accept 的职责。
-- 修复保持行为不变：改变预期行为的修法一律跳过。
+**行为保持清理（Behavior-preserving Cleanup）**：不改变外部行为的复用、简化、效率与抽象层级修复。
+
+- 对本次变更代码执行行为保持清理：从复用、简化、效率、抽象层级四个角度审查并直接应用修复。
+- 不检测正确性缺陷——正确性审查属于 `/t-tool t-review` 与各阶段 accept 的职责。
+- 修复保持行为不变：会改变预期行为的修法一律跳过。
 
 ## 使用方式
 
@@ -60,7 +62,7 @@ allowed-tools:
 1. 等待全部 4 个 agent 完成，按契约去重：指向同一行或同一机制的发现合并。
 2. 按共享范围契约核对本地文件与受审版本，再直接修复剩余发现；每条修复前按 `${T_TOOLS_ROOT}/protocols/simplify-cleanup-contract.md` 的 Skip Rules 判断是否跳过。
 3. 修复后运行能覆盖所改文件的最小定向验证（编译/类型检查/相关测试）；验证失败时回退该条修复并记为跳过。
-4. 按契约把报告写入 `.ai/quality/simplify-[YYYYMMDD-HHMMSS].md`，并以简要总结收尾：修了什么、跳了什么（含原因），或确认代码已干净。
+4. 按契约把报告写入 `.ai/quality/simplify-[YYYYMMDD-HHMMSS].md`，并以简要总结收尾：已修复项、跳过项（含原因），或确认代码已干净。
 
 ## Inline 降级
 
@@ -76,13 +78,13 @@ allowed-tools:
 | `AGENT_UNAVAILABLE` | Agent tool 不可用 | 已切换为单遍 inline 审查 | 无需恢复；报告会如实声明 |
 | `DIFF_TOO_LARGE` | 变更规模超出单次可审查范围 | 变更过大，建议缩小范围 | 按文件分批运行，或先提交部分变更 |
 
-## Forbidden
+## 禁止事项（Prohibitions）
 
-- 找正确性 bug、提出会改变预期行为的修复。
+- 检测正确性缺陷；提出会改变预期行为的修复。
 - 修复需要明显超出本次审查 diff 的改动（共享 helper 新建除外，见契约 Skip Rules）。
 - reviewer sub agent 修改代码或文档。
 - 跳过任何审查角度，或串行分批启动本应并行的 4 个 reviewer。
-- 把 inline 降级审查冒充 4-agent 并行审查写入报告。
+- 在报告中把 inline 降级审查记为 4-agent 并行审查。
 
 ## 示例
 

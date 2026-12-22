@@ -7,7 +7,7 @@
 
 ## 1. 相关用户故事
 
-> 详细故事与验收标准请查看 `docs/user-stories/` 或 `.ai/user-stories/` 中对应文档。`.ai/user-stories` 为发布前候选来源。
+> 详细故事与验收标准见 `docs/user-stories/` 或 `.ai/user-stories/` 对应文档；`.ai/user-stories` 为发布前候选需求来源。
 
 ### 1.1 相关故事
 - `[US-XXX-001]` [标题]，优先级 [P0/P1/P2]，来源 `docs/user-stories/...` 或 `.ai/user-stories/...`

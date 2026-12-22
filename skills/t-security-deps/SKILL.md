@@ -9,7 +9,7 @@ allowed-tools:
   - Write
 ---
 
-# 依赖 CVE 扫描与修复方案
+# 依赖 CVE 扫描与修复方案（Dependency CVE Scan and Remediation Plan）
 
 `前置校验 → security-deps-scan.py 容器化 Trivy 扫描 → 修复方案报告（全程只读）`
 
@@ -17,7 +17,9 @@ allowed-tools:
 
 ## 目标与边界
 
-- 确认依赖中已知 CVE（Trivy 支持的 npm/yarn/pnpm/bun、cargo、Maven/Gradle、go、pip 等），按严重度与生态归类，证据取自扫描 JSON。
+**软件成分分析（Software Composition Analysis，SCA）**：扫描依赖清单中的已知漏洞；区别于扫描源码的 SAST。
+
+- 以 SCA 确认依赖中已知 CVE（Trivy 支持的 npm/yarn/pnpm/bun、cargo、Maven/Gradle、go、pip 等），按严重度与生态归类，证据取自扫描 JSON。
 - 报告写入 `.ai/quality/security-deps-[YYYYMMDD-HHMMSS].md`；不修改依赖清单、锁文件或任何项目文件。升级由用户确认方案后另行执行，升级后重跑本命令复核。
 
 ## 扫描执行
@@ -31,11 +33,11 @@ uv run ${T_TOOLS_ROOT}/scripts/security-deps-scan.py scan <target> --json \
 ```
 
 3. JSON 关键字段：`status`（passed/failed/error）、`manifests[].{path,ecosystem}`、`vulnerabilities[].{id,severity,package,installed,fixed,ecosystem,manifest,url}`、`by_severity`、`findings[].{code,message}`。`fixed` 为 null 表示上游暂无修复版本。
-4. 退出码：`0` 通过；`2` 有漏洞（正常产出，继续写报告）；`1` 执行失败（看 findings）。目标目录只读挂载，脚本不执行项目内代码；首跑下载漏洞库较慢，缓存后秒级。
+4. 退出码：`0` 通过；`2` 有漏洞（正常产出，继续写报告）；`1` 执行失败（详见 findings）。目标目录只读挂载，脚本不执行项目内代码；首跑下载漏洞库较慢，缓存后为秒级。
 
 ## 修复方案规则
 
-1. 有 `fixed`：给最小安全版本和该生态升级命令（npm 系 `npm|pnpm|yarn install <pkg>@<fixed>`；cargo `cargo update -p <pkg> --precise <fixed>`；Maven/Gradle 改版本属性或 BOM）；传递依赖无法直接指定时给 lockfile override 并标注是兜底。多分支 `fixed`（如 `2.8.11, 2.9.4`）取当前线最小安全版本，禁止降级；当前线无修复时推荐最近有修复的线并按跨 major 处理；约束式（如 `>=4.17.19`）给最小满足的具体版本。
+1. 有 `fixed`：给最小安全版本和该生态升级命令（npm 系 `npm|pnpm|yarn install <pkg>@<fixed>`；cargo `cargo update -p <pkg> --precise <fixed>`；Maven/Gradle 改版本属性或 BOM）；传递依赖无法直接指定时给 lockfile override 并标注为回退手段。多分支 `fixed`（如 `2.8.11, 2.9.4`）取当前线最小安全版本，禁止降级；当前线无修复时推荐最近有修复的线并按跨 major 处理；约束式（如 `>=4.17.19`）给最小满足的具体版本。
 2. `fixed` 为 null：标记"暂无修复版本"，只给缓解建议（评估暴露面、关注公告、必要时替换依赖），不得编造升级目标。
 3. 跨 major 标注破坏性变更风险；lockstep 对等依赖（如 `react`/`react-dom`、同一 BOM 内组件）成组升级。
 4. CRITICAL 优先于 HIGH，再按生态分组；低于阈值的不逐条展开，报告注明阈值。
@@ -67,7 +69,7 @@ uv run ${T_TOOLS_ROOT}/scripts/security-deps-scan.py scan <target> --json \
 | `SCAN_FAILED` | Trivy 非零退出或输出不可解析 | 扫描执行失败（附 stderr 摘要） | 按 stderr 修复环境后重跑；不得换镜像版本静默重试 |
 | `REPORT_WRITE_FAILED` | 报告写入失败 | 报告写入失败 | 保留扫描 JSON，恢复可写后从报告写入重试 |
 
-## Forbidden
+## 禁止事项（Prohibitions）
 
 - 修改依赖清单、锁文件或任何项目文件；在容器内执行目标项目代码或包管理器。
 - 把 `fixed` 为 null 的漏洞写成"升级即可解决"，或补写扫描结果中不存在的 CVE。

@@ -4,7 +4,7 @@
 
 本节是阶段名称、启用条件和角色映射的唯一来源；解析参数、生成计划、恢复状态前读取。
 
-`supported_phases` 按目标项目实际情况确定，不同项目拥有不同的交付阶段集合，不提供默认阶段集：
+**交付阶段（Delivery Phase）**：按交付面划分的工作流阶段。`supported_phases` 按目标项目实际情况确定，不同项目拥有不同的交付阶段集合，不提供默认阶段集：
 
 - 必须从目标项目 `.agents/t-tools.json` 的 `supported_phases` 字段读取（契约见 `${T_TOOLS_ROOT}/protocols/project-routing-contract.md`，由 `t-init` 按项目结构写入或由团队按需维护），数组顺序即该项目的默认阶段顺序。例如：纯单机客户端可为 `["client"]`，含集成测试/试玩验收可为 `["client", "demo"]`，客户端/服务端分离项目可按实际交付面声明（如 `["client", "server", "demo"]`、`["server", "client", "demo"]` 等）。
 - 当目标项目不存在 `.agents/t-tools.json` 或未声明 `supported_phases` 时，必须停止，提示先运行 `t-init` 或在 `.agents/t-tools.json` 中声明 `supported_phases` 后再执行。
@@ -28,7 +28,7 @@
 
 ## Design Inputs
 
-规划或恢复时读取 `.ai/design/<feature>.md`；从主文档 §4.2 的实际路径读取适用模块设计，不按 phase 名猜文件名。跨模块依赖从主文档 §4.3 声明的唯一契约源读取。模块名称和边界来自目标项目，不预置领域集合。
+规划或恢复时读取 `.ai/design/<feature>.md`；从主文档 §4.2 的实际路径读取适用模块设计，不按 phase 名推测文件名。跨模块依赖从主文档 §4.3 声明的唯一契约源读取。模块名称和边界来自目标项目，不预置领域集合。
 
 ## Skill Deliverables
 
@@ -60,7 +60,7 @@
 - manifest 必须覆盖 `.state.json` 中当前 slot 的全部 item，且每个 item 只能出现一次；顺序缺失或不一致时终止执行。
 - 选择顺序中的第一个 `pending` 或 `failed` item；后续 item 不得越过它提前执行。
 - `completed` 或 `skipped` item 直接越过，不重复执行；不存在的可选 test slot 不参与扫描。
-- 除上述一次性启动归一化外，`/t-run` 在调度单个 item 前不更新状态；中断恢复时重新选择顺序中的第一个 `pending` 或 `failed` item。
+- 除上述一次性启动归一化外，`/t-run` 在调度单个 item 前不更新状态；断点恢复（Resume from Checkpoint）时重新选择顺序中的第一个 `pending` 或 `failed` item。
 
 ## Agent Context
 
@@ -80,7 +80,7 @@ accept 额外提供 `${T_TOOLS_ROOT}/protocols/acceptance-contract.md`、原始�
 
 ## Item Contract
 
-每个 item 必须能让 `/t-run` 单独恢复执行，并包含：
+任务按**工作分解结构（Work Breakdown Structure，WBS，即 `phase → slot → item`）**组织。**工作单元（Work Item）**：工作分解结构的叶节点，可独立分派、执行与验收，即本协议中的 item。**任务清单（Task Manifest）**：按执行顺序排列的任务导航表，即 slot manifest。每个 item 必须能让 `/t-run` 单独恢复执行，并包含：
 
 - `id`: 稳定 ID，例如 `IM-D01`, `IM-T01`, `IM-A01`, `WD-D01`, `PI-D01`
 - `title`
@@ -98,40 +98,40 @@ item 正文只使用以下章节：
 规划原则：
 
 - 单个 item 应能由一个 agent 在一次可独立验收的执行中完成。
-- item 默认承载一个可独立交付的责任闭环；同一业务能力、接口能力、页面主流程、组件族或测试资产闭环内的强耦合改动应优先合并。
+- item 默认承载一个可独立交付的**责任闭环（Responsibility Closure）**：可独立交付、独立验证、失败可归因的最小工作范围；同一业务能力、接口能力、页面主流程、组件族或测试资产闭环内的强耦合改动应优先合并。
 - 技术层、文件类型或实现步骤只能作为辅助线索；拆分必须让每个 item 都能独立验证，并降低失败归因成本。
-- 不合并弱相关、验证命令不同或失败归因会互相污染的主交付物。
+- 不合并弱相关、验证命令不同或失败归因会相互混淆的主交付物。
 - 测试编写与运行按下方 Test Execution Consolidation 选择合并或集中执行；不为一次小范围验证强制增加 item。
 - 选择测试时先写出要防止的可观察回归与现有覆盖缺口，按目标项目已确认策略选择测试层次、框架和验证入口；策略缺失且影响规划时先由用户裁决。涉及并发竞态、重试幂等、锁、复杂状态机或解析器时，优先结合 `${T_TOOLS_ROOT}/guides/core/quality.md` 规划属性测试或状态穷举验证。不为覆盖率数字或重复路径生成测试，没有增量测试价值时不生成 test slot。
-- 不把大范围跨模块重构、多个页面域或多个完整用户故事塞进同一 item。
+- 不把大范围跨模块重构、多个页面域或多个完整用户故事合并进同一 item。
 - validation 必须来自目标项目实际脚本、package 名或配置。
 
 ## Refactor And Legacy Cleanup
 
-当设计文档或用户要求大范围重构、替换旧架构、迁移旧模块、移除旧接口/状态/字段，且没有真实外部兼容约束时，`/t-task` 必须按“先清理旧实现，再重写目标结构”规划任务。
+当设计文档或用户要求大范围重构、替换旧架构、迁移旧模块、移除旧接口/状态/字段，且没有真实兼容性约束时，`/t-task` 必须按“先清理旧实现，再重写目标结构”规划任务。**遗留清理（Legacy Cleanup）**：在重写前先移除被替代的旧实现、入口与引用。
 
-真实兼容约束只来自 PRD、设计文档、外部 API 契约、数据保留、跨版本部署或用户显式要求；“先共存以后再删”不是兼容理由。
+**兼容性约束（Compatibility Constraint）**：由外部契约、数据保留或跨版本部署强制要求的保留项，只来自 PRD、设计文档、外部 API 契约、数据保留、跨版本部署或用户显式要求；临时共存、延后删除的安排不构成兼容性约束。
 
-此类任务至少包含一张旧代码清理清单，作为独立 item 或写入相关 item 的 `## Handoff`。清单必须覆盖：
+此类任务至少包含一张遗留清理清单，作为独立 item 或写入相关 item 的 `## Handoff`。清单必须覆盖：
 
 - 待迁移或删除的旧代码、入口、配置、测试、文档引用和数据结构。
 - 删除边界：必须删除项，以及因真实兼容约束暂时保留项。
 - 执行顺序：先删旧实现和旧引用，再改写或新增代码。
 - 残留检查：用 `rg` 或项目等价工具搜索旧路径、旧符号、旧接口和旧状态名。
 
-禁止在无真实兼容要求时新增 adapter、bridge、fallback、alias、deprecated wrapper、双路径分支或双写逻辑；也不得只新增新实现而不删除被替代的旧入口、旧测试和旧文档引用。
+禁止在无真实兼容性约束时新增 adapter、bridge、fallback、alias、deprecated wrapper、双路径分支或双写逻辑；也不得只新增新实现而不删除被替代的旧入口、旧测试和旧文档引用。
 
 ## Splitting Heuristics
 
-按复杂度增加流程重量：
+按复杂度递增分解粒度：
 
 - 简单任务保持轻量：单一领域、单一交付物、少量文件、验证明确时可合并。
 - 中等任务按责任闭环拆分；强耦合且同一验证命令覆盖的实现动作优先放在同一 item，降低 handoff 和上下文切换成本。
-- 复杂任务必须拆细，尤其是跨领域、跨用户故事、跨测试闭环、跨外部契约或失败后难恢复的任务。
+- 复杂任务必须进一步分解，尤其是跨领域、跨用户故事、跨测试闭环、跨外部契约或失败后难恢复的任务。
 
 ### Slot Item Count Limits
 
-为避免任务被过度拆分，每个 slot 的 item 数量设置默认上限：
+**过度分解（Over-decomposition）**：把强耦合工作拆成无法独立验收的碎片。为避免过度分解，每个 slot 的 item 数量设置默认上限：
 
 | slot | 默认上限 |
 |---|---|
@@ -143,7 +143,7 @@ game-demo 阶段的 `accept` slot 同样适用 `accept` 上限。
 
 超过上限时的处理规则：
 
-- slot agent 必须返回 `needs_user_answer`；由 `t-task` 使用 `AskUserQuestion` 确认是否允许更多拆分，回答前不得写入该 slot。
+- slot agent 必须返回 `needs_user_answer`；由 `t-task` 使用 `AskUserQuestion` 确认是否允许更多分解，回答前不得写入该 slot。
 - 向用户确认时应说明：当前 slot、建议 item 数量、超过上限的理由（如跨领域、跨测试闭环、失败后难恢复等）、合并后可能导致的单次执行规模或失败归因风险。
 - 用户允许后，在 slot manifest 或相关 item 的 `Handoff` 中记录上限、实际数量和授权理由；用户未允许时，合并到上限以内。
 - 合并后单个 item 变大但责任闭环单一、验证命令定向、失败可定位的，不应因此记 P1。
@@ -153,7 +153,7 @@ game-demo 阶段的 `accept` slot 同样适用 `accept` 上限。
 - 同一资源或业务操作的 DTO、domain、repository、service/use case、HTTP/OpenAPI 改动强耦合，并由同一组定向检查或场景测试覆盖。
 - 同一页面域的 API/type 适配、状态管理、主流程、错误态、权限态由同一页面验证闭环覆盖。
 - 同一测试场景下的 fixture、helper、mock、测试文件注册需要一起变更，且单独拆开不能独立验收。
-- 多个步骤失败时都会回到同一 agent、同一文件集和同一验证命令，拆开只会增加 handoff。
+- 多个步骤失败时都会回到同一 agent、同一文件集和同一验证命令，拆分只会增加 handoff。
 
 任一条件成立时必须拆分：
 
@@ -170,10 +170,10 @@ game-demo 阶段的 `accept` slot 同样适用 `accept` 上限。
 
 ## Test Execution Consolidation
 
-测试资产按责任和执行范围规划（包括 Demo/dev）：
+测试资产按责任和执行范围规划（包括 Demo/dev）。**预期测试清单（Expected Test Manifest）**：声明应被选中的测试文件与用例的清单，写入 item Validation 的 `### Expected Test Manifest` 章节：
 
 - 同一角色负责、同一场景、验证命令可收敛的小闭环，默认在一个 item 内完成编写与定向执行；不增加独立 runner item，也不增加新的 slot 或状态类型。集中 runner 的定向范围与全量升级限制同样适用于合并 item。
-- 多个 authoring item 共用环境/验证范围，或编写与失败修复涉及不同角色时，使用集中 runner；不要让各 authoring item 先重复执行同一套测试。
+- 多个 authoring item 共用环境/验证范围，或编写与失败修复涉及不同角色时，使用集中 runner；各 authoring item 不得先重复执行同一套测试。
 - 合并 item 的 Validation 使用 `### Expected Test Manifest` 列明测试文件、用例标题、来源 item（自身）及真实命令；运行失败时该 item 为 failed，恢复时先核对已有资产和证据，再完成未通过的验证，不重新生成全部测试。生产缺陷交回编排层分派 dev，测试角色不接管生产修复。
 
 集中 runner 规则：
@@ -183,7 +183,7 @@ game-demo 阶段的 `accept` slot 同样适用 `accept` 上限。
 - runner 的 Validation 必须包含 `### Expected Test Manifest`：测试文件、测试函数/用例标题、来源 authoring item、预期 runner 命令。
 - runner 只运行覆盖来源所需的最小可靠定向测试、类型检查或构建命令；全量测试只在定向范围无法覆盖风险，或发布/验收门禁要求时使用，并说明原因。
 - 编译、预构建、项目启动等等待成本允许存在，但 item 必须记录实际命令和失败/耗时证据。
-- 按目标项目真实测试入口核对 manifest 与实际选中的测试；零用例、漏选或无法解析都不能当作通过。Game Demo 可使用 `${T_TOOLS_ROOT}/scripts/check-test-runner-coverage.py <feature> --layer game-demo` 辅助静态检查；发现器不支持项目命令时传 `--runner-file <item>`，静态检查不替代运行证据。
+- 按目标项目真实测试入口核对 manifest 与实际选中的测试；零用例、漏选或无法解析均不得视为通过。Game Demo 可使用 `${T_TOOLS_ROOT}/scripts/check-test-runner-coverage.py <feature> --layer game-demo` 辅助静态检查；发现器不支持项目命令时传 `--runner-file <item>`，静态检查不替代运行证据。
 
 ## Failure Handling
 

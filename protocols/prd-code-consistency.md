@@ -1,6 +1,6 @@
 # PRD-Code Consistency Contract
 
-PRD、用户故事和 Demo 描述声明与实现事实的一致性检查规则。供跨 skill 派发的只读一致性 subagent 和主线程验证使用。
+PRD、用户故事和 Demo 描述声明与实现事实的一致性检查规则。供跨 skill 派发的只读一致性 subagent 和主会话验证使用。
 
 消费者与读取边界：
 - `t-dream`：描述来源限已发布事实（`docs/`、代码、测试、Demo），不读取 `.ai/`（边界见 `${T_TOOLS_ROOT}/protocols/dream-report-contract.md` 的 Input Boundary）。

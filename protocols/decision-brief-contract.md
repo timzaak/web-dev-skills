@@ -29,20 +29,20 @@
 - `## 10. Open Questions`
 - `## 11. Handoff`
 
-## 六问诘问 Spine
+## 机会评估主线（Opportunity Assessment Spine）
 
-`/t-decision` 的诘问主线是六问 forcing questions，写 Verdict 前必须逐项有结论或显式跳过理由。六问跑完后才进入场景追问框架（Product / Internal / Engineering Enabler / Builder），框架只补充场景特有判断，不重复六问。
+**机会评估（Opportunity Assessment）**：`/t-decision` 以六问 forcing questions 作为评估主线，写 Verdict 前必须逐项有结论或显式跳过理由。六问完成后才进入场景追问框架（Product / Internal / Engineering Enabler / Builder），框架只补充场景特有判断，不重复六问。
 
-1. 谁在痛、痛到什么程度（强制量化）。
-2. 这是问题，还是方案（至少提一个 reframe 替代定义）。
-3. 用户现在怎么绕（现状替代方案与摩擦成本）。
-4. 最小楔子是什么（wedge vs MVP）。
-5. 哪个假设错了会致命（最小证伪方式 + Kill Criteria）。
-6. 有没有更大、更易讲、更高杠杆的版本（10x 反转）。
+1. 痛点与强度（Pain and Intensity，强制量化）。
+2. 问题还是方案（Problem or Solution，至少提一个 reframe 替代定义）。
+3. 现有替代方案（Workarounds，摩擦成本）。
+4. 最小切片（Thin Slice）是什么，与 MVP 如何区分。
+5. 最高风险假设（Riskiest Assumption）是什么，含风险假设检验（Riskiest Assumption Test）与 Kill Criteria。
+6. 更大杠杆版本（10x 反转）。
 
 ## Scope Direction
 
-只允许：
+**范围方向（Scope Direction）**：对范围扩大、保持或收缩的裁决结果。只允许：
 
 - `Expand`
 - `Selective Expand`
@@ -64,10 +64,10 @@ Product Decisions 必须分配 `${T_TOOLS_ROOT}/protocols/decision-continuity-co
 
 ## Downstream
 
-- `/t-prd` 与 `/t-tech-research` 没有全局固定顺序：技术未知会改变产品范围时先预研，产品边界决定技术选择时先写 PRD 草稿。
-- `/t-tech-research` 承接技术未知项，不改写 Verdict。若 Verdict=Research First 且 Decision Brief 含致命假设，可被指派“最小证伪计划”作为预研目标。
+- `/t-prd` 与 `/t-tech-research` 没有全局固定顺序：技术未知会改变产品范围时先做技术可行性调研（Technical Feasibility Study），产品边界决定技术选择时先写 PRD 草稿。
+- `/t-tech-research` 承接技术未知项，不改写 Verdict。若 Verdict=Research First 且 Decision Brief 含最高风险假设，可被指派“风险假设检验”作为调研目标。
 - `/t-prd` 承接目标用户、范围、成功标准和已确认 D0/D1；不得把 Open Questions 写成已确认。
-- PRD 草稿后的预研若发现需要改变范围、业务规则、用户流程或验收目标，必须回到 `/t-prd` 更新草稿；进入 `/t-design` 前，PRD 与技术预研不得存在未解释冲突。
+- PRD 草稿后的技术可行性调研若发现需要改变范围、业务规则、用户流程或验收目标，必须回到 `/t-prd` 更新草稿；进入 `/t-design` 前，PRD 与技术可行性调研不得存在未解释冲突。
 - `/t-prd-check` 检查 PRD 是否偏离 Decision Brief。
 - `/t-design` 不得用技术方案推翻 Decision Brief；冲突时回到 `/t-decision`。
 - `Park` / `Reject` 必须引用 §5 的 Kill Criteria 作为依据。

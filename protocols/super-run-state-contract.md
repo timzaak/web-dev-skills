@@ -1,6 +1,6 @@
 # Super Run State And Execution Contract
 
-dev/test 由主会话按角色规范执行，accept 派发只读 subagent，用 `.state.json` 恢复执行。
+dev/test 由主会话按角色规范执行，accept 派发只读 subagent，以 `.state.json` 实现**断点恢复（Resume from Checkpoint）**：中断后从已持久化的检查点继续执行。
 
 super-run 状态与 `${T_TOOLS_ROOT}/protocols/task-state-contract.md` 相互独立，不得互相迁移、覆盖或推导。
 
@@ -12,7 +12,7 @@ super-run 状态与 `${T_TOOLS_ROOT}/protocols/task-state-contract.md` 相互独
 └── <phase>.md
 ```
 
-- `.state.json` 是 super-run 状态的唯一事实源。
+- `.state.json` 是 super-run 状态的单一事实源（SSOT）。
 - `<phase>.md` 是当前 phase 的目标级计划，不生成 slot manifest、item 目录或 item 文件。
 - 只创建本次显式请求且适用的 phase 对应的计划文件。
 
@@ -130,13 +130,13 @@ python "${T_TOOLS_ROOT}/scripts/check-design.py" ".ai/design/<feature>.md" --req
 `<phase>.md` 只包含：
 
 - phase 目标、范围和完成条件，以及恢复所需的状态、证据与进度记录。
-- Source Trace：本轮实际读取的设计文件、PRD、用户故事、Decision Brief、Decision Log、技术预研和项目事实。
+- Source Trace：本轮实际读取的设计文件、PRD、用户故事、Decision Brief、Decision Log、技术可行性调研和项目事实。
 - Decision Trace：影响当前 phase 的 Active Decision 及应用位置。
 - task 表：`task | goal | agent spec | related documents | deliverable | validation`。
 - 验证责任表及上游待验证场景（字段和交接规则按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md`）；无行为验证时记录适用性依据。
 - 必要的恢复说明和上游 handoff。
 
-每个 task 固定为一个目标级责任闭环，不继续拆 item。`related documents` 必须包含 task-phase-execution 的 Design Inputs 指定的设计输入、下方 Phase Resources 命中的资源，以及 agent Read Order 中实际需要的文件；必须写出具体路径，不得只写“按需阅读相关指南”。
+每个 task 固定为一个目标级**责任闭环（Responsibility Closure）**：可独立交付、独立验证、失败可归因的最小工作范围；不继续拆 item。`related documents` 必须包含 task-phase-execution 的 Design Inputs 指定的设计输入、下方 Phase Resources 命中的资源，以及 agent Read Order 中实际需要的文件；必须写出具体路径，不得只写“按需阅读相关指南”。
 
 计划采用 outcome-first 结构：明确当前层级、完成条件、约束、工具/证据入口和停止规则，不预先规定可从仓库事实判断的逐步操作。阶段切换时记录简短 handoff；例行工具调用不写成长篇过程日志。
 
@@ -161,7 +161,7 @@ python "${T_TOOLS_ROOT}/scripts/check-design.py" ".ai/design/<feature>.md" --req
 3. 只加载当前 task 所需的 feature 上下文，不预读后续角色的全部 guide。
 4. 完成 task 后把状态、证据、剩余风险和 handoff 写入运行时产物，再切换角色。
 
-对 dev/test，agent 规范是主会话执行指南，不适用 `subagent-dispatch.md` 的 prompt 注入步骤。
+对 dev/test，agent 规范是主会话执行指南，不适用 `subagent-dispatch.md` 的角色注入（Role Injection）步骤。
 
 accept task 到达执行位时，主会话按 `subagent-dispatch.md` 派发 `agent_spec` 对应的只读 accept agent：
 
@@ -170,7 +170,7 @@ accept task 到达执行位时，主会话按 `subagent-dispatch.md` 派发 `age
 3. 按 `${T_TOOLS_ROOT}/protocols/acceptance-contract.md` 校验结构化返回和本轮报告，公共只读/派生物边界按该协议；subagent 不读写 `.state.json`。主会话只消费有效结论，不代出、改写或降级：
    - 公共协议定义的两个通过结论：写 `completed`，把报告路径追加进 `evidence`。
    - `REJECTED`：按证据重新打开 dev 或 test，accept 重置为 `pending`；修复、重测后重新派发验收。
-4. 环境/设备/用户裁决缺口先按 Failure Rules 记录阻塞与解除条件，不空转重派。派发失败或 subagent 未产出报告与有效结论时，accept 写 `failed` 与 `last_error` 后重新派发；连续三次没有有效结论转 `blocked`。
+4. 环境/设备/用户裁决缺口先按 Failure Rules 记录阻塞与解除条件，不以重复派发代替处理。派发失败或 subagent 未产出报告与有效结论时，accept 写 `failed` 与 `last_error` 后重新派发；连续三次没有有效结论转 `blocked`。
 5. 恢复到 `in_progress` 的 accept task 时，先确认旧 subagent 已结束；仍运行则等待，不能并行派发第二个 accept。旧调用已中断且无法取得有效结果时重新派发，不得把中断当作通过。
 
 ## Test And Acceptance Loop
@@ -191,4 +191,4 @@ accept task 到达执行位时，主会话按 `subagent-dispatch.md` 派发 `age
 - 需求来源或 Active Decision 冲突：写入 `blocked`，按 `${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md` 处理。
 - 验证命令不存在：先从目标项目配置和脚本查明真实入口；无法查明时标记 `blocked`，不得编造命令。
 - accept 缺少必要环境、设备、账号、工具或用户裁决时：保留拒绝报告和证据，将 accept/phase 写 `blocked` 并列出解除条件；不重开无缺陷的 dev/test，不用重新派发代替解除阻塞。
-- 自动修复连续三次得到相同失败且没有新证据：保留失败证据并转为 `blocked`，不要用无界重试掩盖阻塞。计数跨恢复保留；重派 accept 或切换角色不清零，没有实际修复或新增诊断证据不能重置计数。
+- 自动修复连续三次得到相同失败且没有新证据：保留失败证据并转为 `blocked`，不得以无界重试掩盖阻塞。计数跨恢复保留；重派 accept 或切换角色不清零，没有实际修复或新增诊断证据不能重置计数。

@@ -47,9 +47,11 @@
 
 - 失败时：`last_error`
 
-`.state.json` 不记录时间类元数据。不要写入 `generated_at`、`created_at`、`updated_at`、`started_at` 或 `completed_at`；是否已规划、失败或完成只由 `status`、任务目录和 manifest/item 文件存在性表达。
+`.state.json` 不记录时间类元数据。不得写入 `generated_at`、`created_at`、`updated_at`、`started_at` 或 `completed_at`；是否已规划、失败或完成只由 `status`、任务目录和 manifest/item 文件存在性表达。
 
 ## State Rules
+
+状态构成**状态机（State Machine）**：以有限状态和合法转换描述的流程进度。
 
 - 校验 `phase` 时读取 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 的 Phases；只允许其中的 `supported_phases`，并按该节确定启用条件。
 - `phases` / `tasks` 只要求包含当前任务的 `active_phases`，不得强制要求未启用的阶段。

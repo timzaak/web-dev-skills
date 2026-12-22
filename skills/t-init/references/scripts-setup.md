@@ -1,6 +1,6 @@
-# 项目运行说明模板
+# 项目运行手册模板（Runbook Template）
 
-接入或更新项目运行入口时读取；按真实项目填写 `scripts/index.md`，不保留示例命令。运行卫生（Doctor、清理不删证据、首次自证与防漂移）遵循 `${T_TOOLS_ROOT}/guides/core/environment-and-testing-guide.md`。
+接入或更新项目运行入口时读取；按真实项目填写 `scripts/index.md`，不保留示例命令。**运行手册（Runbook）**：记录命令、前置条件与健康检查的操作说明。环境启动、健康检查（Doctor）、清理不删证据、首次自证与防漂移遵循 `${T_TOOLS_ROOT}/guides/core/environment-and-testing-guide.md`。
 
 | 用途 | 命令 | cwd | 前置条件 | 健康检查(Doctor) | 结果/证据位置 | 清理边界 |
 | --- | --- | --- | --- | --- | --- | --- |

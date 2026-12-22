@@ -2,10 +2,10 @@
 
 ## Source Of Truth Boundaries
 
-单一真相源：
+单一事实源（Single Source of Truth，SSOT）：每条规则只在一个权威位置维护。
 
 - 状态字段、状态取值和聚合规则只以 `${T_TOOLS_ROOT}/protocols/task-state-contract.md` 为准。
-- phase/slot/item 执行顺序、active phases、测试集中执行只以 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 为准。
+- 工作分解结构（Work Breakdown Structure，WBS，即 `phase → slot → item`）的执行顺序、active phases、测试集中执行只以 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 为准。
 - 评分、严重度和报告字段只以本文件为准。
 - skill、agent、README 可以引用上述协议，但不得复制出第二套冲突规则。
 
@@ -19,19 +19,19 @@
 
 - sub agent 只能提供候选问题，不能直接充当最终裁决
 - 可从仓库发现的事实必须由主流程再次核验
-- 规范冲突若能从真源或仓库事实裁决，按裁决结果记录；若必须由用户决策，进入 [Clarification Gate](#clarification-gate)，不得只记为 P0/P1/P2
+- 规范冲突若能从事实源或仓库事实裁决，按裁决结果记录；若必须由用户决策，进入 [Clarification Gate](#clarification-gate)，不得只记为 P0/P1/P2
 
 ## Clarification Gate
 
 用户决策查重、Decision Log 更新和完成态要求统一参考 `${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md`。
 
-设计、规划或检查过程中，凡问题会影响任务是否可执行、拆分方向、交付范围、权限/安全边界、数据模型、兼容性策略、验收标准或测试闭环，且无法从真源文档、仓库事实或用户已给上下文裁决时，必须停止当前阶段并使用 `AskUserQuestion` 向用户提问。
+设计、规划或检查过程中，凡问题会影响任务是否可执行、分解方向、交付范围、权限/安全边界、数据模型、兼容性策略、验收标准或测试闭环，且无法从事实源文档、仓库事实或用户已给上下文裁决时，必须停止当前阶段并使用 `AskUserQuestion` 向用户提问。
 
 要求：
 
 - 不得把这类问题仅写入 P0/P1/P2 清单、风险表或假设列表后继续推进。
 - 问题必须具体、可回答，包含冲突证据、需要用户选择或补充的决策点，以及不回答会阻塞的后续动作。
-- 提问前按 Topic 检查 Decision Log；用户回答后先更新账本和拥有该事实的设计/任务文档。
+- 提问前按 Topic 检查 Decision Log；用户回答后先更新决策日志和拥有该事实的设计/任务文档。
 - 用户回答后，先把结论落实到对应设计或任务文档，再继续评分、生成任务或准入 `/t-run`。
 - 未得到用户回答前，不得生成“可进入下一阶段”的结论。
 
@@ -52,7 +52,7 @@
 
 缺失或非法 => `TASK_SCHEMA_INVALID`
 
-结构真相以 `${T_TOOLS_ROOT}/protocols/task-state-contract.md` 为准。
+结构事实源以 `${T_TOOLS_ROOT}/protocols/task-state-contract.md` 为准。
 
 ## Execution Checks
 
@@ -70,11 +70,11 @@
 - item 文件包含 `id/title/agent` 和 `Goal/Work/Files/Validation/Handoff` 五个章节
 - 仅运行现有测试、编译、类型检查或构建时，验证归 dev，不据此要求 test slot
 - 按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md` 核对受影响业务场景的验证入口、关键断言及承接位置；静态检查不能代替业务运行验证。
-- 所有阶段检查新增测试的可观察回归、场景测试/Demo 覆盖缺口；仅为覆盖率、技术分层或重复已有路径规划的测试记为过度拆分
-- 各阶段 的测试资产必须由合并 item 或排在其后的集中 runner 完成定向执行；按 task-phase-execution 选择，检查 Expected Test Manifest，不得默认规划全量测试
+- 所有阶段检查新增测试的可观察回归、场景测试/Demo 覆盖缺口；仅为覆盖率、技术分层或重复已有路径规划的测试记为过度分解
+- 各阶段的测试资产必须由合并 item 或排在其后的集中 runner 完成定向执行；按 task-phase-execution 选择，检查预期测试清单（Expected Test Manifest），不得默认规划全量测试
 - slot item 数量符合 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 的上限，或具有用户授权证据
-- 大范围重构、旧架构替换或旧模块迁移任务包含旧代码清理清单，并按 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 先删除旧实现再改写新结构
-- 检查是否存在过度拆分：同一责任闭环被拆成多个无法独立验收的 item，或多个 item 只是在技术层之间传递 handoff
+- 大范围重构、旧架构替换或旧模块迁移任务包含遗留清理（Legacy Cleanup，在重写前先移除被替代的旧实现、入口与引用）清单，并按 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 先删除旧实现再改写新结构
+- 检查是否存在**过度分解（Over-decomposition）**：同一责任闭环被拆成多个无法独立验收的 item，或多个 item 只是在技术层之间传递 handoff
 - 设计文档与任务文档一致
 - 调用当前阶段对应 agents 做专业校验
 - 主流程复核后生成最终结论
@@ -88,7 +88,7 @@
 - manifest 顺序与覆盖、agent/slot 匹配、测试资产/集中 runner 覆盖等结构检查优先基于轻量 item 表完成。
 - 只有以下情况才读取 item 全文：
   - 关键字段缺失或冲突，需要定位具体证据。
-  - 拆分阈值、过度拆分、职责混杂、设计一致性存在疑点。
+  - 拆分阈值、过度分解、职责混杂、设计一致性存在疑点。
   - subagent finding 需要主流程复核。
   - P0/P1 需要补齐任务文档证据。
 
@@ -107,8 +107,8 @@ agent 评审边界：
 
 - 只报告会影响 `/t-run` 执行、item 可恢复性、设计一致性或验收闭环的问题。
 - P2 文风、命名、排版类建议默认不阻塞，不得升级为 P0/P1。
-- 不得因为 agent 自身偏好的实现方式不同而报告问题；必须引用任务文档或真源规范。
-- 同类问题应合并为一条 finding，并列出受影响 item，避免跨轮重复刷屏。
+- 不得因为 agent 自身偏好的实现方式不同而报告问题；必须引用任务文档或事实源规范。
+- 同类问题应合并为一条 finding，并列出受影响 item，避免跨轮重复报告。
 
 主流程补全每条 finding：
 
@@ -130,7 +130,7 @@ agent 评审边界：
 | 状态文件结构 | 15 | `.state.json` 的 `phase/phases/tasks/slot/items` 结构完整性 |
 | 文档完整性 | 15 | `index.md`、slot manifest 和 item 文件 |
 | Item 可执行性 | 20 | item 责任闭环清楚、步骤明确、验证命令明确、失败可定位 |
-| 内容一致性 | 20 | 与设计文档、PRD、用户故事、技术预研、仓库路径和术语一致 |
+| 内容一致性 | 20 | 与设计文档、PRD、用户故事、技术可行性调研、仓库路径和术语一致 |
 | 顺序与恢复 | 15 | manifest 顺序明确、handoff 可追溯、失败可恢复 |
 | 文档规范 | 10 | Markdown 结构和格式规范 |
 | 代码示例质量 | 5 | 示例可读、可执行、不误导 |
@@ -144,7 +144,7 @@ agent 评审边界：
 - 阶段目录、manifest、item 文件缺失
 - manifest 未覆盖全部 item、包含重复 item，或无法确定执行顺序
 - 当前 phase 不在 active phases 中，或阶段目录与状态文件冲突
-- 各阶段 的测试资产既未在合并 item 内安排执行，也未被后续集中 runner 覆盖
+- 各阶段的测试资产既未在合并 item 内安排执行，也未被后续集中 runner 覆盖
 - 业务行为变更只有静态验证且无适用的运行验证/后续承接，或待验证场景被计为交付完成
 - 命令、路径、阶段链路经仓库和规范双重验证后确认会直接导致 `/t-run` 无法执行
 
@@ -158,7 +158,7 @@ agent 评审边界：
 - slot item 数量超过 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 的上限且无用户授权证据，或 item 职责、验证、恢复边界可疑且无合理说明
 - item 职责混杂，单次 agent 调用高概率无法完成
 - item 合并多个弱相关、可独立交付、独立验证的主交付物
-- item 过度拆分：同一责任闭环被拆成多个无法独立验收的 item，多个 item 修改同一小文件集并重复相同验证命令，或执行序列只是在 DTO/domain/repository/service/route、API/store/page/error/permission 等技术层之间传递 handoff
+- item 过度分解：同一责任闭环被拆成多个无法独立验收的 item，多个 item 修改同一小文件集并重复相同验证命令，或执行序列只是在 DTO/domain/repository/service/route、API/store/page/error/permission 等技术层之间传递 handoff
 - HTTP/API item 覆盖超过 10 个 endpoint，或混合不同资源域、读写操作、状态操作、配置类接口，导致单次执行或验证闭环不可恢复
 - item 略大但责任闭环单一、验证定向、失败可定位、顺序清晰、handoff 可恢复时不应仅因规模、步骤数或文件数记 P1
 - game-demo item 同时创建复用 helper 并覆盖多个完整用户故事或多个业务状态流
@@ -197,7 +197,7 @@ agent 评审边界：
 
 - 分项分值之和必须等于 100
 - 每个扣分项必须有文件定位
-- 每个 P0/P1 必须同时有任务文档证据和真源证据
+- 每个 P0/P1 必须同时有任务文档证据和事实源证据
 - `confirmed P0 > 0` 时，不得进入 `/t-run`
 - `disputed` 或 `assumption` 不得计入 P0
 - 存在 `needs_user_answer` 时，不得进入 `/t-run`，且必须先用 `AskUserQuestion` 获取答案

@@ -1,6 +1,6 @@
 ---
 name: t-task-check
-description: Validate task plan executability and consistency with a 100-point score and P0/P1/P2 fix list.
+description: Optionally validate a task plan for executability and consistency with a 100-point score and a P0/P1/P2 fix list; use for risk-based review before t-run, which stays usable without this check.
 argument-hint: "[任务名称] [--phase <phase>]"
 allowed-tools:
   - AskUserQuestion
@@ -13,14 +13,14 @@ allowed-tools:
   - Agent
 ---
 
-# 任务规划质量检查
+# 任务计划评审（Task Plan Review）
 
 运行时边界：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`（判断产物写入位置或脚本入口与插件默认冲突时读）
 需求来源边界：`${T_TOOLS_ROOT}/protocols/requirement-source-contract.md`（区分草稿与已发布需求来源或处理两者冲突时读）
-决策连续性和用户决策暴露：`${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md`（提问、更新决策账本或处理决策暴露门禁时读）
+决策连续性和用户决策暴露：`${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md`（提问、更新决策日志或处理决策暴露门禁时读）
 评分、严重度、agent 评审边界、报告结构与硬门禁：`${T_TOOLS_ROOT}/protocols/task-check-rubric.md`（评分或生成分级结论前读）
 
-评估任务文档可执行性与一致性，验证 `phase -> slot -> item` 结构，输出 100 分量化结果和 P0/P1/P2 修复清单。必须按当前阶段调度对应 sub agent 做专业校验，再由主流程按 rubric 聚合结论。本检查为可选，不作为 `/t-run` 的硬性前置；但一旦运行，报告必须严格按 rubric 给出准入风险。
+评估任务文档的可执行性与一致性，验证 `phase -> slot -> item` 三层工作分解结构（Work Breakdown Structure，WBS），输出 100 分量化结果和 P0/P1/P2 修复清单。必须按当前阶段调度对应 sub agent 做专业校验，再由主流程按 rubric 聚合结论。本检查为可选，不作为 `/t-run` 的硬性前置；一旦运行，报告必须严格按 rubric 给出准入风险。
 
 ## 使用方式
 
@@ -36,10 +36,10 @@ allowed-tools:
 ## 输入范围
 
 - 设计文档：`.ai/design/[feature].md`
-- 决策账本：`.ai/decision-log/[feature].md`（存在时必须读取）
+- 决策日志：`.ai/decision-log/[feature].md`（存在时必须读取）
 - 需求来源：`.ai/user-stories/**/*.md`、`docs/user-stories/**/*.md`、`.ai/prd/**/*.md`、`docs/prd/**/*.md`、`.ai/tech-research/**/*.md`（按设计文档引用读取）
 - 状态文件：`.ai/task/[feature]/.state.json`
-- 阶段目录：`.ai/task/[feature]/[phase]/` 下的 `index.md`、已规划 slot 的 manifest 和 item 文件；slot 按 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 的 Slot Order 校验
+- 阶段目录：`.ai/task/[feature]/[phase]/` 下的 `index.md`、已规划 slot 的任务清单（Task Manifest，即 slot manifest）和 item 文件；slot 按 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 的 Slot Order 校验
 
 ## Schema 校验
 
@@ -47,17 +47,17 @@ allowed-tools:
 
 ## 执行流程
 
-1. 校验设计文档存在；读取 task-phase-execution 的 Phases 和 `.state.json`，验证 schema、阶段支持值与适用性。若指定 `--phase`，仅检查该阶段（必须存在于 active phases）；否则检查当前阶段。
-2. 读取阶段目录下的 `index.md`、slot manifest，并按 rubric 的 Context Budget Rules 建立轻量 item 表（先状态/索引/manifest 和关键字段抽取，仅在有疑点或需补证时读 item 全文，大型 phase 先用 `Grep` 定位）。
+1. 校验设计文档存在；读取 task-phase-execution 的 Phases 和 `.state.json`，验证 schema、阶段支持值与适用性。指定 `--phase` 时仅检查该阶段（必须存在于 active phases）；否则检查当前阶段。
+2. 读取阶段目录下的 `index.md`、slot 任务清单，并按 rubric 的 Context Budget Rules 建立轻量 item 表（先状态/索引/任务清单和关键字段抽取，仅在有疑点或需补证时读 item 全文，大型 phase 先用 `Grep` 定位）。
 3. 对当前 phase 全部 Markdown 运行 `python ${T_TOOLS_ROOT}/scripts/check-decision-closure.py <all-phase-markdown-paths>`，并核对 `index.md` 的 Decision Trace 覆盖相关 Active Decision。
 4. 按 rubric 的 Execution Checks 和 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 校验 item 结构、拆分阈值、Slot Item Count Limits、测试集中执行与测试执行闭环。补充严重度规则：
-   - 存在测试资产时核对 Expected Test Manifest 与项目真实定向命令；Game Demo 可用插件 check-test-runner-coverage.py 辅助静态检查。无法解析、漏选或零用例不算通过。没有 test slot 时核对阶段 index 的原因和 dev 验证。
-5. 核对设计文档与任务文档的一致性；纯技术方案任务可只追溯设计文档中的技术预研来源，不得因缺少 PRD/用户故事扣 P0。任务引用 `.ai/user-stories` 时确认其为 draft 候选来源且路径存在；不得要求先发布到 `docs/user-stories` 才能进入 `/t-run`。
+   - 存在测试资产时核对 Expected Test Manifest 与项目真实定向命令；Game Demo 可用插件 check-test-runner-coverage.py 辅助静态检查。无法解析、漏选或零用例运行（Zero-test Run）不算通过。没有 test slot 时核对阶段 index 的原因和 dev 验证。
+5. 核对设计文档与任务文档的一致性；纯技术方案任务可只追溯设计文档中的技术可行性调研来源，不得因缺少 PRD/用户故事扣 P0。任务引用 `.ai/user-stories` 时确认其为 draft 候选来源且路径存在；不得要求先发布到 `docs/user-stories` 才能进入 `/t-run`。
 6. 通过 Agent 按 `${T_TOOLS_ROOT}/protocols/subagent-dispatch.md` 调度当前阶段已规划角色做只读专业校验，角色从 task-phase-execution 的 Role Mapping 获取；只传本角色相关的摘要与路径。subagent 上下文按 rubric 的 Context Budget Rules 裁剪：
    - dev agent 默认只接收 dev item 与直接影响实现的跨 slot 摘要
    - test agent 默认只接收 test item、相关 dev `Handoff/Files` 摘要和集中定向测试执行闭环约束
    - accept agent 默认只接收 accept item、顺序中相关 runner/dev `Handoff` 摘要和验收闭环约束
-7. 聚合 agent 结果并按 rubric 复核：同类问题合并，P0/P1 补齐任务文档证据和真源证据；`needs_user_answer` 按 rubric 的 Clarification Gate 处理（先查 Decision Log，未解决时 `AskUserQuestion` 阻塞提问，回答前不得给出可进入 `/t-run` 的结论）。
+7. 聚合 agent 结果并按 rubric 复核：同类问题合并，P0/P1 补齐任务文档证据和事实源（Source of Truth）证据；`needs_user_answer` 按 rubric 的 Clarification Gate 处理（先查 Decision Log，未解决时 `AskUserQuestion` 阻塞提问，回答前不得给出可进入 `/t-run` 的结论）。
 8. 按 rubric 生成评分与问题清单，执行报告一致性自检，写入报告 `.ai/quality/task-check-[feature]-[YYYYMMDD-HHMMSS].md`。
 9. 输出下一步建议：通过或风险可接受时进入 `/t-run [feature] --phase [phase]`；修复后可重新运行 `/t-task-check [feature] --phase [phase]`。
 

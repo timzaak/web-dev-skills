@@ -26,7 +26,7 @@ success 要求文档落盘、无 needs_user_answer 且 self_check 全通过；pa
 
 needs_user_answer 条目与处理规则遵循 `${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md` 的 Agent Decision Gap。
 
-contract_summary / contract_dependencies 每项含 id、source（项目内唯一契约路径与章节）、description。生产者声明契约，消费者引用相同 id 和 source；接口、消息、文件格式等具体结构由项目规范确定，不预设 HTTP。skill 汇总时核对唯一来源与消费一致性；无跨模块契约时两数组为空并写明不适用原因。
+**契约（Contract）**：生产者与消费者之间稳定的接口与行为约定。contract_summary / contract_dependencies 每项含 id、source（项目内唯一契约路径与章节）、description。生产者声明契约，消费者引用相同 id 和 source；接口、消息、文件格式等具体结构由项目规范确定，不预设 HTTP。skill 汇总时核对唯一来源与消费一致性；无跨模块契约时两数组为空并写明不适用原因。
 
 ## Design State（`.ai/design/<feature>/.state.json`）
 

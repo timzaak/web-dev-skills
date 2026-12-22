@@ -4,11 +4,11 @@ This guide explains how to plug the game-development t-tools workflow suite into
 
 Every tool discovers and loads skills from the unified `~/.agents/skills/` directory (a convention of the [open agent skills ecosystem](https://github.com/vercel-labs/skills)). t-tools is not distributed through a plugin marketplace: the integration is a **thin dispatcher skill** under `~/.agents/skills/` that routes `/t-tool <skill-name>` to this repo's `skills/<skill-name>/SKILL.md` after `git clone`.
 
-## Why This Design
+## Design Rationale
 
 - **Single source of truth**: the repo's skills, agents, protocols, and guides are maintained in one place and updated via `git pull`. The `~/.agents/skills/t-tool/` dispatcher is just an entry point and rarely changes.
 - **Path passthrough**: the dispatcher injects the repo root as `${T_TOOLS_ROOT}`, so sibling resources (`agents/`, `protocols/`, `guides/`, `templates/`, `scripts/`) keep resolving via their original semantic paths — no plugin loader required.
-- **Stable triggering**: the `description` contains `/t-tool`, so the model reliably invokes the skill when the user types the slash command.
+- **Stable triggering**: the `description` (trigger description) contains `/t-tool`, so the model reliably invokes the skill when the user types the slash command.
 
 ## Prerequisites
 
@@ -24,9 +24,9 @@ Every tool discovers and loads skills from the unified `~/.agents/skills/` direc
 git clone <repo-url> ~/code/skills
 ```
 
-All subsequent `${T_TOOLS_ROOT}` references point here, so pick a location you will not move often. Below, `<CLONE_PATH>` denotes it.
+All subsequent `${T_TOOLS_ROOT}` references point here, so pick a location that will not move often. Below, `<CLONE_PATH>` denotes it.
 
-### 2. Create the dispatcher skill
+### 2. Create the thin dispatcher skill
 
 Create `~/.agents/skills/t-tool/SKILL.md` with the content below. Replace `<CLONE_PATH>` with your clone path from step 1 (use forward slashes on Windows, e.g. `C:/code/ai/skills`):
 
@@ -55,7 +55,7 @@ No argument → run `ls <CLONE_PATH>/skills/` to list available sub-skills, then
 3. Complete its full flow; do not re-dispatch.
 ````
 
-The `description` is the trigger condition — keep the `/t-tool` literal in it.
+The `description` is the trigger description — keep the `/t-tool` literal in it.
 
 ### 3. Configure Context7 MCP
 
@@ -73,9 +73,9 @@ Every tool triggers commands uniformly as `/t-tool <skill> [args...]`; arguments
 
 Running `/t-tool` with no argument lists every sub-skill under the repo's `skills/`.
 
-## Project-Level Mapping Configuration
+## Project-level Mapping Configuration
 
-Running `/t-tool t-init` in the target project writes only two minimal configuration files and no longer generates `.agents/skills/t-tool/`, `.claude/skills/t-tool/`, or `.agents/guides/index.md`:
+Running `/t-tool t-init` in the target project writes only two minimal configuration files and generates no `.agents/skills/t-tool/`, `.claude/skills/t-tool/`, or `.agents/guides/index.md` copies:
 
 - `.agents/t-tools.json` (committed, no machine-specific absolute paths): declares which `guides/` and `protocols/` files apply to the project by topic/stage using `source:` / `local:` relative paths, with support for project-local guide overrides and guide/protocol appends.
 - `.agents/t-tools-source.json` (gitignored, per machine): records the local `t-tools` clone path and `revision`. Source root resolution order is `T_TOOLS_ROOT` environment variable → `.agents/t-tools-source.json`; the dispatcher-injected `${T_TOOLS_ROOT}` is the clone path.
@@ -86,16 +86,16 @@ Cross-tool invocation relies on the global `~/.agents/skills/t-tool/SKILL.md` di
 
 The dispatcher skill does not change the workflow's runtime conventions for target projects. Start your AI tool in the **target project root**, and ensure these directories exist:
 
-- `docs/` — official product documents
+- `docs/` — published product documents
 - `.ai/` — workflow artifacts (PRD drafts, design, tasks, previews, etc.)
 
 These paths are defined by protocols inside the skills and are independent of the AI tool.
 
-## How Sub-Agents Load
+## Subagent Loading
 
-AI coding tools usually do not auto-register the repo's `agents/*.md`. The workflow does not require users to configure extra agent registration; skills that invoke sub-agents explicitly inject the role spec according to `${T_TOOLS_ROOT}/protocols/subagent-dispatch.md`.
+AI coding tools usually do not auto-register the repo's `agents/*.md`. The workflow does not require users to configure extra agent registration; skills that invoke subagents explicitly inject the role spec (role injection) according to `${T_TOOLS_ROOT}/protocols/subagent-dispatch.md`.
 
-As long as the dispatcher-injected `${T_TOOLS_ROOT}` points at this repo clone and the repo still contains `agents/`, tools that support `~/.agents/skills/` plus sub-agent/task delegation can run with the same rule.
+As long as the dispatcher-injected `${T_TOOLS_ROOT}` points at this repo clone and the repo still contains `agents/`, tools that support `~/.agents/skills/` plus subagent/task delegation can run with the same rule.
 
 ## Install Context7
 
@@ -128,7 +128,6 @@ After configuring, restart the client and trigger one library-docs lookup in a s
 
 ## Verification
 
-
 After the three steps above, run from any target project directory:
 
 ```
@@ -141,7 +140,7 @@ It should list every `t-*` skill under `skills/`. Then try a lightweight command
 /t-tool t-decision demo-feature
 ```
 
-If it reads `<CLONE_PATH>/skills/t-decision/SKILL.md` and runs its flow, the dispatcher, `${T_TOOLS_ROOT}` substitution, and Context7 are all wired up.
+If it reads `<CLONE_PATH>/skills/t-decision/SKILL.md` and runs its flow, the dispatcher, `${T_TOOLS_ROOT}` substitution, and Context7 are all ready.
 
 ## Verified Tools
 
@@ -150,7 +149,7 @@ If it reads `<CLONE_PATH>/skills/t-decision/SKILL.md` and runs its flow, the dis
 
 Other tools that load skills from `~/.agents/skills/` (Cursor, Cline, etc.) work the same way in principle, but are not individually verified by this project.
 
-## Maintenance and Updates
+## Maintenance
 
 - **Update the repo**: `cd <CLONE_PATH> && git pull`
 - **The dispatcher skill rarely needs changes**, unless the repo's `skills/` directory layout has a breaking change

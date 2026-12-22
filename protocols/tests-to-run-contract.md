@@ -12,4 +12,4 @@
 
 `demo` 层使用项目本地 `uv run scripts/game-demo-test-runner.py "<场景或测试文件路径>" --run-id <唯一ID>`（或 `scripts/index.md` 中声明的适配器命令）；脚本缺失时按运行时边界回退源仓库 runner。项目或 fixture 管理环境时保留 `--no-auto-env`，重跑失败用例追加精确 `--grep`，通过后重跑整文件。
 
-按 `server -> client -> implementation -> demo` 串行补测（无对应改动时跳过该层），去重相同命令；只覆盖实际受影响范围，全量升级须说明原因。编译、类型检查和构建属于静态证据，不能替代所需行为或试玩验证。结果记录按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md`。
+按 `server -> client -> implementation -> demo` 串行补充验证（无对应改动时跳过该层），去重相同命令；只覆盖实际受影响范围，全量升级须说明原因。编译、类型检查和构建属于静态证据，不能替代所需行为或试玩验证。结果记录按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md`。

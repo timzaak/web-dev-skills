@@ -2,23 +2,25 @@
 
 [中文](README.md)
 
-An AI engineering workflow suite focused on game development: executable, resumable, and independently accepted. The suite supplies orchestration, decision continuity, quality gates and recovery, paired with `templates/project-profiles/web-game/` for the Phaser 4 browser game frontend baseline and numerical design methodology. Game Demo capabilities remain available, and pixel-art asset authoring/generation/review practices live in the [game asset guide](guides/game/pixel-art-assets.md), and audio sourcing/generation/integration practices in the [game audio guide](guides/game/audio-assets.md). It plugs into Claude Code, Codex, ZCode and other tools via a thin dispatcher skill in `~/.agents/skills/`.
+**T-Tools**: an AI engineering workflow suite for game development projects, characterized as executable, resumable, and independently acceptable — every stage has an explicit entry command, an interrupted run continues from its checkpoint, and every delivery is closed by an independent read-only acceptance. The suite retains stage orchestration, decision continuity, quality gates, and state recovery; `templates/project-profiles/web-game/` supplies the Phaser 4 browser game frontend baseline and a numerical design methodology; Game Demo carries playtests as end-to-end tests. Asset practices live in the [pixel-art asset guide](guides/game/pixel-art-assets.md) and the [audio guide](guides/game/audio-assets.md). T-Tools plugs into Claude Code, Codex, ZCode, and other tools through a thin dispatcher skill in `~/.agents/skills/`.
 
 ```text
 Decision -> PRD / Tech Research -> Design -> Implementation / Testing -> Independent Acceptance -> Publish
 ```
 
-Read the [structure overview](human/structure.en.md) and [intent template](human/speech-template.en.md).
+Read the [structure overview](human/structure.en.md) and the [requirement briefing template](human/speech-template.en.md); shared terminology is defined in the [glossary](protocols/glossary.md).
 
 ## Why T-Tools
 
-- **One command per stage.** Decision, requirements, design, implementation, acceptance, and release each have an explicit entry; artifacts land on disk and state is inspectable.
-- **Resumable by design.** Interrupt any stage, rerun the same command, and it continues from the checkpoint — no reliance on session memory.
-- **Independent acceptance with evidence.** Acceptance runs read-only subagents under the [acceptance contract](protocols/acceptance-contract.md): required gates must pass; unresolved P0/P1 block delivery.
-- **Humans decide, AI executes.** Product trade-offs are confirmed by humans — `t-prd` proactively clarifies choices lacking evidence before writing. AI handles execution, testing, and evidence.
-- **Game Demo.** User-story demo acceptance gets a dedicated entry.
+- **One entry per stage.** Decision, requirements, design, implementation, acceptance, and release each have an explicit entry; artifacts land on disk and state is inspectable.
+- **Resumable execution.** Interrupt any stage, rerun the same command, and it continues from the persisted checkpoint — no reliance on session memory.
+- **Independent acceptance.** Acceptance runs read-only subagents under the [acceptance contract](protocols/acceptance-contract.md); required gates must pass, and unresolved P0/P1 findings block delivery.
+- **Human-in-the-loop.** Product trade-offs are confirmed by humans — `t-prd` proactively clarifies choices lacking confirmation evidence before writing. AI handles execution, testing, and evidence.
+- **Playtest acceptance.** Game Demo provides a dedicated demo and acceptance entry for user stories.
 
-Users explicitly invoke commands. Use `/t-tool t-how` for routing. From an existing project root:
+## Quick Start
+
+Users explicitly invoke commands; use `/t-tool t-how` (the interactive guide) when the entry is unclear. From an existing project root:
 
 ```text
 /t-tool t-init
@@ -29,15 +31,15 @@ Users explicitly invoke commands. Use `/t-tool t-how` for routing. From an exist
 /t-tool t-prd-publish sample-feature
 ```
 
-Use t-tech-research first when feasibility, dependencies or costs are the main unknown, and converge with PRD before design. Only purely technical changes that do not alter business behavior, product rules, user flows or acceptance goals may proceed directly from research to design.
+Use `t-tech-research` (technical feasibility study) first when feasibility, dependencies, or costs are the main unknown, and converge with the PRD before design. Only purely technical changes that do not alter business behavior, product rules, user flows, or acceptance goals may proceed directly from research to design.
 
-`t-prd-check`, `t-design-check` and `t-task-check` remain optional, risk-based checks. They do not replace post-implementation acceptance.
+`t-prd-check`, `t-design-check`, and `t-task-check` remain optional, risk-based checks; they do not replace post-implementation independent acceptance.
 
 ## Phases and project constraints
 
-- **Stage-by-stage and resumable:** Declares `supported_phases` per project in `.agents/t-tools.json` to match real delivery surfaces (no default phase set; details in the [phase contract](protocols/task-phase-execution.md)). `t-super-run <feature> --phase <phase>` runs one phase at a time and closes with independent read-only acceptance; rerun the same command to resume after an interruption, or use `t-task -> t-run` if you want to review the task plan first.
-- **Fits your existing codebase:** Engineering rules come from your project's `AGENTS.md`, code, config, and docs. `t-init` only adds run entrypoints and lightweight config—no app scaffolding and no copied rulebooks.
-- **Real CI before push:** `t-push` runs your project's local CI checks and blocks the push on failure.
+- **Delivery phase.** Each project declares `supported_phases` in `.agents/t-tools.json` to match its real delivery surfaces (no default phase set; details in the [phase contract](protocols/task-phase-execution.md)). `t-super-run <feature> --phase <phase>` runs one phase per call and closes with independent read-only acceptance; rerun the same command to resume after an interruption. Use `t-task -> t-run` when the task plan should be reviewed first.
+- **Non-invasive onboarding.** Engineering rules come from the project's `AGENTS.md`, code, config, and docs as the source of truth. `t-init` only adds run entrypoints (`scripts/index.md`) and a minimal mapping config (`.agents/t-tools.json`) — no app scaffolding and no copied rulebooks.
+- **Pre-push check.** `t-push` runs the project's local CI and blocks the push on failure.
 
 ## Game Demo
 
@@ -50,38 +52,38 @@ Use t-tech-research first when feasibility, dependencies or costs are the main u
 /t-tool t-game-demo-accept <role>
 ```
 
-Initialization establishes Playwright and logging infrastructure; smoke success does not accept real stories. The project defines URLs, identities, isolation and cleanup. Automatic environment management requires local scripts/demo-start.py, demo-health.py and demo-stop.py, with exit code 0 indicating success. Fixture/external management uses --no-auto-env. No application environment falls back to the source repo. See the [Game Demo guide](guides/game-demo/e2e-testing.md) and the [repair contract](protocols/demo-run-repair-contract.md).
+**Game Demo (playtest)**: user stories are verified through Playwright end-to-end (E2E) tests. `t-init --game-demo` only establishes an isolated Playwright and logging channel; a passing smoke test does not accept real stories. The project defines URLs, identities, test isolation, and teardown. Automatic environment management relies on project-local environment hooks `scripts/demo-start.py`, `demo-health.py`, and `demo-stop.py` (exit code 0 means success); with test fixtures or externally managed environments, the runner uses `--no-auto-env`, and there is no fallback to a source-repo application environment. See the [Game Demo guide](guides/game-demo/e2e-testing.md) and the [repair contract](protocols/demo-run-repair-contract.md).
 
 ## Quality chain and supporting commands
 
-Close changes with `t-review --fix -> t-simplify -> t-push`. Repairs invalidating evidence require regression checks and independent acceptance. Review reports by default; unresolved correctness findings block push. Push uses project CI and preserves recovery after remote failures; see the [push workflow](skills/t-push/SKILL.md). scripts/release.py and t-release govern publishing: semantic versions omit v, Git tags include v. After the tag push, t-release monitors the release pipeline to completion and drafts English release notes under the [release notes contract](protocols/release-notes-contract.md), updating the GitHub Release after user confirmation.
+Close changes with `t-review --fix -> t-simplify -> t-push`; repairs that invalidate evidence require regression checks and independent acceptance. `t-review` is a correctness code review that reports by default — unresolved correctness findings block push. `t-push` runs the project CI and preserves recovery after remote failures; see [t-push](skills/t-push/SKILL.md). Publishing is governed by `scripts/release.py` and `t-release`: semantic versions omit `v`, Git tags include `v`; after the tag push, `t-release` monitors the release pipeline to completion and drafts English release notes under the [release notes contract](protocols/release-notes-contract.md), updating the GitHub Release after user confirmation.
 
 | Goal | Entry |
 | --- | --- |
-| Workflow guidance | [t-how](skills/t-how/SKILL.md) |
-| Decisions and research | [t-decision](skills/t-decision/SKILL.md), [t-tech-research](skills/t-tech-research/SKILL.md) |
-| Requirements and publishing | [t-prd](skills/t-prd/SKILL.md), [t-prd-publish](skills/t-prd-publish/SKILL.md) |
-| Design and optional checks | [t-design](skills/t-design/SKILL.md), [t-design-check](skills/t-design-check/SKILL.md), [t-prd-check](skills/t-prd-check/SKILL.md) |
-| Planning and execution | [t-super-run](skills/t-super-run/SKILL.md), [t-task](skills/t-task/SKILL.md), [t-run](skills/t-run/SKILL.md), [t-task-check](skills/t-task-check/SKILL.md) |
-| Review, cleanup and push | [t-review](skills/t-review/SKILL.md), [t-simplify](skills/t-simplify/SKILL.md), [t-push](skills/t-push/SKILL.md) |
-| Dependency CVE scan | [t-security-deps](skills/t-security-deps/SKILL.md), read-only scan with a remediation plan |
-| Context and consistency | [t-dream](skills/t-dream/SKILL.md) |
+| Interactive guide | [t-how](skills/t-how/SKILL.md) |
+| Go/no-go decision and feasibility study | [t-decision](skills/t-decision/SKILL.md), [t-tech-research](skills/t-tech-research/SKILL.md) |
+| PRD drafting and requirements baseline | [t-prd](skills/t-prd/SKILL.md), [t-prd-publish](skills/t-prd-publish/SKILL.md) |
+| Technical design and optional checks | [t-design](skills/t-design/SKILL.md), [t-design-check](skills/t-design-check/SKILL.md), [t-prd-check](skills/t-prd-check/SKILL.md) |
+| Work breakdown and execution | [t-super-run](skills/t-super-run/SKILL.md), [t-task](skills/t-task/SKILL.md), [t-run](skills/t-run/SKILL.md), [t-task-check](skills/t-task-check/SKILL.md) |
+| Correctness review, behavior-preserving cleanup, and push | [t-review](skills/t-review/SKILL.md), [t-simplify](skills/t-simplify/SKILL.md), [t-push](skills/t-push/SKILL.md) |
+| Dependency vulnerability scan (SCA) | [t-security-deps](skills/t-security-deps/SKILL.md), read-only scan with a remediation plan |
+| Documentation drift audit | [t-dream](skills/t-dream/SKILL.md) |
 | Skill authoring | [t-skill](skills/t-skill/SKILL.md), auto-detected from cwd (defaults to `.agents/skills/` in projects, `skills/` in the `t-tools` source repo) |
-| Documents and previews | [t-doc](skills/t-doc/SKILL.md), [t-html-show](skills/t-html-show/SKILL.md) |
-| Onboarding and release | [t-init](skills/t-init/SKILL.md), [t-release](skills/t-release/SKILL.md) |
+| Project docs and low-fidelity prototypes | [t-doc](skills/t-doc/SKILL.md), [t-html-show](skills/t-html-show/SKILL.md) |
+| Workflow onboarding and release | [t-init](skills/t-init/SKILL.md), [t-release](skills/t-release/SKILL.md) |
 
 ## Optional domain templates
 
-Need preset game-domain roles and practices? Export a standalone plugin from [templates/](templates/index.md) and load it with `claude --plugin-dir` (inactive by default, leaving the generic workflow untouched):
+**Domain template**: a standalone plugin exported on demand, providing preset game-domain roles and practices; inactive by default, leaving the generic workflow untouched. Export from [templates/](templates/index.md) and load it with `claude --plugin-dir`:
 
-- **Games:** [web-game](templates/project-profiles/web-game/index.md), a Phaser 4 + Vite + TypeScript browser game frontend template: tech-stack baseline, PRD, design and testing guides, a design-methodology directory and tiered acceptance gates (game backend template pending)
+- **Games:** [web-game](templates/project-profiles/web-game/index.md), a Phaser 4 + Vite + TypeScript browser game frontend template — tech-stack baseline, PRD, design and testing guides, a numerical design methodology directory, and tiered acceptance gates (game backend template pending)
 
 ```bash
 python scripts/export-template.py list
 python scripts/export-template.py export web-game --output /path/to/export-dir
 ```
 
-Fold proven project improvements directly into the template `files/` (manual edits confirmed by humans, rechecked with `template-drift.py`).
+Fold improvements proven in real projects into the template `files/` (independent revisions, confirmed by humans) and recheck them against the pinned commit with `template-drift.py`.
 
 ## Installation
 
@@ -91,6 +93,6 @@ git clone <repo-url> <fixed-path>
 
 Follow the [cross-tool usage guide](human/use-in-other-agents.en.md) to create the thin dispatcher skill at `~/.agents/skills/t-tool/`, which injects your clone path as `${T_TOOLS_ROOT}`. Every tool triggers commands uniformly as `/t-tool <skill-name>` (Claude Code, Codex, ZCode, and others).
 
-Configure Context7 MCP for entrypoints needing dependency documentation. Game Demo needs Python/uv, Node and Playwright browsers; the logging library [`playwright-unified-logger`](https://github.com/timzaak/playwright-unified-logger) is installed as an npm package by `t-init --game-demo`. Workflows create .ai/ and docs/ as needed; empty state files are not required.
+Configure Context7 MCP for entrypoints that need dependency documentation. Game Demo needs Python/uv, Node, and Playwright browsers; the logging library [`playwright-unified-logger`](https://github.com/timzaak/playwright-unified-logger) is installed as an npm package by `t-init --game-demo`. Workflows create `.ai/` and `docs/` as needed; empty state files are not required.
 
-Shared contracts live in `protocols/` and are referenced by each skill.
+Shared contracts live in `protocols/` and are referenced by each skill; shared terminology is defined in the [glossary](protocols/glossary.md).

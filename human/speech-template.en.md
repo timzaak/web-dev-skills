@@ -1,49 +1,45 @@
-# Do Not Shortcut the Intent
+# Requirement Briefing Template
 
-This template is for humans. It is not a checklist for filling every ordinary PRD field. AI can usually infer routine pages, CRUD, loading states, form validation, and API breakdown. What you should speak through is: **the important judgment that AI is likely to guess wrong, but that determines requirement quality and solution direction**.
+**Purpose**: a template for humans to voice the key judgments of a requirement to an AI. Routine pages, CRUD, loading states, form validation, and API breakdown can be inferred by the AI; this template covers only the judgments **the AI is likely to guess wrong and that determine requirement quality and solution direction** — what you want, why the trade-off matters, and where the AI must not guess.
 
-Its purpose is not to make you “write requirements.” It is to force the real answer into words: what you actually want, why the tradeoff matters, and where AI must not guess.
+**Usage**: aim for 5 to 10 minutes; you do not need to answer every line, only the most important, most worrying, and most easily misunderstood parts.
 
-Aim for 5 to 10 minutes. You do not need to answer every line. Say the most important, most worrying, and most easily misunderstood parts.
-
--- Getting Started
+-- Problem Statement
 
 What I want to build is: [one sentence describing the feature or change].
 
-It needs to solve: [real user pain, business risk, workflow bottleneck, or delivery goal].
+It needs to solve: [user pain, business risk, workflow bottleneck, or delivery goal].
 
-After this works, the change I most want users or the business to see is: [observable change].
+After this works, the observable change for users or the business is: [observable change].
 
--- User Story Walkthrough
+-- User Story
 
 The core user story is: [role] uses the feature above in [scenario].
 
-The key path is: enter from [entry point], do [key action], and finally see [result] in [place].
+Happy path: enter from [entry point], do [key action], and finally see [result] in [place].
 
-The part that must not be missed is: [entry, decision point, feedback, state, permission, or data result], because: [reason].
+What must not be missed: [entry, decision point, feedback, state, permission, or data result], because: [reason].
 
-What needs serious thought is: [common but wrong generic interpretation or scenario].
+Misinterpretations that need deliberate thought: [common but wrong generic interpretation or scenario].
 
+-- UI / UX
 
--- UI/UX Walkthrough
+First-glance comprehension: the user must immediately understand [conclusion, state, next action, or risk warning].
 
-In the UI interaction, the user must understand at first glance: [conclusion, state, next action, or risk warning].
+Error / empty / loading / pending states: when the state is abnormal, failed, permission-denied, or waiting on a third party, the user must know [what happened, whether retry is possible, whether the result was saved, what to do next].
 
-When the state is abnormal, failed, permission-denied, or waiting on a third party, the user must know: [what happened, whether retry is possible, whether the result was saved, what to do next].
+Design references: [design standards, existing pages].
 
-For page design, refer heavily to [design standards, existing pages].
+-- Third-Party Integration
 
+This work integrates with [third-party platform], which must provide: [...]. Check [local docs, official docs]; report explicitly if its capabilities do not satisfy the need; also evaluate whether it fits the existing tech stack and whether suitable SDKs are available.
 
--- Third-Party Integration Walkthrough
+Integration constraints: [idempotency, duplicate requests, unordered requests, cascade deletion, audit, error recovery].
 
-This work needs to integrate with [third-party platform], which must provide: [...]. Look closely at [local docs, official docs]. If its capabilities do not satisfy the need, tell me clearly. Also check whether it fits the existing tech stack and whether suitable SDKs are available.
+-- Dependency Evaluation
 
-During the integration, pay special attention to [idempotency, duplicate requests, unordered requests, cascade deletion, audit, error recovery].
+I want to introduce [third-party library], which must provide: [...]. Search for whether a more suitable library exists; my evaluation criteria are: [widely used, simple, fits the current tech stack, does not introduce too many additional third parties].
 
--- Third-Party Library Introduction
+-- Handoff
 
-I want to introduce [third-party library], which must provide: [...]. Search online for whether a better library exists. My evaluation standards are: [popular, simple, fits the current tech stack, does not introduce too many additional third parties].
-
--- Closing
-
-Think through the above in detail, search the web for how similar products handle this and what related best practices look like, and ask me if anything remains uncertain. Write the above content and the answers into `.ai/future/[feature].md`.
+Research the above: how comparable products handle it and the related best practices; ask me about anything that remains uncertain. Write the above content and the answers into `.ai/future/[feature].md`.

@@ -4,7 +4,7 @@
 
 ## 产物
 
-目标项目仅落盘以下极简配置，**不复制**插件正文：
+目标项目仅落盘以下最小配置，**不复制**插件正文：
 
 | 目标文件 | 处理方式 |
 | --- | --- |
@@ -23,11 +23,11 @@
 | 单体内核、CLI、仿真工具或编辑器工具 | `["implementation"]`（或 `["tools"]`） |
 | 存在 `demo/` 集成测试/试玩目录，或本次带 `--game-demo` | 在末尾追加 `"demo"` |
 
-若项目包含多个子目录/工作区但无法确定哪些应拆分为独立交付阶段、或阶段顺序存在歧义，使用 `AskUserQuestion` 向用户确认后再写入，不得静默猜写。
+若项目包含多个子目录/工作区但无法确定哪些应拆分为独立交付阶段、或阶段顺序存在歧义，使用 `AskUserQuestion` 向用户确认后再写入，不得跳过确认直接写入。
 
 ## 域适用性与映射表
 
-先用 `resolve-ttools-source.py` 取得已验证的源工作树，再结合目标项目事实选定 `domains` 与对应条目。未选中的域不写入；事实不足以判定某域是否适用时，不默认勾选也不静默省略，在收尾报告的「待确认域」中列出。源工作树中不存在的文件不得写入。
+先用 `resolve-ttools-source.py` 取得已验证的源工作树，再结合目标项目事实选定 `domains` 与对应条目。未选中的域不写入；事实不足以判定某域是否适用时，不默认启用也不静默省略，在收尾报告的「待确认域」中列出。源工作树中不存在的文件不得写入。
 
 ### Guides 映射（写入 `.agents/t-tools.json` 的 `guides`）
 
@@ -44,9 +44,9 @@
 
 | 归属域 | 写入分组键 | 写入条目（`source:` 相对路径 + `when`） |
 | --- | --- | --- |
-| `core`（恒选） | `core` | `source:protocols/runtime-boundaries.md`（读取上下文、判定来源冲突或选择脚本入口前）、`source:protocols/project-routing-contract.md`（解析本项目映射配置或本地覆写前）、`source:protocols/requirement-source-contract.md`（区分 PRD/用户故事/技术预研来源前）、`source:protocols/decision-continuity-contract.md`（提问、复用 Active Decision 或校验决策闭合前）、`source:protocols/subagent-dispatch.md`（派发 subagent 前） |
+| `core`（恒选） | `core` | `source:protocols/runtime-boundaries.md`（读取上下文、判定来源冲突或选择脚本入口前）、`source:protocols/project-routing-contract.md`（解析本项目映射配置或本地覆写前）、`source:protocols/requirement-source-contract.md`（区分 PRD/用户故事/技术可行性调研来源前）、`source:protocols/decision-continuity-contract.md`（提问、复用 Active Decision 或校验决策闭合前）、`source:protocols/subagent-dispatch.md`（派发 subagent 前） |
 | `core`（恒选） | `design` | `source:protocols/design-contract.md`（生成或校验技术设计前） |
-| `core`（恒选） | `execution` | `source:protocols/task-phase-execution.md`（规划、恢复或调度交付阶段前）、`source:protocols/super-run-state-contract.md`（运行或恢复 t-super-run 前）、`source:protocols/agent-task-output-contract.md`（解析执行/测试 agent 输出前）、`source:protocols/verification-evidence-contract.md`（规划或核对测试与验收证据前）、`source:protocols/acceptance-contract.md`（执行独立只读验收前）、`source:protocols/tests-to-run-contract.md`（返回或执行补测清单前） |
+| `core`（恒选） | `execution` | `source:protocols/task-phase-execution.md`（规划、恢复或调度交付阶段前）、`source:protocols/super-run-state-contract.md`（运行或恢复 t-super-run 前）、`source:protocols/agent-task-output-contract.md`（解析执行/测试 agent 输出前）、`source:protocols/verification-evidence-contract.md`（规划或核对测试与验收证据前）、`source:protocols/acceptance-contract.md`（执行独立只读验收前）、`source:protocols/tests-to-run-contract.md`（返回或执行补充验证清单前） |
 | `core`（恒选） | `quality` | `source:protocols/review-scope-contract.md`（确定代码审查范围前）、`source:protocols/review-correctness-contract.md`（审查正确性缺陷前）、`source:protocols/simplify-cleanup-contract.md`（执行代码简化清理前）、`source:protocols/code-comment-contract.md`（审计或整理注释前） |
 | `product` | `product` | `source:protocols/prd-code-consistency.md`（发布 PRD 前核对草稿与实现一致性）、`source:protocols/doc-anchor-contract.md`（校验文档锚点前） |
 | `game-demo` | `game-demo` | `source:protocols/demo-run-repair-contract.md`（运行或修复 Game Demo 前）、`source:protocols/diagnostic-report-contract.md`（输出 Demo 诊断报告前） |
@@ -64,6 +64,8 @@
 ```
 
 ## 幂等合并与校验
+
+**幂等（Idempotency）**：同一操作重复执行与执行一次的结果相同；本节规则保证重复运行只合并不覆盖既有定制。
 
 - **新建**：写入 `.agents/t-tools.json`，带空 `custom` 骨架（`{"guides": {"overrides": {}, "append": {}}, "protocols": {"append": {}}}`）便于团队后续按需定制。
 - **重跑合并**：
