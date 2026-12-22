@@ -38,14 +38,14 @@ allowed-tools:
 ## 核心约束
 
 **路径与域**：
-- `<domain>` 只能是 `auth`、`billing`、`core`、`integration`；父目录缺失且目标域已明确时才创建对应 `.ai/` 子目录
+- `<domain>` 取项目已确认的业务域：通用服务项目常见 `auth`、`billing`、`core`、`integration`，游戏项目常用 `core`（玩法即核心业务）或项目声明的玩法域（如 `gameplay`、`economy`）；项目未声明域体系时默认 `core`，不凭空创造未确认的域。父目录缺失且目标域已明确时才创建对应 `.ai/` 子目录
 - `/t-prd` 不写入 `docs/prd/` 和 `docs/user-stories/`
 - PRD、用户故事和技术预研的读取与写入边界统一参考 `${T_TOOLS_ROOT}/protocols/requirement-source-contract.md`
 - 需要核实第三方平台能力、协议边界或外部库约束时，可按需调用 Context7（优先）与 WebSearch 补充事实，不能替代用户确认
 
 **PRD 内容边界**：
 - 聚焦产品边界与规则，不承载接口 schema、数据库建表或技术方案
-- 可以写：接口能力范围、访问控制原则、租户/realm 边界、兼容性要求、前端页面入口、关键交互、状态反馈约束、skill 交付能力范围（触发场景、能力边界、成功条件；不写文件结构）
+- 可以写：接口能力范围、访问控制原则、数据归属边界（如租户/realm 或玩家存档）、兼容性要求、前端页面或游戏界面入口、关键交互、状态反馈约束、skill 交付能力范围（触发场景、能力边界、成功条件；不写文件结构）
 - 禁止写：具体端点（`GET/POST /api/...`）、请求/响应参数表、HTTP 状态码列表、数据库表结构/迁移方案、实现语言类型定义；代码文件路径列表同样禁止，`t-anchor` 锚点注释除外（机器验证元数据，见 `${T_TOOLS_ROOT}/protocols/doc-anchor-contract.md`，草稿默认不带）
 
 **更新行为**：
