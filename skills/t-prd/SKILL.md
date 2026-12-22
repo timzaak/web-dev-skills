@@ -16,8 +16,8 @@ allowed-tools:
 
 # PRD 草稿维护
 
-运行时边界：`${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`（判断产物写入位置或项目事实与插件默认冲突时读）
-决策依据、提问与 PRD 澄清门禁：`${CLAUDE_PLUGIN_ROOT}/protocols/decision-continuity-contract.md`（收集信息时读，提问或写入前必读）
+运行时边界：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`（判断产物写入位置或项目事实与插件默认冲突时读）
+决策依据、提问与 PRD 澄清门禁：`${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md`（收集信息时读，提问或写入前必读）
 
 若本 skill、spec 或既有文档之间冲突，停止、说明冲突并等待澄清；不要平均折中。
 
@@ -40,18 +40,18 @@ allowed-tools:
 **路径与域**：
 - `<domain>` 只能是 `auth`、`billing`、`core`、`integration`；父目录缺失且目标域已明确时才创建对应 `.ai/` 子目录
 - `/t-prd` 不写入 `docs/prd/` 和 `docs/user-stories/`
-- PRD、用户故事和技术预研的读取与写入边界统一参考 `${CLAUDE_PLUGIN_ROOT}/protocols/requirement-source-contract.md`
+- PRD、用户故事和技术预研的读取与写入边界统一参考 `${T_TOOLS_ROOT}/protocols/requirement-source-contract.md`
 - 需要核实第三方平台能力、协议边界或外部库约束时，可按需调用 Context7（优先）与 WebSearch 补充事实，不能替代用户确认
 
 **PRD 内容边界**：
 - 聚焦产品边界与规则，不承载接口 schema、数据库建表或技术方案
 - 可以写：接口能力范围、访问控制原则、租户/realm 边界、兼容性要求、前端页面入口、关键交互、状态反馈约束、skill 交付能力范围（触发场景、能力边界、成功条件；不写文件结构）
-- 禁止写：具体端点（`GET/POST /api/...`）、请求/响应参数表、HTTP 状态码列表、数据库表结构/迁移方案、实现语言类型定义；代码文件路径列表同样禁止，`t-anchor` 锚点注释除外（机器验证元数据，见 `${CLAUDE_PLUGIN_ROOT}/protocols/doc-anchor-contract.md`，草稿默认不带）
+- 禁止写：具体端点（`GET/POST /api/...`）、请求/响应参数表、HTTP 状态码列表、数据库表结构/迁移方案、实现语言类型定义；代码文件路径列表同样禁止，`t-anchor` 锚点注释除外（机器验证元数据，见 `${T_TOOLS_ROOT}/protocols/doc-anchor-contract.md`，草稿默认不带）
 
 **更新行为**：
 - 已有同名草稿 → update 路径，以草稿为基底逐章更新
 - 无草稿但有同名正式 PRD → draft-from-published 路径，以正式 PRD 为基线创建草稿，不覆盖正式 PRD
-- 无草稿且无正式 PRD → create 路径，使用 [template.md](${CLAUDE_PLUGIN_ROOT}/skills/t-prd/template.md)
+- 无草稿且无正式 PRD → create 路径，使用 [template.md](${T_TOOLS_ROOT}/skills/t-prd/template.md)
 - 已有同名 draft user story 文件 → 追加到合适章节，不重建
 
 **user story 引用**：
@@ -80,8 +80,8 @@ allowed-tools:
 - `.ai/user-stories/**/*.md` — draft 用户故事文档
 
 写作规范（生成相应内容时读取）：
-- `${CLAUDE_PLUGIN_ROOT}/guides/product/prd.md` — PRD 编写规范
-- `${CLAUDE_PLUGIN_ROOT}/guides/product/user-story.md` — 用户故事规范
+- `${T_TOOLS_ROOT}/guides/product/prd.md` — PRD 编写规范
+- `${T_TOOLS_ROOT}/guides/product/user-story.md` — 用户故事规范
 
 Decision Brief 缺失时先确认当前对话是否已有明确、可追踪的产品决策；若缺少会改变目标、范围或成功标准的裁决，提示先运行 `/t-decision [feature]`。技术预研缺失时，仅当技术未知会改变产品范围、业务规则、用户流程或验收目标，才提示先运行 `/t-tech-research [feature]`；否则继续创建草稿。独立需求文档、PRD、user story 或其索引缺失是正常的新建路径，不得据此要求用户提供文档；若已有相关 PRD，则必须读取。其他缺口按 Decision Exposure Gate 分类：可查事实由 skill 调查；需要用户裁决的信息必须提问；只有不需要用户选择的证据限制可以写入文档。
 
@@ -105,23 +105,23 @@ Decision Brief 缺失时先确认当前对话是否已有明确、可追踪的�
 
 ### 4. 检查、补齐并关联 user story
 
-读取 `${CLAUDE_PLUGIN_ROOT}/guides/product/prd.md` 和 `user-story.md`；`docs/user-stories/00-index.md`、`_README.md`、`_roles.md` 存在时再读取。搜索与当前 feature、角色或领域相关的已有 `docs/user-stories/`、`.ai/user-stories/` 文件；已有 PRD 已在步骤 1 查阅。相关 user story 不存在时继续生成本轮 user story 与 PRD 草稿。
+读取 `${T_TOOLS_ROOT}/guides/product/prd.md` 和 `user-story.md`；`docs/user-stories/00-index.md`、`_README.md`、`_roles.md` 存在时再读取。搜索与当前 feature、角色或领域相关的已有 `docs/user-stories/`、`.ai/user-stories/` 文件；已有 PRD 已在步骤 1 查阅。相关 user story 不存在时继续生成本轮 user story 与 PRD 草稿。
 
 执行：
 - 已存在足够覆盖的 user story → 直接引用，不重复创建
 - 缺少少量场景 → 写入或追加 `.ai/user-stories/<domain>/<feature>.md`
 - 从已有草稿/正式 PRD 提取交叉引用和已有能力边界
 
-新增 user story 必须遵循 `${CLAUDE_PLUGIN_ROOT}/guides/product/user-story.md` 的结构和 GWT 风格验收标准，使用 [user-story-template.md](${CLAUDE_PLUGIN_ROOT}/skills/t-prd/user-story-template.md)。
+新增 user story 必须遵循 `${T_TOOLS_ROOT}/guides/product/user-story.md` 的结构和 GWT 风格验收标准，使用 [user-story-template.md](${T_TOOLS_ROOT}/skills/t-prd/user-story-template.md)。
 
 补齐后仍不足时：缺口影响产品语义、范围、角色、业务状态或验收目标 → 返回步骤 3，停止写入；产品语义已确认、仅缺独立 user story 文件 → 作为追踪覆盖工作补齐，不得写成待用户确认。
 
 ### 5. 生成 PRD 草稿
 
-create 路径使用 [template.md](${CLAUDE_PLUGIN_ROOT}/skills/t-prd/template.md)；draft-from-published 和 update 路径按"更新行为"逐章处理。按决策连续性协议的 Artifact Trace 将决策融入 PRD 正文，并在账本中维护 PRD Trace；已有决策章节按该协议迁移。不适用章节保留并标记"不适用"。写入后运行：
+create 路径使用 [template.md](${T_TOOLS_ROOT}/skills/t-prd/template.md)；draft-from-published 和 update 路径按"更新行为"逐章处理。按决策连续性协议的 Artifact Trace 将决策融入 PRD 正文，并在账本中维护 PRD Trace；已有决策章节按该协议迁移。不适用章节保留并标记"不适用"。写入后运行：
 
 ```bash
-python ${CLAUDE_PLUGIN_ROOT}/scripts/check-decision-closure.py .ai/prd/<domain>/$ARGUMENTS.md
+python ${T_TOOLS_ROOT}/scripts/check-decision-closure.py .ai/prd/<domain>/$ARGUMENTS.md
 ```
 
 命中项按 Decision Exposure Gate 处理；扫描通过后再对照 Snapshot 检查 PRD 和 user story，遗漏或无依据的产品结论回到步骤 3。通过后方可交付；技术细节交给 `/t-design`。
@@ -159,5 +159,5 @@ python ${CLAUDE_PLUGIN_ROOT}/scripts/check-decision-closure.py .ai/prd/<domain>/
 
 ## 附加资源
 
-- PRD 模板：[template.md](${CLAUDE_PLUGIN_ROOT}/skills/t-prd/template.md)
-- User Story 模板：[user-story-template.md](${CLAUDE_PLUGIN_ROOT}/skills/t-prd/user-story-template.md)
+- PRD 模板：[template.md](${T_TOOLS_ROOT}/skills/t-prd/template.md)
+- User Story 模板：[user-story-template.md](${T_TOOLS_ROOT}/skills/t-prd/user-story-template.md)

@@ -2,7 +2,7 @@
 
 [English](README.en.md)
 
-面向实际项目的通用 Claude Code 工程工作流插件：可执行、可恢复、可验收。插件保留阶段编排、决策追踪、质量门禁和状态恢复；生产技术栈、架构与测试实践来自目标项目，不再内置领域预设。Web Demo 与 Figma 能力继续提供。
+面向实际项目的通用 AI 工程工作流集：可执行、可恢复、可验收。工作流保留阶段编排、决策追踪、质量门禁和状态恢复；生产技术栈、架构与测试实践来自目标项目，不再内置领域预设。Web Demo 与 Figma 能力继续提供。通过 `~/.agents/skills/` 下的薄路由 skill 接入 Claude Code、Codex、ZCode 等工具。
 
 ```text
 Decision -> PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> 发布
@@ -10,19 +10,19 @@ Decision -> PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> �
 
 ![T-Tools 工程工作流知识图谱](knowledge-graph.zh-CN.webp)
 
-先读 [结构说明](human/structure.md)，需求表达参考 [口述模板](human/speech-template.md)。泛化边界见 [generalization.md](human/generalization.md)，从项目沉淀领域知识的后续设计见 [方案](human/generalization-plan.md)；项目内闭环尚未实现为新命令，把真实项目经验回灌领域模板的入口是 `t-harvest`。
+先读 [结构说明](human/structure.md)，需求表达参考 [口述模板](human/speech-template.md)。把真实项目经验回灌领域模板的入口是 `t-harvest`。
 
 ## 快速上手
 
-命令均由用户显式触发；不知道入口时用 `/t-tools:t-how`。在已有项目根目录执行：
+命令均由用户显式触发；不知道入口时用 `/t-tool t-how`。在已有项目根目录执行：
 
 ```text
-/t-tools:t-init
-/t-tools:t-decision sample-feature
-/t-tools:t-prd sample-feature
-/t-tools:t-design sample-feature
-/t-tools:t-super-run sample-feature --phase implementation
-/t-tools:t-prd-publish sample-feature
+/t-tool t-init
+/t-tool t-decision sample-feature
+/t-tool t-prd sample-feature
+/t-tool t-design sample-feature
+/t-tool t-super-run sample-feature --phase implementation
+/t-tool t-prd-publish sample-feature
 ```
 
 主要未知项是技术可行性、依赖或成本时先用 t-tech-research，与 PRD 在设计前收敛。只有不改变业务逻辑、产品规则、用户流程或验收目标的纯技术方案，才能从技术预研直接进入设计。
@@ -31,22 +31,22 @@ Decision -> PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> �
 
 ## 阶段与项目约束
 
-- **按阶段推进，随时断点续跑**：按项目实际交付面在 `.agents/t-tools.json` 中声明 `supported_phases`（无插件默认阶段集，细则见 [阶段执行协议](protocols/task-phase-execution.md)）。`t-super-run <feature> --phase <phase>` 每次只跑一个阶段并由独立只读 accept 收口；中断后重跑同一命令即可续跑，想先审阅任务清单可用 `t-task -> t-run`。
+- **按阶段推进，随时断点续跑**：按项目实际交付面在 `.agents/t-tools.json` 中声明 `supported_phases`（无默认阶段集，细则见 [阶段执行协议](protocols/task-phase-execution.md)）。`t-super-run <feature> --phase <phase>` 每次只跑一个阶段并由独立只读 accept 收口；中断后重跑同一命令即可续跑，想先审阅任务清单可用 `t-task -> t-run`。
 - **尊重现有项目，轻量无侵入**：工程规则直接以项目的 `AGENTS.md`、代码、配置和文档为准。`t-init` 只补充运行说明与极简配置，不改写应用骨架，也不往项目复制规范正文。
 - **推送前守住 CI 底线**：`t-push` 会执行项目本地 CI 检查，未通过时自动拦截。
 
 ## Web Demo
 
 ```text
-/t-tools:t-init --web-demo
-/t-tools:t-super-run sample-feature --phase web-demo
-/t-tools:t-web-demo-run demo/e2e/<role>/<scenario>.e2e.ts
-/t-tools:t-web-demo-run-all
-/t-tools:t-web-demo-run-all continue
-/t-tools:t-web-demo-accept <role>
+/t-tool t-init --web-demo
+/t-tool t-super-run sample-feature --phase web-demo
+/t-tool t-web-demo-run demo/e2e/<role>/<scenario>.e2e.ts
+/t-tool t-web-demo-run-all
+/t-tool t-web-demo-run-all continue
+/t-tool t-web-demo-accept <role>
 ```
 
-初始化仅建立独立 Playwright 与日志通路，smoke 不代表真实故事已验收。URL、身份、数据隔离和清理由项目定义；自动环境管理需要项目本地 `scripts/demo-start.py`、`demo-health.py`、`demo-stop.py`（退出码 0 为成功）。fixture/外部管理环境时 runner 使用 `--no-auto-env`，不存在插件应用环境回退。细则见 [Web Demo 指南](guides/web-demo/e2e-testing.md) 与 [修复契约](protocols/demo-run-repair-contract.md)。
+初始化仅建立独立 Playwright 与日志通路，smoke 不代表真实故事已验收。URL、身份、数据隔离和清理由项目定义；自动环境管理需要项目本地 `scripts/demo-start.py`、`demo-health.py`、`demo-stop.py`（退出码 0 为成功）。fixture/外部管理环境时 runner 使用 `--no-auto-env`，不存在源仓库应用环境回退。细则见 [Web Demo 指南](guides/web-demo/e2e-testing.md) 与 [修复契约](protocols/demo-run-repair-contract.md)。
 
 ## Figma
 
@@ -54,7 +54,7 @@ Decision -> PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> �
 
 ## 质量链与辅助入口
 
-提交前按 `t-review --fix -> t-simplify -> t-push` 收口；修复使证据失效时补跑回归和独立验收。review 默认只报告，存在未修复正确性问题不得 push；push 运行项目 CI 并支持远端失败恢复，见 [t-push](skills/t-push/SKILL.md)。发布由 `scripts/release.py` 和 t-release 约束，语义版本不带 v，git tag 带 v。
+提交前按 `t-review --fix -> t-simplify -> t-push` 收口；修复使证据失效时补跑回归和独立验收。review 默认只报告，存在未修复正确性问题不得 push；push 运行项目 CI 并支持远端失败恢复，见 [t-push](skills/t-push/SKILL.md)。发布由 `scripts/release.py` 和 t-release 约束，语义版本不带 v，git tag 带 v；tag 推送后 t-release 监控发布完成，并按 [release notes 契约](protocols/release-notes-contract.md)起草英文 notes，经用户确认后更新 GitHub Release。
 
 | 目标 | 入口 |
 | --- | --- |
@@ -91,16 +91,16 @@ python scripts/export-template.py export <template> --output /path/to/export-dir
 ## 安装
 
 ```bash
-git clone <repo-url>
-cd /your-project
-claude --plugin-dir /path/to/web-dev-skills
+git clone <repo-url> <固定路径>
 ```
+
+按 [跨工具使用说明](human/use-in-other-agents.md) 在 `~/.agents/skills/t-tool/` 创建薄路由 skill，把克隆路径注入为 `${T_TOOLS_ROOT}`。所有工具统一以 `/t-tool <skill-name>` 触发（Claude Code、Codex、ZCode 等）。
 
 配置 Context7 MCP 供需要依赖文档的入口使用；Figma 工作流需要官方 Figma MCP，素材转换需要 ffmpeg/ffprobe、svgo 与 kyz，具体读取 [素材指南](guides/figma/assets.md)。Web Demo 需要 Python/uv、Node 与 Playwright 浏览器，日志库 [`playwright-unified-logger`](https://github.com/timzaak/playwright-unified-logger) 由 `t-init --web-demo` 以 npm 包安装。工作流按需创建 .ai/ 与 docs/，不要求预建空状态。
 
-其它 AI 工具的薄路由接入见 [跨工具使用说明](human/use-in-other-agents.md)。共享契约在 `protocols/`，由各 skill 按需引用。
+共享契约在 `protocols/`，由各 skill 按需引用。
 
-## 使用本插件的项目
+## 使用 t-tools 的项目
 
 - [Herald](https://github.com/timzaak/herald) — 多租户认证与授权系统
 - [RMQTT-Things](https://github.com/timzaak/rmqtt-things) — 物联网物模型管理平台

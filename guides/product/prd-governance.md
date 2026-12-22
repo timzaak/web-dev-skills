@@ -1,6 +1,6 @@
 # PRD 治理建议（`t-dream` 报告输出）
 
-在 `t-dream` audit 中输出 PRD 治理建议时读取本指南。目标是让 `docs/prd/**` 成为当前权威需求源：合并重复文档、归档或删除过期迭代记录、更新索引和引用。本指南只用于形成报告中的治理建议；`t-dream` 不执行写入，建议结构以 `${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md` 的 PRD Governance Recommendations 为准。
+在 `t-dream` audit 中输出 PRD 治理建议时读取本指南。目标是让 `docs/prd/**` 成为当前权威需求源：合并重复文档、归档或删除过期迭代记录、更新索引和引用。本指南只用于形成报告中的治理建议；`t-dream` 不执行写入，建议结构以 `${T_TOOLS_ROOT}/protocols/dream-report-contract.md` 的 PRD Governance Recommendations 为准。
 
 ## 治理原则
 
@@ -12,7 +12,7 @@
 - 代码现状只用于校验当前事实；产品规则仍以当前需求判断表达。
 - 冲突规则按更具体、更新、已实现或已被索引标为权威的来源裁决，并在新 PRD 中只保留裁决后的规则。
 - 保持链接可达：建议同步更新 `docs/prd/00-index.md`、总览、领域模型、相关 PRD 的参考和用户故事引用。
-- 整理建议只基于 `docs/` 已发布来源，不读取 `.ai/` 草稿；边界见 `${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md` 的 Input Boundary。
+- 整理建议只基于 `docs/` 已发布来源，不读取 `.ai/` 草稿；边界见 `${T_TOOLS_ROOT}/protocols/dream-report-contract.md` 的 Input Boundary。
 
 ## 建议流程
 
@@ -30,7 +30,7 @@
 3. **拟定新权威 PRD 要点**
    - 每份新 PRD 使用紧凑结构：标题、状态、创建时间、优先级、权威范围；相关用户故事表（只列 ID、标题、影响说明）；范围界定（包含/不包含）；当前业务规则和状态；API/前端用户可见约束；验收目标；参考资料。
    - 正文以当前规则为主线；如需说明历史，仅保留一句旧术语的非权威状态。
-   - 对已有实现支撑的关键规则，建议在治理执行时按 `${CLAUDE_PLUGIN_ROOT}/protocols/doc-anchor-contract.md` 回填 `t-anchor` 锚点（哈希由脚本 `print` 子命令生成），供后续 `t-dream` 机械校验漂移。
+   - 对已有实现支撑的关键规则，建议在治理执行时按 `${T_TOOLS_ROOT}/protocols/doc-anchor-contract.md` 回填 `t-anchor` 锚点（哈希由脚本 `print` 子命令生成），供后续 `t-dream` 机械校验漂移。
 
 4. **旧 PRD 处置建议**
    - 默认建议移动到 `docs/prd/archive/...`，并在文件顶部标注“不再作为权威需求源”。

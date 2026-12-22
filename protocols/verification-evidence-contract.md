@@ -1,6 +1,6 @@
 # Verification Evidence Contract
 
-供设计、任务规划、dev/test、accept 和执行收尾共同消费；同一会话已加载且未变化时复用，不重复全文读取。测试层级选择按 `${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md`；本协议是行为证据标准、复用失效与跨阶段承接的唯一定义。
+供设计、任务规划、dev/test、accept 和执行收尾共同消费；同一会话已加载且未变化时复用，不重复全文读取。测试层级选择按 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md`；本协议是行为证据标准、复用失效与跨阶段承接的唯一定义。
 
 ## 有效证据标准
 

@@ -14,11 +14,11 @@ allowed-tools:
 
 # 技术设计质量检查
 
-运行时边界：`${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`（判断产物写入位置或脚本入口与插件默认冲突时读）
-需求来源边界：`${CLAUDE_PLUGIN_ROOT}/protocols/requirement-source-contract.md`（区分草稿与已发布需求来源或处理两者冲突时读）
-决策连续性和用户决策暴露：`${CLAUDE_PLUGIN_ROOT}/protocols/decision-continuity-contract.md`（提问、更新决策账本或处理决策暴露门禁时读）
-设计生成状态：`${CLAUDE_PLUGIN_ROOT}/protocols/design-contract.md` 的 Design State 节（校验设计 .state.json 时读）
-评分维度、Clarification Gate、严重级别、报告结构与 Pass Gate：`${CLAUDE_PLUGIN_ROOT}/protocols/design-check-rubric.md`（评分或生成分级结论前读）
+运行时边界：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`（判断产物写入位置或脚本入口与插件默认冲突时读）
+需求来源边界：`${T_TOOLS_ROOT}/protocols/requirement-source-contract.md`（区分草稿与已发布需求来源或处理两者冲突时读）
+决策连续性和用户决策暴露：`${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md`（提问、更新决策账本或处理决策暴露门禁时读）
+设计生成状态：`${T_TOOLS_ROOT}/protocols/design-contract.md` 的 Design State 节（校验设计 .state.json 时读）
+评分维度、Clarification Gate、严重级别、报告结构与 Pass Gate：`${T_TOOLS_ROOT}/protocols/design-check-rubric.md`（评分或生成分级结论前读）
 
 本检查为可选，不作为 `/t-super-run` 的硬性前置；质量结论只约束本次检查报告，是否跳过修复继续 `/t-super-run` 由用户按风险决定。
 
@@ -30,8 +30,8 @@ allowed-tools:
 - 决策账本：`.ai/decision-log/[feature].md`（存在时必须读取）
 - 需求来源：`.ai/user-stories/**/*.md`、`docs/user-stories/**/*.md`、`.ai/prd/**/*.md`、`docs/prd/**/*.md`、`.ai/tech-research/**/*.md`
 - 规范来源：
-  - `${CLAUDE_PLUGIN_ROOT}/guides/core/environment-and-testing-guide.md`
-  - `${CLAUDE_PLUGIN_ROOT}/guides/core/quality.md`
+  - `${T_TOOLS_ROOT}/guides/core/environment-and-testing-guide.md`
+  - `${T_TOOLS_ROOT}/guides/core/quality.md`
   - `AGENTS.md`
 
 ## 执行流程
@@ -39,7 +39,7 @@ allowed-tools:
 - 校验主文档是否存在，并按主文档 §4.2 交付端范围校验适用端的分端文档是否存在。
 - `.ai/design/[feature]/.state.json` 缺失或状态不是 `complete` 时停止，提示先恢复 `/t-design [feature]`。
 - 从设计文档提取引用的用户故事、PRD、技术预研、接口、数据库变更、各端范围、测试策略。
-- 运行 `python ${CLAUDE_PLUGIN_ROOT}/scripts/check-design.py ".ai/design/[feature].md" --require-complete --json`；失败时先按结构化结果修正文档，不进入评分，后续扫描使用其 `design_documents` 列表。
+- 运行 `python ${T_TOOLS_ROOT}/scripts/check-design.py ".ai/design/[feature].md" --require-complete --json`；失败时先按结构化结果修正文档，不进入评分，后续扫描使用其 `design_documents` 列表。
 - 对主文档和全部适用分端文档运行决策闭合扫描；`needs_user_answer` 和澄清处理按 rubric 的 Clarification Gate 执行（先查 Decision Log，未解决时 `AskUserQuestion` 阻塞提问，回答后更新 Decision Log 和设计文档再重新扫描）。
 - 核对设计文档与需求来源的一致性。设计引用 `.ai/user-stories` 时确认其为 draft 候选来源且路径存在；同时存在相关 `docs/user-stories` 时检查是否有未说明冲突。纯技术方案可接受 `.ai/tech-research/[feature].md` 作为唯一需求来源，不得因缺少 PRD/用户故事扣 P0。
 - 核对设计文档与项目规范的一致性。

@@ -47,7 +47,7 @@
 
 ## 脚本契约
 
-`${CLAUDE_PLUGIN_ROOT}/scripts/check-doc-anchors.py`，按 `${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md` 的脚本入口规则调用（目标项目 `scripts/check-doc-anchors.py` 优先，插件脚本回退）。
+`${T_TOOLS_ROOT}/scripts/check-doc-anchors.py`，按 `${T_TOOLS_ROOT}/protocols/runtime-boundaries.md` 的脚本入口规则调用（目标项目 `scripts/check-doc-anchors.py` 优先，插件脚本回退）。
 
 - `verify <docs...> --project-root <根> [--json]`：校验文档内全部锚点。JSON 输出 `{status, anchor_count, moved_count, anchors:[{id, source, line, target, start, end, status}], finding_count, findings:[{code, source, message, line}]}`；`status` 为 `failed` 当且仅当存在 findings。退出码：有 findings 为 1，否则为 0。
 - findings 只包含 `INVALID_ANCHOR_SYNTAX`、`DUPLICATE_ANCHOR_ID`、`INVALID_TARGET_PATH`、`INVALID_ANCHOR_RANGE`、`MISSING_TARGET_FILE`、`ANCHOR_DRIFTED`、`DOC_NOT_FOUND`；`moved` 只计入 `anchors` 与 `moved_count`，不影响退出码。
@@ -55,5 +55,5 @@
 
 ## 调用方
 
-- `t-dream`：对检查范围内的已发布文档运行 `verify`，结果注入共享上下文包；`drifted` / `missing-file` 按已验证证据进入候选问题（验证方式: 脚本），消费规则见 `${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md`。
+- `t-dream`：对检查范围内的已发布文档运行 `verify`，结果注入共享上下文包；`drifted` / `missing-file` 按已验证证据进入候选问题（验证方式: 脚本），消费规则见 `${T_TOOLS_ROOT}/protocols/dream-report-contract.md`。
 - PRD 分层例外：锚点注释不受 `guides/product/prd.md` 禁止项"具体代码文件路径列表"约束，见该规范与 `protocols/prd-check-rubric.md` 的对应条目。

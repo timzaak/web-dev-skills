@@ -28,14 +28,14 @@ Web Demo runner以最后一行 `Result: {json}` 交付机器可解析结果。
 
 - 诊断使用 web-demo-diagnose，输入 testFile、实际失败的 runId 和 testCaseTitle。
 - recommended_agent 为 web-demo-dev（测试资产）、project-dev（生产实现）或 manual（环境/权限）。
-- 所有 Agent 调用必须先按 `${CLAUDE_PLUGIN_ROOT}/protocols/subagent-dispatch.md` 注入角色规范。
-- 修复返回必须按 `${CLAUDE_PLUGIN_ROOT}/protocols/agent-task-output-contract.md` 解析 `task_completion.change_scope` 和 `tests_to_run`。
-- 补测命令必须符合 `${CLAUDE_PLUGIN_ROOT}/protocols/tests-to-run-contract.md`，并按 implementation -> web-demo 串行。与当前定向 Demo 验证完全相同的命令去重，不重复执行。
+- 所有 Agent 调用必须先按 `${T_TOOLS_ROOT}/protocols/subagent-dispatch.md` 注入角色规范。
+- 修复返回必须按 `${T_TOOLS_ROOT}/protocols/agent-task-output-contract.md` 解析 `task_completion.change_scope` 和 `tests_to_run`。
+- 补测命令必须符合 `${T_TOOLS_ROOT}/protocols/tests-to-run-contract.md`，并按 implementation -> web-demo 串行。与当前定向 Demo 验证完全相同的命令去重，不重复执行。
 - 缺少 `tests_to_run` 时记录 P1 契约缺失，并按实际 `change_scope` 执行至少一条最小补测。补测失败记录风险，但继续 Demo 验证和后续尝试。
 
 ### 项目环境与数据隔离
 
-- 自动环境模式只调用目标项目 scripts/demo-health.py、demo-start.py；退出码 0 为健康/成功。缺少 hook 时停止，不提供插件应用环境回退。启停和健康检查在项目根执行，hook 自行定义真实服务和依赖。
+- 自动环境模式只调用目标项目 scripts/demo-health.py、demo-start.py；退出码 0 为健康/成功。缺少 hook 时停止，不提供源仓库应用环境回退。启停和健康检查在项目根执行，hook 自行定义真实服务和依赖。
 - fixture 或外部管理模式每次 runner 都保留 --no-auto-env；仍须按项目说明确认 URL、身份与服务就绪。缺失时报告受阻，不拿 smoke 代替故事验证。
 - 修复前后比较真实文件变化；按项目构建/刷新规则确认运行中服务加载了新实现，必要时执行项目本地启停。不能只依赖 change_scope 或推荐角色判断刷新范围。
 - 数据隔离由项目 fixture/清理入口负责，只清理本次可追踪的测试数据。批次文件间核查清理；失败时 block 保留断点，恢复先处理遗留数据。不能通过删除全库或未知服务重建隔离。

@@ -1,6 +1,6 @@
 # Figma 素材处理
 
-结构和字段以 `${CLAUDE_PLUGIN_ROOT}/protocols/figma-workflow-contract.md` 为准，本页只说明执行方法。
+结构和字段以 `${T_TOOLS_ROOT}/protocols/figma-workflow-contract.md` 为准，本页只说明执行方法。
 
 ## 发现零散素材
 
@@ -42,10 +42,10 @@
 
 ## 批量转换
 
-1. 下载素材和隔离证据后，按契约写工作目录 `assets-plan.json`，在目标项目根运行 `python ${CLAUDE_PLUGIN_ROOT}/scripts/figma-assets.py batch <plan>`。图片处理需要 Pillow，缺失时运行 `python -m pip install Pillow` 后重跑。单张临时转换使用 `image <source> <output> --reference-png <isolated.png>`；矢量/视频使用 `svg|video` 子命令，临时转换不能代替 batch manifest。预处理 PNG、TinyPNG 临时文件及待校验产物均写入系统临时目录，校验通过后再落位到 `outputPath`，不在目标资产目录生成 `.tmp*` 中间文件。
+1. 下载素材和隔离证据后，按契约写工作目录 `assets-plan.json`，在目标项目根运行 `python ${T_TOOLS_ROOT}/scripts/figma-assets.py batch <plan>`。图片处理需要 Pillow，缺失时运行 `python -m pip install Pillow` 后重跑。单张临时转换使用 `image <source> <output> --reference-png <isolated.png>`；矢量/视频使用 `svg|video` 子命令，临时转换不能代替 batch manifest。预处理 PNG、TinyPNG 临时文件及待校验产物均写入系统临时目录，校验通过后再落位到 `outputPath`，不在目标资产目录生成 `.tmp*` 中间文件。
 2. PNG 压缩需要 kyz daemon 的 tinify 代理：默认 `127.0.0.1:8477`（`--tinypng-proxy` 覆盖），按 `Host: api.tinify.com` 转发并自动读取 daemon token。转换前确认 `kyz daemon status` 的 proxy_listen 存在；代理/上游错误（401、429、body 超限）时停止并转述，不回退为本地有损压缩。上传超过默认 10 MiB 时先调大 `request_body_limit_bytes`。
 3. 失败时保留 plan 与 `raw/`，修复后重跑。输出已存在时默认停止；使用 `--overwrite-existing` 前须逐项确认是本次失败批处理的残留，或已获开发者明确替换授权。
-4. batch 成功后在同一目标项目根运行 `python ${CLAUDE_PLUGIN_ROOT}/scripts/figma-assets.py verify <plan>`，成功后再删除 `raw/`；保留 plan、manifest 与 `source/asset-*.png`，报告 batch/verify 的 stdout 汇总 JSON 与 manifest 路径。verify 不依赖 raw，可在 impl 交付前重跑。
+4. batch 成功后在同一目标项目根运行 `python ${T_TOOLS_ROOT}/scripts/figma-assets.py verify <plan>`，成功后再删除 `raw/`；保留 plan、manifest 与 `source/asset-*.png`，报告 batch/verify 的 stdout 汇总 JSON 与 manifest 路径。verify 不依赖 raw，可在 impl 交付前重跑。
 
 旧 plan 的透明字段和旧 manifest 没有脚本复验依据，不直接沿用：为所有 image 补充独立隔离 PNG，移除旧字段，再按失败恢复规则重新运行 batch。verify 失败回到 assets 修复，不以人工确认代替脚本门禁。
 

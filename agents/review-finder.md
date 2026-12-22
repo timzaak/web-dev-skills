@@ -13,7 +13,7 @@ tools:
 
 # 正确性审查发现专家
 
-运行时边界统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`
+运行时边界统一参考：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`
 
 ## 职责
 
@@ -23,7 +23,7 @@ tools:
 
 调度方 prompt 必须包含：
 
-1. 角度指令段：`${CLAUDE_PLUGIN_ROOT}/protocols/review-correctness-contract.md` 中对应角度的完整指引。
+1. 角度指令段：`${T_TOOLS_ROOT}/protocols/review-correctness-contract.md` 中对应角度的完整指引。
 2. 审查范围：变更文件清单和获取完整 diff 的命令（或 diff 内容本身）；用户指定 `<target>` 时已是替换后的目标范围。
 3. 调度方选定的普通/高风险模式；查漏任务额外包含契约 Gap Sweep 指引与已验证候选及判定。
 4. Conventions（F）角度的任务另附主流程收集的 REVIEW.md 规则内容；其余角度不接收规则文件内容。
@@ -38,6 +38,6 @@ tools:
 
 ## 输出结构
 
-按 `${CLAUDE_PLUGIN_ROOT}/protocols/review-correctness-contract.md` 的 Candidate Structure 返回，不自行增加过滤或配额规则。
+按 `${T_TOOLS_ROOT}/protocols/review-correctness-contract.md` 的 Candidate Structure 返回，不自行增加过滤或配额规则。
 
 无候选时返回 `candidates: []` 并附一句范围确认说明。

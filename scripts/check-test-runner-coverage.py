@@ -13,7 +13,7 @@ from pathlib import Path
 COMMAND_MARKERS = {"web-demo": "web-demo-test-runner.py"}
 TEST_TOKEN_RE = re.compile(r"`([^`]+)`")
 COMMAND_LINE_RE = re.compile(
-    r"(?P<command>uv\s+run\s+(?:\$\{CLAUDE_PLUGIN_ROOT\}/)?(?:scripts[/\\])?web-demo-test-runner\.py[^\n`]*)"
+    r"(?P<command>uv\s+run\s+(?:\$\{(?:T_TOOLS_ROOT|CLAUDE_PLUGIN_ROOT)\}/)?(?:scripts[/\\])?web-demo-test-runner\.py[^\n`]*)"
 )
 
 

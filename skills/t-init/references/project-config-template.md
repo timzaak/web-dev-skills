@@ -1,6 +1,6 @@
 # 项目映射配置模板与产物规则
 
-`t-init` 建立或增量更新目标项目映射配置时读取。配置结构、路径前缀、源根解析顺序、协议保护边界与冲突门禁以 `${CLAUDE_PLUGIN_ROOT}/protocols/project-routing-contract.md` 为准；本文仅规定 `t-init` 生成产物、域适用性判定和幂等合并步骤。
+`t-init` 建立或增量更新目标项目映射配置时读取。配置结构、路径前缀、源根解析顺序、协议保护边界与冲突门禁以 `${T_TOOLS_ROOT}/protocols/project-routing-contract.md` 为准；本文仅规定 `t-init` 生成产物、域适用性判定和幂等合并步骤。
 
 ## 产物
 
@@ -8,8 +8,8 @@
 
 | 目标文件 | 处理方式 |
 | --- | --- |
-| `.agents/t-tools.json` | 按 `${CLAUDE_PLUGIN_ROOT}/protocols/project-routing-contract.md` 的 `$schema_version: 1` 与下文阶段/域规则生成，提交进 Git，不含本机绝对路径 |
-| `.agents/t-tools-source.json` | `{"root": "<正斜杠绝对路径>", "revision": "<完整 commit>"}`，来自 `${CLAUDE_PLUGIN_ROOT}/scripts/resolve-ttools-source.py` 输出；本机文件，不提交，保留其他工具写入的外源键 |
+| `.agents/t-tools.json` | 按 `${T_TOOLS_ROOT}/protocols/project-routing-contract.md` 的 `$schema_version: 1` 与下文阶段/域规则生成，提交进 Git，不含本机绝对路径 |
+| `.agents/t-tools-source.json` | `{"root": "<正斜杠绝对路径>", "revision": "<完整 commit>"}`，来自 `${T_TOOLS_ROOT}/scripts/resolve-ttools-source.py` 输出；本机文件，不提交，保留其他工具写入的外源键 |
 | 根 `.gitignore` | 增补 `.agents/t-tools-source.json` 一行（确保 `.agents/t-tools.json` 不被忽略）；保留已有规则，无 `.gitignore` 时新建 |
 
 ## 项目阶段判定（写入 `.agents/t-tools.json` 的 `supported_phases`）
@@ -58,7 +58,7 @@
 ## t-tools 工作流入口
 
 - 项目运行、测试与环境入口：`scripts/index.md`
-- 项目适用的 guides 与 protocols 读取映射：`.agents/t-tools.json`（不复制插件正文；本机源路径在 `.agents/t-tools-source.json` 或环境变量中解析）
+- 项目适用的 guides 与 protocols 读取映射：`.agents/t-tools.json`（不复制源仓库正文；本机源路径在 `.agents/t-tools-source.json` 或环境变量中解析）
 ```
 
 ## 幂等合并、校验与旧文件迁移
@@ -68,5 +68,5 @@
   1. 先读取现有 `.agents/t-tools.json`；若非合法 JSON、根节点非对象或 `$schema_version` 不为 `1`，停止写入并报告冲突，不覆盖。
   2. 仅更新 `domains`、`guides` 与 `protocols`（若旧配置残留已废弃的 `source_revision` 键一并移除）；**完整保留**现有 `custom` 节与已确认的 `supported_phases`（若现有配置缺少 `supported_phases` 则按上节推断并确认后补写；若本次带 `--web-demo` 且未包含 `web-demo` 则在末尾增补；若项目交付面已明显变化则先向用户确认再更新，不静默覆盖）。
   3. 对 `.agents/t-tools-source.json` 仅更新 `root` 与 `revision`，原样保留其他工具写入的外源键。
-- **校验门禁**：写入后运行 `uv run ${CLAUDE_PLUGIN_ROOT}/scripts/resolve-project-config.py --project . --check`，要求返回 `status: "ok"` 且退出码为 `0`。
+- **校验门禁**：写入后运行 `uv run ${T_TOOLS_ROOT}/scripts/resolve-project-config.py --project . --check`，要求返回 `status: "ok"` 且退出码为 `0`。
 - **旧版路由层迁移提示**：若校验输出中 `legacy_artifacts` 非空（存在旧版 `.agents/skills/t-tool/SKILL.md`、`.claude/skills/t-tool/SKILL.md` 或 `.agents/guides/index.md`），不静默删除，在收尾报告中列出可安全移除的路径；若旧 `.agents/guides/index.md` 含「项目自订条目」，提醒用户迁入 `.agents/t-tools.json` 的 `custom.guides.append` 后再删除。

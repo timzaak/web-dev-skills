@@ -3,7 +3,10 @@ import argparse
 import hashlib
 import json
 import os
+import re
+import subprocess
 import sys
+import tempfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from pathlib import Path
@@ -50,15 +53,6 @@ def git_status_short() -> str:
     return result.stdout.strip()
 
 
-def git_private_path(path: str) -> Path:
-    result = git("rev-parse", "--git-path", path, capture=True)
-    ensure_success(result, f"Unable to resolve git private path: {path}")
-    resolved = Path(result.stdout.strip())
-    if not resolved.is_absolute():
-        resolved = REPO_ROOT / resolved
-    return resolved
-
-
 def detect_areas(files: list[str]) -> set[str]:
     areas: set[str] = set()
     for path in files:
@@ -74,7 +68,9 @@ def detect_areas(files: list[str]) -> set[str]:
 
 
 def ci_cache_path(session: str) -> Path:
-    return git_private_path(f"t-tools-push-ci/{session}.json")
+    # OS temp dir keyed per repo: t-push never writes into .git or the working tree.
+    repo_key = hashlib.sha256(str(REPO_ROOT).encode("utf-8")).hexdigest()[:12]
+    return Path(tempfile.gettempdir()) / "t-tools-push-ci" / f"{repo_key}-{session}.json"
 
 
 def load_ci_cache(session: str) -> dict[str, dict[str, str]]:
@@ -92,6 +88,45 @@ def save_ci_cache(session: str, cache: dict[str, dict[str, str]]) -> None:
     path = ci_cache_path(session)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(cache, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+ANSI_ESCAPE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
+STEP_LOG_TAIL_LINES = 40
+
+
+def ci_log_dir(session: str) -> Path:
+    # Same per-repo temp layout as the CI cache; step logs never enter .git or the worktree.
+    repo_key = hashlib.sha256(str(REPO_ROOT).encode("utf-8")).hexdigest()[:12]
+    return Path(tempfile.gettempdir()) / "t-tools-push-ci" / f"{repo_key}-{session}.logs"
+
+
+def sanitize_step_name(name: str) -> str:
+    return re.sub(r"[^A-Za-z0-9._-]+", "-", name).strip("-") or "step"
+
+
+def strip_ansi(text: str) -> str:
+    return ANSI_ESCAPE.sub("", text)
+
+
+def run_logged(command: list[str], cwd: Path, log_path: Path) -> int:
+    # Full child output goes to the step log; the console keeps one line per step.
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    with log_path.open("w", encoding="utf-8", errors="replace") as handle:
+        result = subprocess.run(command, cwd=str(cwd), stdout=handle, stderr=subprocess.STDOUT)
+    return result.returncode
+
+
+def step_failure_message(step: Step, returncode: int, log_path: Path) -> str:
+    # Fix-loop guidance: error summary, full log path, and its tail.
+    message = f"{step.name} failed with exit code {returncode}. Log: {log_path}"
+    try:
+        lines = strip_ansi(log_path.read_text(encoding="utf-8", errors="replace")).splitlines()
+    except OSError:
+        return message
+    if lines:
+        tail = lines[-STEP_LOG_TAIL_LINES:]
+        message += f"\n--- last {len(tail)} log lines ---\n" + "\n".join(tail)
+    return message
 
 
 def normalize_ci_session(session: str) -> str:
@@ -180,16 +215,26 @@ def demo_steps() -> list[Step]:
     return steps
 
 
-def run_steps(area: str, steps: list[Step]) -> None:
-    for step in steps:
+def run_steps(area: str, steps: list[Step], *, verbose: bool = False, log_dir: Path | None = None) -> None:
+    if not verbose and log_dir is None:
+        raise RuntimeError("Quiet run_steps requires a step log directory.")
+
+    for index, step in enumerate(steps, start=1):
         rel_cwd = step.cwd.relative_to(REPO_ROOT)
-        print(f"[{area}] Running {step.name}: {' '.join(step.command)} (cwd: {rel_cwd})", flush=True)
-        result = run_cmd(step.command, cwd=step.cwd)
-        if result.returncode != 0:
-            raise RuntimeError(f"{step.name} failed with exit code {result.returncode}.")
+        if verbose:
+            print(f"[{area}] Running {step.name}: {' '.join(step.command)} (cwd: {rel_cwd})", flush=True)
+            result = run_cmd(step.command, cwd=step.cwd)
+            if result.returncode != 0:
+                raise RuntimeError(f"{step.name} failed with exit code {result.returncode}.")
+            continue
+        log_path = log_dir / f"{area}-{index:02d}-{sanitize_step_name(step.name)}.log"
+        print(f"[{area}] Running {step.name} (log: {log_path})", flush=True)
+        returncode = run_logged(step.command, step.cwd, log_path)
+        if returncode != 0:
+            raise RuntimeError(step_failure_message(step, returncode, log_path))
 
 
-def run_ci(areas: set[str], *, ci_session: str, force_checks: bool = False, files: list[str] | None = None) -> None:
+def run_ci(areas: set[str], *, ci_session: str, force_checks: bool = False, files: list[str] | None = None, verbose: bool = False) -> None:
     builders = {
         "project": project_steps,
         "demo": demo_steps,
@@ -213,9 +258,10 @@ def run_ci(areas: set[str], *, ci_session: str, force_checks: bool = False, file
 
     failures: list[str] = []
     passed: list[str] = []
+    log_dir = ci_log_dir(ci_session)
     with ThreadPoolExecutor(max_workers=len(selected)) as executor:
         future_to_area = {
-            executor.submit(run_steps, area, steps): area
+            executor.submit(run_steps, area, steps, verbose=verbose, log_dir=log_dir): area
             for area, steps in selected.items()
         }
         for future in as_completed(future_to_area):
@@ -272,36 +318,6 @@ def worktree_fingerprint() -> str:
     return "sha256:" + digest.hexdigest()
 
 
-def push_record_path(session: str) -> Path:
-    return git_private_path(f"t-tools-push-ci/{session}-push.json")
-
-
-def save_push_record(session: str, record: dict) -> None:
-    path = push_record_path(session)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(".tmp")
-    temporary.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
-    temporary.replace(path)
-
-
-def load_push_record(session: str) -> dict | None:
-    path = push_record_path(session)
-    if not path.exists():
-        return None
-    try:
-        record = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
-        raise RuntimeError(f"Invalid push recovery record: {path}") from exc
-    if not isinstance(record, dict) or record.get("status") not in ("committing", "pending", "completed"):
-        raise RuntimeError(f"Invalid push recovery record: {path}")
-    for field in ("branch", "remote", "ref", "base_head", "message", "fingerprint"):
-        if not isinstance(record.get(field), str) or not record[field]:
-            raise RuntimeError(f"Invalid push recovery field: {field}")
-    if record["status"] != "committing" and (not isinstance(record.get("commit"), str) or not record["commit"]):
-        raise RuntimeError("Push recovery record is missing its commit.")
-    return record
-
-
 def current_head() -> str:
     result = git("rev-parse", "HEAD", capture=True)
     ensure_success(result, "Unable to resolve HEAD.")
@@ -318,56 +334,37 @@ def push_target() -> tuple[str, str, str]:
     ensure_success(ref, "Configure an upstream branch before pushing.")
     if remote.stdout.strip() == "." or not ref.stdout.strip().startswith("refs/heads/"):
         raise RuntimeError("Push requires an external upstream branch.")
-    return name, remote.stdout.strip(), ref.stdout.strip()
+    return remote.stdout.strip(), ref.stdout.strip()
 
 
-def remote_contains(record: dict) -> bool:
-    result = git("ls-remote", "--exit-code", record["remote"], record["ref"], capture=True)
+def remote_contains(remote: str, ref: str, commit: str) -> bool:
+    result = git("ls-remote", "--exit-code", remote, ref, capture=True)
     if result.returncode == 2:
         return False
     ensure_success(result, "Unable to confirm the remote branch.")
     remote_head = result.stdout.split()[0]
-    if remote_head == record["commit"]:
+    if remote_head == commit:
         return True
-    fetched = git("fetch", "--no-tags", record["remote"], record["ref"], capture=True)
+    fetched = git("fetch", "--no-tags", remote, ref, capture=True)
     ensure_success(fetched, "Unable to inspect the remote commit ancestry.")
-    ancestor = git("merge-base", "--is-ancestor", record["commit"], "FETCH_HEAD", capture=True)
+    ancestor = git("merge-base", "--is-ancestor", commit, "FETCH_HEAD", capture=True)
     if ancestor.returncode not in (0, 1):
         ensure_success(ancestor, "Unable to confirm remote commit ancestry.")
     return ancestor.returncode == 0
 
 
-def finish_push(session: str, record: dict) -> str:
-    if not remote_contains(record):
-        result = git("push", record["remote"], f"{record['commit']}:{record['ref']}")
-        ensure_success(result, f"Push failed. Commit {record['commit']} remains local; reuse CI session {session}.")
-    if not remote_contains(record):
-        raise RuntimeError(f"Remote has not confirmed commit {record['commit']}.")
-    record["status"] = "completed"
-    save_push_record(session, record)
-    return record["commit"]
+def push_and_confirm(remote: str, ref: str) -> str:
+    commit = current_head()
+    if not remote_contains(remote, ref, commit):
+        result = git("push", remote, f"{commit}:{ref}")
+        ensure_success(result, f"Push failed. Commit {commit} remains local.")
+    if not remote_contains(remote, ref, commit):
+        raise RuntimeError(f"Remote has not confirmed commit {commit}.")
+    return commit
 
 
-def resume_push(session: str, record: dict) -> str | None:
-    if push_target() != (record["branch"], record["remote"], record["ref"]):
-        raise RuntimeError("Push target changed; preserve the recovery record and resolve it before retrying.")
-    head = current_head()
-    if record["status"] == "committing":
-        if head == record["base_head"]:
-            return None
-        parent = git("rev-parse", "HEAD^", capture=True)
-        message = git("log", "-1", "--format=%B", capture=True)
-        if parent.returncode != 0 or parent.stdout.strip() != record["base_head"] or message.stdout.strip() != record["message"]:
-            raise RuntimeError("Cannot identify the interrupted commit; preserve the recovery record.")
-        record.update(status="pending", commit=head)
-        save_push_record(session, record)
-    if head != record["commit"] or worktree_fingerprint() != record["fingerprint"] or any(not name.startswith(".ai/") for name in changed_files()):
-        raise RuntimeError("Code changed after the recorded commit; revalidate it before starting a new push session.")
-    return finish_push(session, record)
-
-
-def stage_commit_push(message: str, *, ci_session: str) -> str:
-    branch, remote, ref = push_target()
+def stage_commit_push(message: str) -> str:
+    remote, ref = push_target()
     add = git("add", "-A")
     ensure_success(add, "Unable to stage changes.")
 
@@ -381,21 +378,13 @@ def stage_commit_push(message: str, *, ci_session: str) -> str:
     print(cached_stat.stdout.rstrip(), flush=True)
     print(f"Commit message: {message}", flush=True)
 
+    # In-memory snapshot: guards the commit hook; recovery needs no persisted state.
     fingerprint = worktree_fingerprint()
-    record = {
-        "status": "committing", "branch": branch, "remote": remote, "ref": ref,
-        "base_head": current_head(), "message": message, "fingerprint": fingerprint,
-    }
-    save_push_record(ci_session, record)
-
     commit = git("commit", "-m", message)
     ensure_success(commit, "Unable to create commit.")
-
-    record.update(status="pending", commit=current_head())
-    save_push_record(ci_session, record)
     if worktree_fingerprint() != fingerprint or any(not name.startswith(".ai/") for name in changed_files()):
         raise RuntimeError("Commit hooks changed the working tree; revalidate before pushing.")
-    return finish_push(ci_session, record)
+    return push_and_confirm(remote, ref)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -403,24 +392,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("-m", "--message", help="Commit message summarized by the AI from the actual git changes.")
     parser.add_argument("--ci-session", required=True, help="Fresh id for this t-push execution; reuse only for its retries.")
     parser.add_argument("--force-checks", action="store_true", help="Ignore cached successful area checks and rerun selected local CI.")
+    parser.add_argument("--verbose", action="store_true", help="Stream full child CI output to the console instead of per-step logs.")
     args = parser.parse_args(argv)
 
     try:
         ci_session = normalize_ci_session(args.ci_session)
-        record = load_push_record(ci_session)
-        if record is not None:
-            commit_hash = resume_push(ci_session, record)
-            if commit_hash is not None:
-                print(f"Changes committed and pushed: {commit_hash}")
-                return 0
         status = git_status_short()
         if not status:
-            branch, remote, ref = push_target()
-            record = {"status": "pending", "branch": branch, "remote": remote, "ref": ref,
-                      "base_head": current_head(), "commit": current_head(),
-                      "message": args.message or "Retry existing commit", "fingerprint": worktree_fingerprint()}
-            save_push_record(ci_session, record)
-            commit_hash = finish_push(ci_session, record)
+            remote, ref = push_target()
+            commit_hash = push_and_confirm(remote, ref)
             print(f"Existing commit confirmed on remote: {commit_hash}")
             return 0
 
@@ -441,8 +421,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"CI session: {ci_session}")
         print(f"Commit message: {message}")
 
-        run_ci(areas, ci_session=ci_session, force_checks=args.force_checks, files=files)
-        commit_hash = stage_commit_push(message, ci_session=ci_session)
+        run_ci(areas, ci_session=ci_session, force_checks=args.force_checks, files=files, verbose=args.verbose)
+        commit_hash = stage_commit_push(message)
         print(f"Changes committed and pushed: {commit_hash}")
         return 0
     except Exception as exc:

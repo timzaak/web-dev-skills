@@ -1,6 +1,6 @@
 # Skill 编写规范
 
-本仓库用于开发 Claude Code plugin `t-tools`。在这里修改的是可触发、可执行、可恢复、可验收的 AI 工程工作流，不是目标项目的业务代码。
+本仓库用于开发 AI 工程工作流集 `t-tools`，通过 `~/.agents/skills/` 下的薄路由 skill 接入 Claude Code、Codex、ZCode 等工具。在这里修改的是可触发、可执行、可恢复、可验收的 AI 工程工作流，不是目标项目的业务代码。
 
 ## 规则归属
 
@@ -8,8 +8,8 @@
 - `agents/` 负责单一角色的具体执行或只读验收，不承担跨阶段编排。
 - `protocols/` 是跨 skill 和 agent 的共享契约源；状态结构、输出结构、评分规则和调度规则只在这里定义。
 - `guides/` 承载工程规范和领域实践；skill 只说明何时读取，不复制大段内容。
-- `scripts/` 承载需要重复执行或必须保持确定性的操作。
-- `templates/project-profiles/` 保存按需导出的领域源模板，`files/` 不作为当前插件的执行规范自动加载；共享配套运行时由 template.json 的固定 Git 提交提供，不混用两套契约。
+- `scripts/` 承载需要重复执行或必须保持确定性的操作。脚本控制台输出默认精简且具指引性：成功每步只打一行状态，长子进程输出（编译、测试、lint）写入日志文件并在控制台给出路径；失败输出必须同时给出错误摘要、日志路径与下一步指引（查看日志、修复后重跑），不裸透传子进程全量输出，`--verbose` 恢复全量。
+- `templates/project-profiles/` 保存按需导出的领域源模板，`files/` 不作为当前运行时的执行规范自动加载；共享配套运行时由 template.json 的固定 Git 提交提供，导出物是独立插件，不混用两套契约。
 - 同一规则只维护一份。先确定规则归属，再通过语义路径引用它。
 
 ## 编写 Skill
@@ -23,7 +23,7 @@
 - 涉及阶段产物时，明确输入来源、输出位置、成功条件和下游消费条件。
 - 涉及持久化状态时，明确状态转换、可恢复点、重复执行行为以及失败后由谁继续。
 - 需要用户裁决的缺口必须暴露给用户；不要把未确认假设写入产物后继续推进。
-- 面向目标项目引用插件内部文件时使用 `${CLAUDE_PLUGIN_ROOT}`，不要依赖插件安装位置或当前工作目录。
+- 面向目标项目引用源仓库内部文件时使用 `${T_TOOLS_ROOT}`（源根解析：`T_TOOLS_ROOT` 环境变量或 `.agents/t-tools-source.json`），不要依赖源仓库安装位置或当前工作目录；`templates/project-profiles/*/files/` 内部沿用 `${CLAUDE_PLUGIN_ROOT}`，指向导出后的独立插件根。
 
 ## 编排与角色边界
 
@@ -40,9 +40,8 @@
 
 - 修改 skill 前先搜索它引用的 protocol、guide、agent、script，以及引用该 skill 或其产物的下游入口。
 - 修改共享状态、输出、评分或调度规则时，更新对应 `protocols/`，并检查所有消费者；不要只修当前调用方。
-- 修改目标项目运行时文件结构时，先检查 `${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md` 和 `${CLAUDE_PLUGIN_ROOT}/skills/t-init/` 的相关模板。
-- 修改命令调用、skill 名称、公开工作流或安装方式时，同步更新 `README.md` 和 `README.en.md`。
-- 修改插件暴露能力或依赖时，同步检查 `.claude-plugin/plugin.json`。
+- 修改目标项目运行时文件结构时，先检查 `${T_TOOLS_ROOT}/protocols/runtime-boundaries.md` 和 `${T_TOOLS_ROOT}/skills/t-init/` 的相关模板。
+- 修改命令调用、skill 名称、公开工作流或安装方式时，同步更新 `README.md`、`README.en.md` 和 `human/use-in-other-agents.md`。
 - 中文文档是主说明；存在对应英文文档时保持语义一致。
 
 ## 验证
@@ -50,7 +49,7 @@
 - 把 skill 文本视为行为代码验证，不以 Markdown 可读性代替行为正确性。
 - 按变更风险验证正常路径、前置条件缺失、下游门禁、失败恢复和重复执行；只验证受影响的场景，不编造无关测试。
 - 新增或修改脚本时直接运行脚本，并覆盖本次变更涉及的错误路径。
-- Markdown 链接使用 `${CLAUDE_PLUGIN_ROOT}/scripts/check-markdown-links.py` 检查。
+- Markdown 链接使用 `${T_TOOLS_ROOT}/scripts/check-markdown-links.py` 检查。
 - `playwright-unified-logger` 已迁移为独立仓库，本仓库只按 npm 包名引用它，不维护其源码。
-- 发布仍由 `${CLAUDE_PLUGIN_ROOT}/scripts/release.py` 和 `/t-tools:t-release` 约束：语义版本不带 `v`，git tag 使用 `v` 前缀。
+- 发布仍由 `${T_TOOLS_ROOT}/scripts/release.py` 和 `/t-tool t-release` 约束：语义版本不带 `v`，git tag 使用 `v` 前缀；tag 推送后监控发布完成，英文 release notes 按 `${T_TOOLS_ROOT}/protocols/release-notes-contract.md` 收口，先确认后更新。
 - 仓库可能有用户未提交改动；不要回滚或覆盖与当前任务无关的内容。

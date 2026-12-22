@@ -3,7 +3,7 @@
 PRD、用户故事和 Demo 描述声明与实现事实的一致性检查规则。供跨 skill 派发的只读一致性 subagent 和主线程验证使用。
 
 消费者与读取边界：
-- `t-dream`：描述来源限已发布事实（`docs/`、代码、测试、Demo），不读取 `.ai/`（边界见 `${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md` 的 Input Boundary）。
+- `t-dream`：描述来源限已发布事实（`docs/`、代码、测试、Demo），不读取 `.ai/`（边界见 `${T_TOOLS_ROOT}/protocols/dream-report-contract.md` 的 Input Boundary）。
 - `t-prd-publish`：描述来源是待发布草稿（`.ai/prd`、`.ai/user-stories`）与现有正式文档，实现事实是本轮已交付代码与测试 / Demo 断言。
 
 ## 描述声明提取
@@ -19,7 +19,7 @@ PRD、用户故事和 Demo 描述声明与实现事实的一致性检查规则�
 
 ## 实现事实定位
 
-按目标项目真实结构定位实现，不假定固定目录，不按语言或框架猜测。交付端取值以 `${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md` 的 Phases 为准，按交付端组织检查对象与证据定位：
+按目标项目真实结构定位实现，不假定固定目录，不按语言或框架猜测。交付端取值以 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 的 Phases 为准，按交付端组织检查对象与证据定位：
 
 | 交付端类别 | 一致性对象 | 证据定位 |
 | --- | --- | --- |

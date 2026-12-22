@@ -2,7 +2,11 @@
 """Pre-screen comments in uncommitted changes for /t-push arbitration.
 
 Read-only. Emits a JSON candidate list; deletion decisions stay with the AI
-per protocols/code-comment-contract.md.
+per protocols/code-comment-contract.md. Every added comment that hits no hard
+keep marker surfaces as review-candidate (long, duplicated and doc comments
+included) — density only prioritizes, it never gates visibility. Summary and
+density counts always describe the full audit; --categories and --summary only
+trim what gets printed.
 """
 import argparse
 import json
@@ -23,6 +27,7 @@ BLOCK_EXTS = {".css", ".scss", ".less"}
 JS_EXTS = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"}
 SOURCE_EXTS = SLASH_LINE_EXTS | HASH_LINE_EXTS | BLOCK_EXTS
 MIN_DENSITY_COMMENTS = 3
+CATEGORIES = ("remove-candidate", "review-candidate", "likely-keep")
 
 WORKFLOW_REF = re.compile(r"\.ai/(?:design|task|user-stories)")
 NARRATION = re.compile(
@@ -40,9 +45,30 @@ KEEP_LINT = re.compile(
     r"|rustfmt::skip|noinspection|noqa|pragma once|coverage:|cspell:)",
     re.IGNORECASE,
 )
-KEEP_TODO = re.compile(r"\b(?:TODO|FIXME)\b")
+KEEP_TODO = re.compile(r"\b(?:TODO|FIXME)\s*\(")
 KEEP_TRACE = re.compile(r"\bUS[-_]?\d+\b|\buser[- ]?stor(?:y|ies)\b", re.IGNORECASE)
 HUNK_NEW = re.compile(r"\+(\d+)(?:,\d+)? @@")
+
+LONG_BLOCK_LINES = 4
+TRACE_KEEP_MAX_BLOCK = 2
+DUP_MIN_CHARS = 30
+RESTATES_MIN_WORDS = 4
+RESTATES_MIN_OVERLAP = 0.5
+DOC_RESTATES_PREFIX = re.compile(
+    r"^(?:whether|check if|checks if|returns? whether|get|set)\b", re.IGNORECASE
+)
+STOPWORDS = {
+    "the", "a", "an", "of", "for", "to", "in", "on", "at", "by", "as", "is",
+    "are", "be", "this", "that", "these", "those", "with", "from", "and",
+    "or", "not", "but", "when", "if", "then", "else", "it", "its", "into",
+    "over", "under", "out", "up", "down",
+}
+DECL_KEYWORDS = {
+    "export", "function", "const", "let", "var", "return", "interface",
+    "type", "class", "def", "fn", "pub", "public", "private", "protected",
+    "static", "async", "await", "new", "import", "from", "string", "number",
+    "boolean", "void", "true", "false", "null", "undefined",
+}
 
 
 def git(*args: str, capture: bool = False):
@@ -150,17 +176,64 @@ def keep_marker(text: str, line_no: int) -> str | None:
     return None
 
 
-def classify(text: str, kind: str, line_no: int) -> tuple[str, list[str]]:
+def classify(text: str, kind: str, line_no: int, block_len: int) -> tuple[str, list[str]]:
     workflow = WORKFLOW_REF.search(text)
     keep = keep_marker(text, line_no)
     if keep and not workflow:
+        if keep == "traceability" and block_len > TRACE_KEEP_MAX_BLOCK:
+            return "review-candidate", ["traceability", "long-block"]
         return "likely-keep", [keep]
     prohibition = prohibition_signal(text)
     if prohibition:
         return "remove-candidate", [prohibition]
+    signals = []
     if kind == "doc":
-        return "doc-comment", []
-    return "plain", []
+        signals.append("doc")
+    if block_len >= LONG_BLOCK_LINES:
+        signals.append("long-block")
+    return "review-candidate", signals
+
+
+def comment_blocks(added_kinds: dict[int, str]) -> dict[int, list[int]]:
+    blocks: dict[int, list[int]] = {}
+    current: list[int] = []
+    for line_no in sorted(added_kinds):
+        if current and line_no == current[-1] + 1:
+            current.append(line_no)
+        else:
+            current = [line_no]
+        blocks[line_no] = current
+    return blocks
+
+
+def normalized_text(text: str) -> str:
+    return " ".join(re.findall(r"[a-z0-9]+", text.lower()))
+
+
+def _matches_token(word: str, token: str) -> bool:
+    if word == token:
+        return True
+    return len(word) >= 4 and len(token) >= 4 and (word.startswith(token) or token.startswith(word))
+
+
+def doc_restates_declaration(text: str, code_line: str) -> bool:
+    if DOC_RESTATES_PREFIX.search(text):
+        return True
+    words = [
+        token for token in re.findall(r"[a-z0-9]+", text.lower())
+        if len(token) >= 3 and token not in STOPWORDS
+    ]
+    if len(words) < RESTATES_MIN_WORDS:
+        return False
+    tokens = set()
+    for identifier in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", code_line):
+        for part in re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", identifier).lower().split("_"):
+            if len(part) >= 3 and part not in DECL_KEYWORDS:
+                tokens.add(part)
+    if not tokens:
+        return False
+    hits = sum(1 for word in words if any(_matches_token(word, token) for token in tokens))
+    return hits / len(words) >= RESTATES_MIN_OVERLAP
 
 
 def audit(density_threshold: float) -> dict:
@@ -192,23 +265,27 @@ def audit(density_threshold: float) -> dict:
                 added_code += 1
 
         added_comment_total += len(added_kinds)
-        pending_review: list[dict] = []
+        blocks = comment_blocks(added_kinds)
         for line_no, text in sorted(added.items()):
             kind = added_kinds.get(line_no)
             if not kind:
                 continue
             body = comment_text(kind, text)
-            category, signals = classify(body, kind, line_no)
-            if category == "plain":
-                pending_review.append(
-                    {"file": path, "line": line_no, "text": body, "scope": "added",
-                     "category": "review-candidate", "signals": ["comment-density"]}
-                )
-            else:
-                findings.append(
-                    {"file": path, "line": line_no, "text": body, "scope": "added",
-                     "category": category, "signals": signals}
-                )
+            category, signals = classify(body, kind, line_no, len(blocks[line_no]))
+            if category == "review-candidate" and kind == "doc" and len(blocks[line_no]) == 1:
+                code_after = ""
+                for candidate in disk_lines[line_no:line_no + 5]:
+                    if comment_kind(ext, candidate):
+                        continue
+                    if candidate.strip():
+                        code_after = candidate
+                        break
+                if code_after and doc_restates_declaration(body, code_after):
+                    signals.append("restates-declaration")
+            findings.append(
+                {"file": path, "line": line_no, "text": body, "scope": "added",
+                 "category": category, "signals": signals}
+            )
 
         comments = len(added_kinds)
         ratio = round(comments / added_code, 2) if added_code else (1.0 if comments else 0.0)
@@ -218,8 +295,6 @@ def audit(density_threshold: float) -> dict:
                 {"file": path, "added_comments": comments, "added_code": added_code,
                  "ratio": ratio, "flagged": flagged}
             )
-        if flagged:
-            findings.extend(pending_review)
 
         for line_no, text in sorted(existing.items()):
             kind = comment_kind(ext, text)
@@ -233,6 +308,18 @@ def audit(density_threshold: float) -> dict:
                      "category": "remove-candidate", "signals": [signal]}
                 )
 
+    seen_norms: set[str] = set()
+    for finding in findings:
+        if finding["scope"] != "added":
+            continue
+        norm = normalized_text(finding["text"])
+        if len(norm) < DUP_MIN_CHARS:
+            continue
+        if norm in seen_norms and finding["category"] == "review-candidate":
+            finding["signals"].append("duplicated-comment")
+        else:
+            seen_norms.add(norm)
+
     remove_candidates = sum(1 for f in findings if f["category"] == "remove-candidate")
     existing_violations = sum(1 for f in findings if f["scope"] == "existing")
     return {
@@ -240,6 +327,7 @@ def audit(density_threshold: float) -> dict:
             "changed_source_files": len(density_report),
             "added_comment_lines": added_comment_total,
             "remove_candidates": remove_candidates,
+            "review_candidates": sum(1 for f in findings if f["category"] == "review-candidate"),
             "existing_violations": existing_violations,
             "density_flagged_files": sum(1 for d in density_report if d["flagged"]),
         },
@@ -252,12 +340,32 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--density-threshold", type=float, default=0.2,
                         help="Flag files whose added-comment/added-code ratio reaches this value.")
+    parser.add_argument("--categories", default=None,
+                        help="Only emit findings in these categories (comma-separated:"
+                             " remove-candidate, review-candidate, likely-keep).")
+    parser.add_argument("--summary", action="store_true",
+                        help="Only emit the summary counts, not findings or density.")
     args = parser.parse_args(argv)
+
+    categories = None
+    if args.categories is not None:
+        requested = [item.strip() for item in args.categories.split(",") if item.strip()]
+        unknown = [item for item in requested if item not in CATEGORIES]
+        if not requested or unknown:
+            print(f"comment-audit: invalid --categories '{args.categories}';"
+                  f" allowed: {', '.join(CATEGORIES)}", file=sys.stderr)
+            return 2
+        categories = requested
+
     try:
         report = audit(args.density_threshold)
     except RuntimeError as error:
         print(f"comment-audit: {error}", file=sys.stderr)
         return 1
+    if categories is not None:
+        report["findings"] = [finding for finding in report["findings"] if finding["category"] in categories]
+    if args.summary:
+        report = {"summary": report["summary"]}
     print(json.dumps(report, ensure_ascii=False, indent=1))
     return 0
 

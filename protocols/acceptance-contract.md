@@ -1,12 +1,12 @@
 # Acceptance Contract
 
-所有 accept agent、独立 Demo 验收入口及任务编排在验收前读取。本协议是验收输入、结论、报告、只读边界与结果消费的唯一公共定义；领域 guide 只补充检查对象和证据，专项协议只补充领域门禁。行为验证、阶段承接和运行证据复用按 [验证证据协议](${CLAUDE_PLUGIN_ROOT}/protocols/verification-evidence-contract.md)。
+所有 accept agent、独立 Demo 验收入口及任务编排在验收前读取。本协议是验收输入、结论、报告、只读边界与结果消费的唯一公共定义；领域 guide 只补充检查对象和证据，专项协议只补充领域门禁。行为验证、阶段承接和运行证据复用按 [验证证据协议](${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md)。
 
 ## 输入与范围
 
 - feature 或目标文件、当前 phase，以及适用的 slot/item。
 - 本轮变更范围、设计与需求来源、上游 Handoff、实际命令和原始证据入口、验证责任表及上游待验证场景。
-- 设计输入按 [core quality](${CLAUDE_PLUGIN_ROOT}/guides/core/quality.md) 判断适用性；需求和故事映射按 [需求来源协议](${CLAUDE_PLUGIN_ROOT}/protocols/requirement-source-contract.md)，不把任务命名前缀作为跳过检查的依据。
+- 设计输入按 [core quality](${T_TOOLS_ROOT}/guides/core/quality.md) 判断适用性；需求和故事映射按 [需求来源协议](${T_TOOLS_ROOT}/protocols/requirement-source-contract.md)，不把任务命名前缀作为跳过检查的依据。
 
 只检查当前范围及其依赖和回归风险。逐项确定必要门禁；不适用项记录原因，不为满足模板新增前端、API、设备或测试框架。缺少影响验收目标的上下文时，记录未验证并交回调用方裁决，不以假设放行。
 
@@ -45,7 +45,7 @@
 
 报告包含范围与来源、本轮结论、必要门禁及证据复用依据、P0/P1/P2 问题（位置、证据、影响和修复建议）、未验证场景及承接位置、派生物变化和清理结果。明确区分“本阶段通过”与“业务验收待完成”。
 
-在 [agent output](${CLAUDE_PLUGIN_ROOT}/protocols/agent-task-output-contract.md) 的 `task_completion` 中增加以下必填字段，不用自然语言摘要代替：
+在 [agent output](${T_TOOLS_ROOT}/protocols/agent-task-output-contract.md) 的 `task_completion` 中增加以下必填字段，不用自然语言摘要代替：
 
 - `acceptance_result`：上表结论。
 - `report_path`：已成功写入且可读取的本轮报告路径。

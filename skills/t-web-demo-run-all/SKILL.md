@@ -15,8 +15,8 @@ allowed-tools:
 
 # 批量运行 Demo 测试（主会话逐文件驱动）
 
-运行时边界：`${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`（判断脚本入口或项目事实与插件默认冲突时读）
-单文件运行与修复闭环：`${CLAUDE_PLUGIN_ROOT}/protocols/demo-run-repair-contract.md`（处理任一失败文件前读）
+运行时边界：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`（判断脚本入口或项目事实与插件默认冲突时读）
+单文件运行与修复闭环：`${T_TOOLS_ROOT}/protocols/demo-run-repair-contract.md`（处理任一失败文件前读）
 
 ## 目标
 
@@ -33,7 +33,7 @@ allowed-tools:
 
 扫描模式（`scan`）：先纯 Bash 预跑全部文件**不修复**，按归一化错误指纹聚类失败，再对每个 unique cluster 只修一次（用 representative 文件），最后回扫所有受影响文件。
 
-**何时用扫描模式**：失败密集且疑似共享根因（如一批文件都挂在同一个失效 selector 或同一个后端接口变更上）。先用 `${CLAUDE_PLUGIN_ROOT}/skills/t-web-demo-run-all/references/batch-token-profiling.md` 的决策树判断；孤立失败为主或文件数少（< 5）时用默认模式，扫描模式的聚类开销不划算。不确定时先跑默认模式一次，再用该指南读画像决定。
+**何时用扫描模式**：失败密集且疑似共享根因（如一批文件都挂在同一个失效 selector 或同一个后端接口变更上）。先用 `${T_TOOLS_ROOT}/skills/t-web-demo-run-all/references/batch-token-profiling.md` 的决策树判断；孤立失败为主或文件数少（< 5）时用默认模式，扫描模式的聚类开销不划算。不确定时先跑默认模式一次，再用该指南读画像决定。
 
 ## 执行流程（默认逐文件模式）
 
@@ -110,7 +110,7 @@ uv run scripts/web-demo-run-all.py finalize --json <json_report>
 中断（手动 Ctrl-C、会话结束、上下文压缩）后：
 
 ```bash
-/t-tools:t-web-demo-run-all continue
+/t-tool t-web-demo-run-all continue
 ```
 
 - `discover continue` 只恢复最近且 `batch_status=running` 的批次：存在 `current_file` 时从该文件重跑，否则从 `current_index`（必须等于已持久化 entry 数）继续。已持久化的成功或失败文件都不重跑。
@@ -123,7 +123,7 @@ uv run scripts/web-demo-run-all.py finalize --json <json_report>
 
 ## 执行流程（扫描模式）
 
-扫描模式把"先看全貌、再按唯一根因修"作为前置阶段，复用同一份批次 JSON 的 `scan_results` 字段。`scan`/`cluster` 子命令在 `${CLAUDE_PLUGIN_ROOT}/scripts/web-demo-run-all.py` 中定义。
+扫描模式把"先看全貌、再按唯一根因修"作为前置阶段，复用同一份批次 JSON 的 `scan_results` 字段。`scan`/`cluster` 子命令在 `${T_TOOLS_ROOT}/scripts/web-demo-run-all.py` 中定义。
 
 ### S1. 发现阶段
 
@@ -168,7 +168,7 @@ uv run scripts/web-demo-run-all.py cluster --json <json_report>
 
 ## 质量门禁
 
-- **由主会话直接驱动循环；禁止 fork 嵌套 `claude -p` 或任何把整批吞进单一长阻塞 Bash 调用的写法。**
+- **由主会话直接驱动循环；禁止 fork 嵌套 AI CLI 子进程或任何把整批吞进单一长阻塞 Bash 调用的写法。**
 - 不允许并行执行多个测试文件，不允许使用 slow/headed 模式。
 - 所有 `Agent` 调用必须先按 `subagent-dispatch.md` 注入角色规范。
 - 必须以 `finalize` 收尾产出报告；不得由主会话覆盖整份 JSON。

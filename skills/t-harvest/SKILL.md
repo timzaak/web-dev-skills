@@ -22,7 +22,7 @@ allowed-tools:
 ## 使用方式
 
 ```text
-/t-tools:t-harvest <项目路径>[ <项目路径>...] [--template <id>] [--asset <kind>[,<kind>...]] [--dry-run]
+/t-tool t-harvest <项目路径>[ <项目路径>...] [--template <id>] [--asset <kind>[,<kind>...]] [--dry-run]
 ```
 
 | 参数 | 说明 |
@@ -32,13 +32,13 @@ allowed-tools:
 | `--asset <kind>[,<kind>...]` | 限定类别，逗号分隔：`agents`、`guides`、`protocols`、`skills`、`scripts`；省略时采集全部类别，`scripts` 只进报告 |
 | `--dry-run` | 只产出提案，不询问也不写入 |
 
-候选结构、证据来源、判定规则、状态与验证要求统一参考 `${CLAUDE_PLUGIN_ROOT}/protocols/template-harvest-contract.md`。
+候选结构、证据来源、判定规则、状态与验证要求统一参考 `${T_TOOLS_ROOT}/protocols/template-harvest-contract.md`。
 
 ## 流程
 
 ### 1. 定位写入边界
 
-运行 `uv run ${CLAUDE_PLUGIN_ROOT}/scripts/resolve-ttools-source.py [用户指定路径]` 核实源码工作树；失败时询问源码路径，未确认前不写入。读取上述契约，写入只限该工作树的 `templates/project-profiles/<id>/`。
+运行 `uv run ${T_TOOLS_ROOT}/scripts/resolve-ttools-source.py [用户指定路径]` 核实源码工作树；失败时询问源码路径，未确认前不写入。读取上述契约，写入只限该工作树的 `templates/project-profiles/<id>/`。
 
 ### 2. 校验来源项目
 
@@ -46,7 +46,7 @@ allowed-tools:
 
 ### 3. 选定模板
 
-`--template` 已给出则核对其 `template.json` 存在。否则读取 `${CLAUDE_PLUGIN_ROOT}/templates/index.md` 和各模板的 `template.json`，按项目的技术栈与模块匹配模板领域；无法唯一确定时用 AskUserQuestion 让用户选择。多个项目，或同一项目内的不同模块，分属不同模板领域时，按模板分别采集并产出提案，其余部分列入未采集范围。
+`--template` 已给出则核对其 `template.json` 存在。否则读取 `${T_TOOLS_ROOT}/templates/index.md` 和各模板的 `template.json`，按项目的技术栈与模块匹配模板领域；无法唯一确定时用 AskUserQuestion 让用户选择。多个项目，或同一项目内的不同模块，分属不同模板领域时，按模板分别采集并产出提案，其余部分列入未采集范围。
 
 ### 4. 记录基线
 
@@ -70,7 +70,7 @@ allowed-tools:
 
 1. 写入前按契约的兼容门禁核对固定提交内的消费者。
 2. 修改 `files/<target>`，新文件用 Write；新文件写入后把它加入 `template.json` 的 `source_paths` 和该模板 `index.md` 对应类别的导航列表。
-3. 规则文本按 `${CLAUDE_PLUGIN_ROOT}/guides/core/skill-authoring.md` 的「内容取舍」核对；目标是 `skills/` 时整份准则适用。
+3. 规则文本按 `${T_TOOLS_ROOT}/guides/core/skill-authoring.md` 的「内容取舍」核对；目标是 `skills/` 时整份准则适用。
 4. 在提案中更新状态与目标文件的内容指纹。
 
 ### 9. 验证

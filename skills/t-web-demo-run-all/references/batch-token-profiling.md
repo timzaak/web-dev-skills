@@ -1,6 +1,6 @@
 # 批次 Token 去向诊断指南
 
-> `/t-tools:t-web-demo-run-all` 跑完一轮后，用它定位 token 花在了哪、是否值得改造，再决定走哪条优化路径。本文是诊断方法，不构成跨 skill 契约。
+> `/t-tool t-web-demo-run-all` 跑完一轮后，用它定位 token 花在了哪、是否值得改造，再决定走哪条优化路径。本文是诊断方法，不构成跨 skill 契约。
 
 ## 为什么要先测再改
 
@@ -60,7 +60,7 @@ demo/test-results/runs/<run_id>/playwright-output.log
 
 unique_error_fingerprints << failure_cases（如 3 个指纹对应 15 个失败用例）
   → 共享根因明显，目前各自独立诊断修复造成大量重复
-  → 走第三档：预跑全量 → 批量修唯一失败（/t-tools:t-web-demo-run-all scan）
+  → 走第三档：预跑全量 → 批量修唯一失败（/t-tool t-web-demo-run-all scan）
 
 两者都不显著，或 total_files 本身就少（< 5）
   → 保持现状，当前架构已足够，改造的边际收益低于维护成本
@@ -68,7 +68,7 @@ unique_error_fingerprints << failure_cases（如 3 个指纹对应 15 个失败�
 
 ## 第三档联动
 
-当决策树指向第三档时，直接用 `/t-tools:t-web-demo-run-all scan`：它内置了预扫描 + 聚类 + 按 cluster 修复的完整流程。底层调用 `scripts/web-demo-run-all.py` 的两个无 subagent 子命令：
+当决策树指向第三档时，直接用 `/t-tool t-web-demo-run-all scan`：它内置了预扫描 + 聚类 + 按 cluster 修复的完整流程。底层调用 `scripts/web-demo-run-all.py` 的两个无 subagent 子命令：
 
 ```bash
 # 纯 Bash 逐文件跑 fast 模式，只收集 success/fail + run_id，不进修复闭环
@@ -78,7 +78,7 @@ uv run scripts/web-demo-run-all.py scan --json <json_report>
 uv run scripts/web-demo-run-all.py cluster --json <json_report>
 ```
 
-`cluster` 打印单行 JSON：`total_files`、`passed`、`failed`、`unique_clusters`、`clusters[]`（每项含 `fingerprint`、`representative_error`、`affected_files[]`、`affected_cases[]`）。`/t-tools:t-web-demo-run-all scan` 拿到后对每个 unique cluster 只跑一次诊断 + 修复链，再回扫所有受影响文件。
+`cluster` 打印单行 JSON：`total_files`、`passed`、`failed`、`unique_clusters`、`clusters[]`（每项含 `fingerprint`、`representative_error`、`affected_files[]`、`affected_cases[]`）。`/t-tool t-web-demo-run-all scan` 拿到后对每个 unique cluster 只跑一次诊断 + 修复链，再回扫所有受影响文件。
 
 ## 常见误区
 

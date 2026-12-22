@@ -45,7 +45,12 @@ SEVERITY = {
 }
 
 LINK_PATTERN = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
-PLUGIN_ROOT_PREFIX = "${CLAUDE_PLUGIN_ROOT}/"
+SOURCE_ROOT_PREFIXES = (
+    "${T_TOOLS_ROOT}/",
+    # Exported template payloads keep the Claude plugin placeholder; they are
+    # validated with --root against the exported runtime.
+    "${CLAUDE_PLUGIN_ROOT}/",
+)
 TARGET_PROJECT_PATH_PREFIXES = (
     "/.ai/",
     "/docs/",
@@ -53,7 +58,7 @@ TARGET_PROJECT_PATH_PREFIXES = (
 )
 INTERNAL_MD_PATH_PATTERN = re.compile(
     r"(?P<url>"
-    r"\$\{CLAUDE_PLUGIN_ROOT\}/[^\s`\"')\]|,，。；;]+\.md(?:#[^\s`\"')\]|,，。；;]+)?"
+    r"\$\{(?:T_TOOLS_ROOT|CLAUDE_PLUGIN_ROOT)\}/[^\s`\"')\]|,，。；;]+\.md(?:#[^\s`\"')\]|,，。；;]+)?"
     r"|(?<![A-Za-z0-9_./-])/(?:agents|guides|human|protocols|skills)/[^\s`\"')\]|,，。；;]+\.md(?:#[^\s`\"')\]|,，。；;]+)?"
     r")"
 )
@@ -203,8 +208,9 @@ def extract_links_from_file(file_path: Path) -> List[MarkdownLink]:
 def resolve_relative_path(source_file: Path, target: str) -> Path:
     if not target:
         return source_file.resolve()
-    if target.startswith(PLUGIN_ROOT_PREFIX):
-        return (PROJECT_ROOT / target[len(PLUGIN_ROOT_PREFIX) :]).resolve()
+    for prefix in SOURCE_ROOT_PREFIXES:
+        if target.startswith(prefix):
+            return (PROJECT_ROOT / target[len(prefix) :]).resolve()
     # 如果以 / 开头，表示从项目根目录开始的绝对路径
     if target.startswith("/"):
         return (PROJECT_ROOT / target[1:]).resolve()

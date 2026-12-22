@@ -1,6 +1,6 @@
 # HTML Preview 通用契约
 
-PRD 专用规则见 `${CLAUDE_PLUGIN_ROOT}/protocols/prd-preview-contract.md`。
+PRD 专用规则见 `${T_TOOLS_ROOT}/protocols/prd-preview-contract.md`。
 
 ## File Location
 
@@ -86,7 +86,7 @@ HTML Preview 不再强制限定为单文件、内联 CSS/JS、无 npm/CDN/构建
 无 MCP 时运行脚本（收编三平台打开命令；macOS 用 Chrome 打开并尽力读回 tab URL，读回失败降级为 `verified-command`）：
 
 ```bash
-python ${CLAUDE_PLUGIN_ROOT}/scripts/open-preview.py <preview-path> --json
+python ${T_TOOLS_ROOT}/scripts/open-preview.py <preview-path> --json
 ```
 
 需要本地服务或构建步骤的 Preview：按页面声明的运行命令启动，先确认服务可访问（HTTP 状态码 < 400）再宣称"已启动"，再打开对应 URL 或产物路径。
@@ -228,7 +228,7 @@ Preview 使用固定结构：
 
 ## Check Scope
 
-可用 `${CLAUDE_PLUGIN_ROOT}/scripts/check-html-show.py` 执行机械检查。
+可用 `${T_TOOLS_ROOT}/scripts/check-html-show.py` 执行机械检查。
 
 通用检查项：
 
@@ -243,7 +243,7 @@ Preview 使用固定结构：
 - 孤立信号（Von Restorff）：Attention 区多信号时有且仅有一个 `dominant`。
 - 决策关键内容可见：kill criteria/阻塞门禁/边界态不得仅藏在 `<details>` 内。
 
-PRD 专用检查项见 `${CLAUDE_PLUGIN_ROOT}/protocols/prd-preview-contract.md`。
+PRD 专用检查项见 `${T_TOOLS_ROOT}/protocols/prd-preview-contract.md`。
 
 违反 Preview 契约时：
 

@@ -19,13 +19,13 @@ allowed-tools:
 
 # 单文件 Demo 测试运行与修复
 
-运行时边界统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`
-单文件运行与修复闭环（整文件 → 拆用例 → 诊断 → 分发修复 → 补测 → 整文件终验，含环境重建、run ID 和结果字段规则）统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/demo-run-repair-contract.md`
+运行时边界统一参考：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`
+单文件运行与修复闭环（整文件 → 拆用例 → 诊断 → 分发修复 → 补测 → 整文件终验，含环境重建、run ID 和结果字段规则）统一参考：`${T_TOOLS_ROOT}/protocols/demo-run-repair-contract.md`
 
 ## 使用方式
 
 ```bash
-/t-tools:t-web-demo-run demo/e2e/<role>/<scenario>.e2e.ts
+/t-tool t-web-demo-run demo/e2e/<role>/<scenario>.e2e.ts
 ```
 
 ## 执行流程

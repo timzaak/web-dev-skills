@@ -13,7 +13,7 @@
 | Agent 扩展 | [pi-agent](project-profiles/pi-agent/index.md) | pi extension、skill、prompt/theme、package 工作流模板 |
 | 游戏 | [web-game](project-profiles/web-game/index.md) | 浏览器游戏在当前通用运行时上的 PRD、设计、测试指南，游戏专项验收协议与 `t-init` 的 `game` 域 |
 
-导出工具：`${CLAUDE_PLUGIN_ROOT}/scripts/export-template.py`。从本仓库根目录运行：
+导出工具：`${T_TOOLS_ROOT}/scripts/export-template.py`。从本仓库根目录运行：
 
 ```powershell
 python scripts/export-template.py list

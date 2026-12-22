@@ -13,10 +13,10 @@ allowed-tools:
 
 # PRD 草稿与 User Story Quality Check
 
-运行时边界：`${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`（判断产物写入位置或脚本入口与插件默认冲突时读）
-需求来源边界：`${CLAUDE_PLUGIN_ROOT}/protocols/requirement-source-contract.md`（区分草稿与已发布需求来源或处理两者冲突时读）
-决策连续性和用户决策暴露：`${CLAUDE_PLUGIN_ROOT}/protocols/decision-continuity-contract.md`（提问、更新决策账本或处理决策暴露门禁时读）
-评估目标、评分维度、问题分级与报告结构：`${CLAUDE_PLUGIN_ROOT}/protocols/prd-check-rubric.md`（评分或分级前读）
+运行时边界：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`（判断产物写入位置或脚本入口与插件默认冲突时读）
+需求来源边界：`${T_TOOLS_ROOT}/protocols/requirement-source-contract.md`（区分草稿与已发布需求来源或处理两者冲突时读）
+决策连续性和用户决策暴露：`${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md`（提问、更新决策账本或处理决策暴露门禁时读）
+评估目标、评分维度、问题分级与报告结构：`${T_TOOLS_ROOT}/protocols/prd-check-rubric.md`（评分或分级前读）
 
 本检查为可选质量检查：未运行或未通过不阻断 `/t-design`，但报告必须明确继续下游的已知风险。
 
@@ -42,7 +42,7 @@ allowed-tools:
 
 ### 3. 评分与问题分级
 
-全部按 `${CLAUDE_PLUGIN_ROOT}/protocols/prd-check-rubric.md` 执行：
+全部按 `${T_TOOLS_ROOT}/protocols/prd-check-rubric.md` 执行：
 
 - 先按 rubric 执行 Decision Closure Gate，核验确认依据与覆盖并运行扫描；有用户裁决缺口时提问、入账，由 `/t-prd [feature]` 更新 PRD 后重新检查，再评分
 - 按 PRD Score / User Story Score 维度表逐项检查，并执行一致性门禁

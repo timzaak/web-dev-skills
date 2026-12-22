@@ -15,17 +15,17 @@
 
 ## Clarification Gate
 
-影响范围、业务规则、权限、公共契约、数据、兼容、验收或测试策略的缺口，先按 `${CLAUDE_PLUGIN_ROOT}/protocols/decision-continuity-contract.md` 查账本；仍需用户回答时由 skill 提问，回答前不把问题写为假设或风险继续。needs_user_answer 不计入缺陷分，未清空不允许进入执行。
+影响范围、业务规则、权限、公共契约、数据、兼容、验收或测试策略的缺口，先按 `${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md` 查账本；仍需用户回答时由 skill 提问，回答前不把问题写为假设或风险继续。needs_user_answer 不计入缺陷分，未清空不允许进入执行。
 
 ## Detailed Checks
 
-- 按 `${CLAUDE_PLUGIN_ROOT}/protocols/requirement-source-contract.md` 核对草稿与发布基线；纯技术方案只能在不改变业务/产品/流程/验收目标时仅引用技术预研。
+- 按 `${T_TOOLS_ROOT}/protocols/requirement-source-contract.md` 核对草稿与发布基线；纯技术方案只能在不改变业务/产品/流程/验收目标时仅引用技术预研。
 - 主文档与实际模块设计完整；模块来自真实项目，§4.2 路径明确。
 - 当前入口与 MODIFY/DELETE 路径真实存在，CREATE 有合法父目录和命名依据；新 skill 目录按结构检查例外处理。
 - 关键模块有责任边界、实现入口、异常路径和兼容策略；公共契约唯一，生产者与消费者一致。
 - 决策追踪覆盖全部 Active Decision；主文档覆盖矩阵关联需求、设计、测试与全量文件影响。
-- 实际命令与验收场景按 `${CLAUDE_PLUGIN_ROOT}/protocols/verification-evidence-contract.md`，静态检查不代替必要行为验证。
-- 全部实际文档通过 check-decision-closure.py 与 check-design.py，状态符合 `${CLAUDE_PLUGIN_ROOT}/protocols/design-contract.md`。
+- 实际命令与验收场景按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md`，静态检查不代替必要行为验证。
+- 全部实际文档通过 check-decision-closure.py 与 check-design.py，状态符合 `${T_TOOLS_ROOT}/protocols/design-contract.md`。
 
 ## Severity Rules
 

@@ -15,8 +15,8 @@ allowed-tools:
 
 将一个 Markdown 文档交给 `html-show` subagent，生成或更新 `.ai/preview/` 下的可视化审阅页。
 
-运行时边界统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`。
-内容、路径、检查与打开规则统一以 `${CLAUDE_PLUGIN_ROOT}/protocols/html-show-contract.md` 为准；PRD 额外遵循 `${CLAUDE_PLUGIN_ROOT}/protocols/prd-preview-contract.md`。本 skill 只负责入口校验、委派和结果收口，不重复定义 Preview 规则。
+运行时边界统一参考：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`。
+内容、路径、检查与打开规则统一以 `${T_TOOLS_ROOT}/protocols/html-show-contract.md` 为准；PRD 额外遵循 `${T_TOOLS_ROOT}/protocols/prd-preview-contract.md`。本 skill 只负责入口校验、委派和结果收口，不重复定义 Preview 规则。
 
 ## 使用方式
 
@@ -35,15 +35,15 @@ allowed-tools:
 ## 工作流程
 
 1. 读取以下文件：
-   - `${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`
-   - `${CLAUDE_PLUGIN_ROOT}/protocols/html-show-contract.md`
-   - `${CLAUDE_PLUGIN_ROOT}/protocols/subagent-dispatch.md`
-   - `${CLAUDE_PLUGIN_ROOT}/agents/html-show.md`
-   - PRD 输入额外读取 `${CLAUDE_PLUGIN_ROOT}/protocols/prd-preview-contract.md`
+   - `${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`
+   - `${T_TOOLS_ROOT}/protocols/html-show-contract.md`
+   - `${T_TOOLS_ROOT}/protocols/subagent-dispatch.md`
+   - `${T_TOOLS_ROOT}/agents/html-show.md`
+   - PRD 输入额外读取 `${T_TOOLS_ROOT}/protocols/prd-preview-contract.md`
 2. 校验 `$ARGUMENTS`，确认源 Markdown 文件存在。
 3. 按 `subagent-dispatch.md` 委派 `html-show`：将完整 agent 角色定义注入 prompt，并只追加本次源文档路径。
 4. 检查 subagent 返回的 `status`、`preview_path` 和 `check_result`；失败时原样报告具体问题，不宣称已完成。
-5. 默认不打开 Preview。报告路径和当前平台的打开命令；仅当用户明确要求打开时，按 `html-show-contract.md` 的「送达验证分级」执行并报告 `open_result`：当前会话可调用 `chrome-devtools` 浏览器工具时走 `verified-render`（`new_page` 打开 `file://` 页、截图留证、检查 console 加载失败），否则运行 `python ${CLAUDE_PLUGIN_ROOT}/scripts/open-preview.py <preview-path> --json` 按返回分级报告；证据不足不得宣称"已打开"。
+5. 默认不打开 Preview。报告路径和当前平台的打开命令；仅当用户明确要求打开时，按 `html-show-contract.md` 的「送达验证分级」执行并报告 `open_result`：当前会话可调用 `chrome-devtools` 浏览器工具时走 `verified-render`（`new_page` 打开 `file://` 页、截图留证、检查 console 加载失败），否则运行 `python ${T_TOOLS_ROOT}/scripts/open-preview.py <preview-path> --json` 按返回分级报告；证据不足不得宣称"已打开"。
 
 最小委派上下文：
 

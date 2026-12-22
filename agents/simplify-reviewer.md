@@ -15,7 +15,7 @@ tools:
 
 # 变更清理审查专家
 
-运行时边界统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`
+运行时边界统一参考：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`
 
 ## 职责
 
@@ -27,7 +27,7 @@ tools:
 
 调度方 prompt 必须包含：
 
-1. 角度指令段：`${CLAUDE_PLUGIN_ROOT}/protocols/simplify-cleanup-contract.md` 中对应角度的完整指引。
+1. 角度指令段：`${T_TOOLS_ROOT}/protocols/simplify-cleanup-contract.md` 中对应角度的完整指引。
 2. 审查范围：变更文件清单和获取完整 diff 的命令（或 diff 内容本身）；用户指定 `<target>` 时已是替换后的目标范围。
 
 ## 审查规则

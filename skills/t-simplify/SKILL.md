@@ -16,18 +16,18 @@ allowed-tools:
 
 `t-simplify → 4 个清理审查 agent 并行 → 直接应用修复`
 
-运行时边界：`${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`（判断脚本入口或项目事实与插件默认冲突时读）
+运行时边界：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`（判断脚本入口或项目事实与插件默认冲突时读）
 
 ## 目标
 
 - 提升本次变更代码的质量，不是找 bug：从复用、简化、效率、抽象层级四个角度审查并直接修复。
-- 不找正确性缺陷——那是 `/t-tools:t-review` 与各阶段 accept 的职责。
+- 不找正确性缺陷——那是 `/t-tool t-review` 与各阶段 accept 的职责。
 - 修复保持行为不变：改变预期行为的修法一律跳过。
 
 ## 使用方式
 
 ```bash
-/t-tools:t-simplify [<target>]
+/t-tool t-simplify [<target>]
 ```
 
 | 参数 | 说明 |
@@ -38,27 +38,27 @@ allowed-tools:
 
 ## 共享契约
 
-审查角度定义、finding 结构、去重/跳过/修复边界和报告结构统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/simplify-cleanup-contract.md`
+审查角度定义、finding 结构、去重/跳过/修复边界和报告结构统一参考：`${T_TOOLS_ROOT}/protocols/simplify-cleanup-contract.md`
 
 ## 变更收集
 
-先读取 `${CLAUDE_PLUGIN_ROOT}/protocols/review-scope-contract.md`，按默认范围或显式目标收集 diff、文件版本和项目约束；范围不可确定时停止，成功解析且为空时返回 `NO_CHANGES`。
+先读取 `${T_TOOLS_ROOT}/protocols/review-scope-contract.md`，按默认范围或显式目标收集 diff、文件版本和项目约束；范围不可确定时停止，成功解析且为空时返回 `NO_CHANGES`。
 
 ## 执行流程
 
 ### Phase 1 — 审查（4 个清理 agent 并行）
 
-1. 按 `${CLAUDE_PLUGIN_ROOT}/protocols/subagent-dispatch.md`，先 Read `${CLAUDE_PLUGIN_ROOT}/agents/simplify-reviewer.md` 全文（同批次复用，见该协议的 token 优化规则）。
+1. 按 `${T_TOOLS_ROOT}/protocols/subagent-dispatch.md`，先 Read `${T_TOOLS_ROOT}/agents/simplify-reviewer.md` 全文（同批次复用，见该协议的 token 优化规则）。
 2. 通过 `Agent` tool 在**同一条消息**里启动 4 个 `simplify-reviewer` sub agent，使其并行执行。每个 prompt 包含：
    - agent 角色规范全文（作为首段角色指令段）
-   - 一个角度的完整指引（从 `${CLAUDE_PLUGIN_ROOT}/protocols/simplify-cleanup-contract.md` 摘取：Reuse / Simplification / Efficiency / Altitude 各一个，不重复、不遗漏）
+   - 一个角度的完整指引（从 `${T_TOOLS_ROOT}/protocols/simplify-cleanup-contract.md` 摘取：Reuse / Simplification / Efficiency / Altitude 各一个，不重复、不遗漏）
    - 变更文件清单和获取完整 diff 的命令
 3. 每个 reviewer 返回 findings：`file`、`line`、单行 `summary`、具体 `cost`（什么被重复、浪费或更难维护）。
 
 ### Phase 2 — 应用修复
 
 1. 等待全部 4 个 agent 完成，按契约去重：指向同一行或同一机制的发现合并。
-2. 按共享范围契约核对本地文件与受审版本，再直接修复剩余发现；每条修复前按 `${CLAUDE_PLUGIN_ROOT}/protocols/simplify-cleanup-contract.md` 的 Skip Rules 判断是否跳过。
+2. 按共享范围契约核对本地文件与受审版本，再直接修复剩余发现；每条修复前按 `${T_TOOLS_ROOT}/protocols/simplify-cleanup-contract.md` 的 Skip Rules 判断是否跳过。
 3. 修复后运行能覆盖所改文件的最小定向验证（编译/类型检查/相关测试）；验证失败时回退该条修复并记为跳过。
 4. 按契约把报告写入 `.ai/quality/simplify-[YYYYMMDD-HHMMSS].md`，并以简要总结收尾：修了什么、跳了什么（含原因），或确认代码已干净。
 
@@ -87,9 +87,9 @@ allowed-tools:
 ## 示例
 
 ```bash
-/t-tools:t-simplify
-/t-tools:t-simplify feat/user-management
-/t-tools:t-simplify src/api/orders.rs
+/t-tool t-simplify
+/t-tool t-simplify feat/user-management
+/t-tool t-simplify src/api/orders.rs
 ```
 
 输出：

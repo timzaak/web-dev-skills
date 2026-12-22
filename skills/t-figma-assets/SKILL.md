@@ -17,8 +17,8 @@ allowed-tools:
 
 从 Figma 下载位图/矢量/视频素材，分别转换为 WebP、优化 SVG、转换为 MP4 落位，写 `assets-manifest.json` 并通过脚本复验后即完成。不实现 UI、不生成规格。AI 负责收集同节点导出与隔离证据，透明度及底色修复由脚本判定，不逐张看图评估。
 
-执行方法：`${CLAUDE_PLUGIN_ROOT}/guides/figma/assets.md`（下载或转换前读）
-plan 与 manifest 契约：`${CLAUDE_PLUGIN_ROOT}/protocols/figma-workflow-contract.md`（编写 plan 前读）
+执行方法：`${T_TOOLS_ROOT}/guides/figma/assets.md`（下载或转换前读）
+plan 与 manifest 契约：`${T_TOOLS_ROOT}/protocols/figma-workflow-contract.md`（编写 plan 前读）
 
 ## 工作流
 

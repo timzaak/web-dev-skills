@@ -4,9 +4,9 @@
 
 本节是阶段名称、启用条件和角色映射的唯一来源；解析参数、生成计划、恢复状态前读取。
 
-`supported_phases` 按目标项目实际情况确定，不同项目拥有不同的交付阶段集合，插件不提供默认阶段集：
+`supported_phases` 按目标项目实际情况确定，不同项目拥有不同的交付阶段集合，不提供默认阶段集：
 
-- 必须从目标项目 `.agents/t-tools.json` 的 `supported_phases` 字段读取（契约见 `${CLAUDE_PLUGIN_ROOT}/protocols/project-routing-contract.md`，由 `t-init` 按项目结构写入或由团队按需维护），数组顺序即该项目的默认阶段顺序。例如：单服务/CLI/库可为 `["implementation"]`，纯后端含 Demo 可为 `["backend", "web-demo"]`，前后端分离 Web 项目可为 `["backend", "frontend", "web-demo"]`，其他多端或专项项目按实际交付面声明（如 `["extension", "web-demo"]`、`["backend", "flutter", "flutter-demo"]`、`["pi"]` 等）。
+- 必须从目标项目 `.agents/t-tools.json` 的 `supported_phases` 字段读取（契约见 `${T_TOOLS_ROOT}/protocols/project-routing-contract.md`，由 `t-init` 按项目结构写入或由团队按需维护），数组顺序即该项目的默认阶段顺序。例如：单服务/CLI/库可为 `["implementation"]`，纯后端含 Demo 可为 `["backend", "web-demo"]`，前后端分离 Web 项目可为 `["backend", "frontend", "web-demo"]`，其他多端或专项项目按实际交付面声明（如 `["extension", "web-demo"]`、`["backend", "flutter", "flutter-demo"]`、`["pi"]` 等）。
 - 当目标项目不存在 `.agents/t-tools.json` 或未声明 `supported_phases` 时，必须停止，提示先运行 `t-init` 或在 `.agents/t-tools.json` 中声明 `supported_phases` 后再执行。
 - 阶段分类：`web-demo` 及以 `-demo` 结尾的阶段为 Demo 阶段，其余均为实现阶段。
 
@@ -18,7 +18,7 @@
 
 非法或不适用的 `--phase` 必须停止，并列出当前项目在 `.agents/t-tools.json` 中声明的 `supported_phases` 与当前适用阶段 `active_phases`。若某阶段属于项目真实交付面但未登记，提示先通过 `t-init` 或更新 `.agents/t-tools.json` 的 `supported_phases` 后再执行；旧状态不自动映射或转换，保留原产物，按当前设计重新规划并复核已有证据。
 
-业务验证责任与最终交付门禁见 `${CLAUDE_PLUGIN_ROOT}/protocols/verification-evidence-contract.md`。
+业务验证责任与最终交付门禁见 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md`。
 
 ## Slot Order
 
@@ -32,7 +32,7 @@
 
 ## Skill Deliverables
 
-设计涉及项目级 skill 时归属最相关的实现阶段（未分端项目归 `implementation`，分端项目按服务对象归属对应实现阶段），不新增 phase 或 Demo。skill 根目录沿用项目选定值；标准 skill 根目录下的新 skill 目录允许随交付创建，自定义根目录先核对真实父目录。dev 加载 `${CLAUDE_PLUGIN_ROOT}/guides/core/skill-authoring.md`，写作与行为验证遵循该指南。Validation 必须包含与风险相称的前向行为用例和触发边界检查，不得以编译、类型检查或 lint 门禁替代；证据遵循验证协议。
+设计涉及项目级 skill 时归属最相关的实现阶段（未分端项目归 `implementation`，分端项目按服务对象归属对应实现阶段），不新增 phase 或 Demo。skill 根目录沿用项目选定值；标准 skill 根目录下的新 skill 目录允许随交付创建，自定义根目录先核对真实父目录。dev 加载 `${T_TOOLS_ROOT}/guides/core/skill-authoring.md`，写作与行为验证遵循该指南。Validation 必须包含与风险相称的前向行为用例和触发边界检查，不得以编译、类型检查或 lint 门禁替代；证据遵循验证协议。
 
 ## Role Mapping
 
@@ -42,7 +42,7 @@
 | `web-demo` | web-demo-dev | 不适用 | web-demo-accept |
 | 其他自定义 Demo 阶段（`*-demo`） | Web/Playwright Demo 用 `web-demo-dev`，其余用 `project-dev` | 不适用 | Web/Playwright Demo 用 `web-demo-accept`，其余用 `project-accept` |
 
-角色规范取 Role Mapping 中同名文件，位于 `${CLAUDE_PLUGIN_ROOT}/agents/` 下。项目工程规则从目标项目 AGENTS.md、实际代码、配置和已确认的项目文档读取；缺失且影响决策时暴露给用户，不回退到预置技术栈。角色加载或调度按对应执行协议处理。
+角色规范取 Role Mapping 中同名文件，位于 `${T_TOOLS_ROOT}/agents/` 下。项目工程规则从目标项目 AGENTS.md、实际代码、配置和已确认的项目文档读取；缺失且影响决策时暴露给用户，不回退到预置技术栈。角色加载或调度按对应执行协议处理。
 
 ## Execution Unit
 
@@ -54,8 +54,8 @@
 
 ## Item Selection
 
-- 选择 item 前核对本次范围内已有完成证据；相关输入已变或证据失效时，先按 `${CLAUDE_PLUGIN_ROOT}/protocols/task-state-contract.md` 的 Evidence Invalidation 重新打开受影响 item 及验收，再扫描顺序。
-- 首次选择 item 前，按 `${CLAUDE_PLUGIN_ROOT}/protocols/task-state-contract.md` 的 Execution Entry Transition 将目标 phase 的 `generated` item 归一化为 `pending` 并持久化；归一化失败时不得启动 agent。
+- 选择 item 前核对本次范围内已有完成证据；相关输入已变或证据失效时，先按 `${T_TOOLS_ROOT}/protocols/task-state-contract.md` 的 Evidence Invalidation 重新打开受影响 item 及验收，再扫描顺序。
+- 首次选择 item 前，按 `${T_TOOLS_ROOT}/protocols/task-state-contract.md` 的 Execution Entry Transition 将目标 phase 的 `generated` item 归一化为 `pending` 并持久化；归一化失败时不得启动 agent。
 - 按 [Slot Order](#slot-order) 扫描目标 phase；同一 slot 内严格按 slot manifest 的 item 表格从上到下执行。
 - manifest 必须覆盖 `.state.json` 中当前 slot 的全部 item，且每个 item 只能出现一次；顺序缺失或不一致时终止执行。
 - 选择顺序中的第一个 `pending` 或 `failed` item；后续 item 不得越过它提前执行。
@@ -66,13 +66,13 @@
 
 启动 item agent 时至少提供：
 
-- agent 规范文件（调用规则见 `${CLAUDE_PLUGIN_ROOT}/protocols/subagent-dispatch.md`）
+- agent 规范文件（调用规则见 `${T_TOOLS_ROOT}/protocols/subagent-dispatch.md`）
 - `feature`, `phase`, `slot`, `item_id`
 - 当前 item 文件全文
-- 当前阶段 `index.md`（含验证责任表及相关上游待验证场景；验证记录遵循 `${CLAUDE_PLUGIN_ROOT}/protocols/verification-evidence-contract.md`）
+- 当前阶段 `index.md`（含验证责任表及相关上游待验证场景；验证记录遵循 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md`）
 - 当前 item 之前已完成 item 的状态、文件路径与必要 `Handoff` 片段
 
-accept 额外提供 `${CLAUDE_PLUGIN_ROOT}/protocols/acceptance-contract.md`、原始证据入口、验证责任表及上游待验证场景；报告与结构化返回按该协议，不在 item 内另定义结论或评分。
+accept 额外提供 `${T_TOOLS_ROOT}/protocols/acceptance-contract.md`、原始证据入口、验证责任表及上游待验证场景；报告与结构化返回按该协议，不在 item 内另定义结论或评分。
 
 可选提供当前 slot manifest、阶段设计摘要、最小状态切片、completion criteria / validation。
 
@@ -102,7 +102,7 @@ item 正文只使用以下章节：
 - 技术层、文件类型或实现步骤只能作为辅助线索；拆分必须让每个 item 都能独立验证，并降低失败归因成本。
 - 不合并弱相关、验证命令不同或失败归因会互相污染的主交付物。
 - 测试编写与运行按下方 Test Execution Consolidation 选择合并或集中执行；不为一次小范围验证强制增加 item。
-- 选择测试时先写出要防止的可观察回归与现有覆盖缺口，按目标项目已确认策略选择测试层次、框架和验证入口；策略缺失且影响规划时先由用户裁决。涉及并发竞态、重试幂等、锁、复杂状态机或解析器时，优先结合 `${CLAUDE_PLUGIN_ROOT}/guides/core/quality.md` 规划属性测试或状态穷举验证。不为覆盖率数字或重复路径生成测试，没有增量测试价值时不生成 test slot。
+- 选择测试时先写出要防止的可观察回归与现有覆盖缺口，按目标项目已确认策略选择测试层次、框架和验证入口；策略缺失且影响规划时先由用户裁决。涉及并发竞态、重试幂等、锁、复杂状态机或解析器时，优先结合 `${T_TOOLS_ROOT}/guides/core/quality.md` 规划属性测试或状态穷举验证。不为覆盖率数字或重复路径生成测试，没有增量测试价值时不生成 test slot。
 - 不把大范围跨模块重构、多个页面域或多个完整用户故事塞进同一 item。
 - validation 必须来自目标项目实际脚本、package 名或配置。
 
@@ -183,7 +183,7 @@ web-demo 阶段的 `accept` slot 同样适用 `accept` 上限。
 - runner 的 Validation 必须包含 `### Expected Test Manifest`：测试文件、测试函数/用例标题、来源 authoring item、预期 runner 命令。
 - runner 只运行覆盖来源所需的最小可靠定向测试、类型检查或构建命令；全量测试只在定向范围无法覆盖风险，或发布/验收门禁要求时使用，并说明原因。
 - 编译、预构建、项目启动等等待成本允许存在，但 item 必须记录实际命令和失败/耗时证据。
-- 按目标项目真实测试入口核对 manifest 与实际选中的测试；零用例、漏选或无法解析都不能当作通过。Web Demo 可使用 `${CLAUDE_PLUGIN_ROOT}/scripts/check-test-runner-coverage.py <feature> --layer web-demo` 辅助静态检查；发现器不支持项目命令时传 `--runner-file <item>`，静态检查不替代运行证据。
+- 按目标项目真实测试入口核对 manifest 与实际选中的测试；零用例、漏选或无法解析都不能当作通过。Web Demo 可使用 `${T_TOOLS_ROOT}/scripts/check-test-runner-coverage.py <feature> --layer web-demo` 辅助静态检查；发现器不支持项目命令时传 `--runner-file <item>`，静态检查不替代运行证据。
 
 ## Failure Handling
 

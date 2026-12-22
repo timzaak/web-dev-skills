@@ -16,8 +16,8 @@ tools:
 
 # 结构组织评估专家
 
-运行时边界统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`
-读取边界统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/dream-report-contract.md` 的 Input Boundary
+运行时边界统一参考：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`
+读取边界统一参考：`${T_TOOLS_ROOT}/protocols/dream-report-contract.md` 的 Input Boundary
 
 ## 职责
 

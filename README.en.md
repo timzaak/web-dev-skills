@@ -2,7 +2,7 @@
 
 [中文](README.md)
 
-A general Claude Code engineering workflow plugin for real projects: executable, resumable, and independently accepted. The plugin supplies orchestration, decision continuity, quality gates and recovery. Production stacks, architecture and testing practices come from the target project. Web Demo and Figma capabilities remain available.
+A general AI engineering workflow suite for real projects: executable, resumable, and independently accepted. The suite supplies orchestration, decision continuity, quality gates and recovery. Production stacks, architecture and testing practices come from the target project. Web Demo and Figma capabilities remain available. It plugs into Claude Code, Codex, ZCode and other tools via a thin dispatcher skill in `~/.agents/skills/`.
 
 ```text
 Decision -> PRD / Tech Research -> Design -> Implementation / Testing -> Independent Acceptance -> Publish
@@ -10,7 +10,7 @@ Decision -> PRD / Tech Research -> Design -> Implementation / Testing -> Indepen
 
 ![T-Tools engineering workflow knowledge graph](knowledge-graph.en.webp)
 
-Read the [structure overview](human/structure.en.md), [intent template](human/speech-template.en.md), [generalization rationale](human/generalization.en.md), and [proposed project knowledge workflow](human/generalization-plan.en.md). The project-local knowledge loop is not implemented as a command yet; feeding lessons from real projects back into domain templates is provided by `t-harvest`.
+Read the [structure overview](human/structure.en.md) and [intent template](human/speech-template.en.md). Feeding lessons from real projects back into domain templates is provided by `t-harvest`.
 
 ## Why T-Tools
 
@@ -20,15 +20,15 @@ Read the [structure overview](human/structure.en.md), [intent template](human/sp
 - **Humans decide, AI executes.** Product trade-offs are confirmed by humans — `t-prd` proactively clarifies choices lacking evidence before writing. AI handles execution, testing, and evidence.
 - **Web Demo and Figma reconstruction.** User-story demo acceptance and design reconstruction each get dedicated entries.
 
-Users explicitly invoke commands. Use `/t-tools:t-how` for routing. From an existing project root:
+Users explicitly invoke commands. Use `/t-tool t-how` for routing. From an existing project root:
 
 ```text
-/t-tools:t-init
-/t-tools:t-decision sample-feature
-/t-tools:t-prd sample-feature
-/t-tools:t-design sample-feature
-/t-tools:t-super-run sample-feature --phase implementation
-/t-tools:t-prd-publish sample-feature
+/t-tool t-init
+/t-tool t-decision sample-feature
+/t-tool t-prd sample-feature
+/t-tool t-design sample-feature
+/t-tool t-super-run sample-feature --phase implementation
+/t-tool t-prd-publish sample-feature
 ```
 
 Use t-tech-research first when feasibility, dependencies or costs are the main unknown, and converge with PRD before design. Only purely technical changes that do not alter business behavior, product rules, user flows or acceptance goals may proceed directly from research to design.
@@ -37,22 +37,22 @@ Use t-tech-research first when feasibility, dependencies or costs are the main u
 
 ## Phases and project constraints
 
-- **Stage-by-stage and resumable:** Declares `supported_phases` per project in `.agents/t-tools.json` to match real delivery surfaces (no plugin default phase set; details in the [phase contract](protocols/task-phase-execution.md)). `t-super-run <feature> --phase <phase>` runs one phase at a time and closes with independent read-only acceptance; rerun the same command to resume after an interruption, or use `t-task -> t-run` if you want to review the task plan first.
+- **Stage-by-stage and resumable:** Declares `supported_phases` per project in `.agents/t-tools.json` to match real delivery surfaces (no default phase set; details in the [phase contract](protocols/task-phase-execution.md)). `t-super-run <feature> --phase <phase>` runs one phase at a time and closes with independent read-only acceptance; rerun the same command to resume after an interruption, or use `t-task -> t-run` if you want to review the task plan first.
 - **Fits your existing codebase:** Engineering rules come from your project's `AGENTS.md`, code, config, and docs. `t-init` only adds run entrypoints and lightweight config—no app scaffolding and no copied rulebooks.
 - **Real CI before push:** `t-push` runs your project's local CI checks and blocks the push on failure.
 
 ## Web Demo
 
 ```text
-/t-tools:t-init --web-demo
-/t-tools:t-super-run sample-feature --phase web-demo
-/t-tools:t-web-demo-run demo/e2e/<role>/<scenario>.e2e.ts
-/t-tools:t-web-demo-run-all
-/t-tools:t-web-demo-run-all continue
-/t-tools:t-web-demo-accept <role>
+/t-tool t-init --web-demo
+/t-tool t-super-run sample-feature --phase web-demo
+/t-tool t-web-demo-run demo/e2e/<role>/<scenario>.e2e.ts
+/t-tool t-web-demo-run-all
+/t-tool t-web-demo-run-all continue
+/t-tool t-web-demo-accept <role>
 ```
 
-Initialization establishes Playwright and logging infrastructure; smoke success does not accept real stories. The project defines URLs, identities, isolation and cleanup. Automatic environment management requires local scripts/demo-start.py, demo-health.py and demo-stop.py, with exit code 0 indicating success. Fixture/external management uses --no-auto-env. No application environment falls back to the plugin. See the [Web Demo guide](guides/web-demo/e2e-testing.md) and the [repair contract](protocols/demo-run-repair-contract.md).
+Initialization establishes Playwright and logging infrastructure; smoke success does not accept real stories. The project defines URLs, identities, isolation and cleanup. Automatic environment management requires local scripts/demo-start.py, demo-health.py and demo-stop.py, with exit code 0 indicating success. Fixture/external management uses --no-auto-env. No application environment falls back to the source repo. See the [Web Demo guide](guides/web-demo/e2e-testing.md) and the [repair contract](protocols/demo-run-repair-contract.md).
 
 ## Figma
 
@@ -60,7 +60,7 @@ Initialization establishes Playwright and logging infrastructure; smoke success 
 
 ## Quality chain and supporting commands
 
-Close changes with `t-review --fix -> t-simplify -> t-push`. Repairs invalidating evidence require regression checks and independent acceptance. Review reports by default; unresolved correctness findings block push. Push uses project CI and preserves recovery after remote failures; see the [push workflow](skills/t-push/SKILL.md). scripts/release.py and t-release govern publishing: semantic versions omit v, Git tags include v.
+Close changes with `t-review --fix -> t-simplify -> t-push`. Repairs invalidating evidence require regression checks and independent acceptance. Review reports by default; unresolved correctness findings block push. Push uses project CI and preserves recovery after remote failures; see the [push workflow](skills/t-push/SKILL.md). scripts/release.py and t-release govern publishing: semantic versions omit v, Git tags include v. After the tag push, t-release monitors the release pipeline to completion and drafts English release notes under the [release notes contract](protocols/release-notes-contract.md), updating the GitHub Release after user confirmation.
 
 | Goal | Entry |
 | --- | --- |
@@ -97,14 +97,14 @@ Use `t-harvest <project-path>` to feed proven project improvements back into a t
 ## Installation
 
 ```bash
-git clone <repo-url>
-cd /your-project
-claude --plugin-dir /path/to/web-dev-skills
+git clone <repo-url> <fixed-path>
 ```
+
+Follow the [cross-tool usage guide](human/use-in-other-agents.en.md) to create the thin dispatcher skill at `~/.agents/skills/t-tool/`, which injects your clone path as `${T_TOOLS_ROOT}`. Every tool triggers commands uniformly as `/t-tool <skill-name>` (Claude Code, Codex, ZCode, and others).
 
 Configure Context7 MCP for entrypoints needing dependency documentation. Figma requires the official Figma MCP; asset conversion needs ffmpeg/ffprobe, svgo and kyz as described in the [asset guide](guides/figma/assets.md). Web Demo needs Python/uv, Node and Playwright browsers; the logging library [`playwright-unified-logger`](https://github.com/timzaak/playwright-unified-logger) is installed as an npm package by `t-init --web-demo`. Workflows create .ai/ and docs/ as needed; empty state files are not required.
 
-Other AI tools can use the [thin dispatcher](human/use-in-other-agents.en.md). Shared contracts live in `protocols/` and are referenced by each skill.
+Shared contracts live in `protocols/` and are referenced by each skill.
 
 ## Projects using T-Tools
 

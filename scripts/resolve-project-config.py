@@ -38,7 +38,7 @@ def resolve_source_root(project_root: Path, explicit_source: Path | None) -> tup
     if explicit_source is not None:
         candidates.append(("arg:--source", str(explicit_source)))
     else:
-        for env_name in ("CLAUDE_PLUGIN_ROOT", "T_TOOLS_ROOT"):
+        for env_name in ("T_TOOLS_ROOT",):
             env_val = os.environ.get(env_name, "").strip()
             if env_val:
                 candidates.append((f"env:{env_name}", env_val))
@@ -58,7 +58,7 @@ def resolve_source_root(project_root: Path, explicit_source: Path | None) -> tup
         return (
             None,
             None,
-            "unable to resolve <SOURCE_ROOT>: set CLAUDE_PLUGIN_ROOT, T_TOOLS_ROOT, --source, or .agents/t-tools-source.json",
+            "unable to resolve <SOURCE_ROOT>: set T_TOOLS_ROOT, --source, or .agents/t-tools-source.json",
         )
 
     source_from, raw_path = candidates[0]

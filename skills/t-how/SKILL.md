@@ -1,6 +1,6 @@
 ---
 name: t-how
-description: Interactive guide that teaches how to use the t-tools plugin. Explains the Decision -> PRD/Tech Research -> Design -> Super Run -> Demo -> Release workflow, maps the user's goal or question to the right /t-tools:t-* entry command, and shows preconditions and next steps. Use when the user types "/t-tools:t-how" or asks how this plugin works, which command fits a goal, or how stages connect. Teaching only; never executes stages or writes target-project files.
+description: Interactive guide that teaches how to use the t-tools workflow suite. Explains the Decision -> PRD/Tech Research -> Design -> Super Run -> Demo -> Release workflow, maps the user's goal or question to the right /t-tool t-* entry command, and shows preconditions and next steps. Use when the user types "/t-tool t-how" or asks how t-tools works, which command fits a goal, or how stages connect. Teaching only; never executes stages or writes target-project files.
 argument-hint: "[主题或问题]"
 allowed-tools:
   - AskUserQuestion
@@ -36,40 +36,40 @@ t-decision -> t-prd / t-tech-research（无固定顺序，进设计前收敛）
 
 按用户目标匹配下表，讲解时给出命令、关键前置条件和下一步。匹配多个场景时全部列出，让用户确认顺序。
 
-讲解 `--phase <phase>` 可选值或启用条件时，读取 `${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md` 的 Phases；只展示与用户场景相关的阶段，参数说明不展开完整枚举。
+讲解 `--phase <phase>` 可选值或启用条件时，读取 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 的 Phases；只展示与用户场景相关的阶段，参数说明不展开完整枚举。
 
 | 用户目标 | 入口命令 | 说明 / 下一步 |
 |---|---|---|
-| 从零做一个新功能 | `/t-tools:t-decision <feature>` | 立项门禁；按主要未知项进入 PRD 或技术预研 |
-| 技术可行性、依赖、成本不明 | `/t-tools:t-tech-research <feature>` | 结论改变产品语义时重跑 `t-prd` |
-| 写 / 更新 PRD 草稿 | `/t-tools:t-prd <feature>` | 只写 `.ai/prd` 候选草稿 |
-| 把已验收需求转正 | `/t-tools:t-prd-publish <feature>` | 长期事实合并回 `docs/` |
-| 技术设计 | `/t-tools:t-design <feature>` | 主文档 + 真实模块设计，契约来源明确 |
-| 实现 + 测试 | `/t-tools:t-super-run <feature> --phase <phase>` | 合并任务规划与执行；`--phase` 必填，每次只执行一个 phase |
-| Web Demo / E2E | `/t-tools:t-web-demo-run <file>` 或 `/t-tools:t-web-demo-run-all` | 之后 `/t-tools:t-web-demo-accept <role>` |
-| 提交推送 | `/t-tools:t-review`、`/t-tools:t-simplify`，再 `/t-tools:t-push` | review 只报告，发现缺陷先修复；push 运行项目实际 CI |
-| 扫描依赖 CVE | `/t-tools:t-security-deps [<target>]` | 容器化 Trivy 扫描依赖清单并出修复方案报告；只报告不升级，升级后重跑复核 |
-| 发版 | `/t-tools:t-release [版本号]` | semver 不带 `v`，git tag 带 `v` |
-| 在当前项目内创建或更新 skill | `/t-tools:t-skill [名称或能力描述]` | 默认落位当前目录 `.agents/skills/`（可显式指定其他目录）；feature 中已规划的 skill 交付物走 `t-super-run` 对应 phase |
-| 给插件新增或修改 skill | `/t-tools:t-skill [名称或能力描述]` | 在 `t-tools` 源码工作树内执行时自动按插件规范写入 `skills/` |
-| 写项目教程 / 文档 | `/t-tools:t-doc [名称]` | 不用于 PRD 和技术设计 |
-| 审计上下文 / 结构漂移 | `/t-tools:t-dream [feature]` | 只读；报告可含 PRD 治理建议，不执行写入 |
-| 阶段收口一致性 | `/t-tools:t-dream [feature] --phase <phase>` | 检查该交付阶段实现或 Demo 与 PRD / 用户故事的一致性；阶段取值见共享阶段执行协议 |
-| Figma 还原 | `/t-tools:t-figma-assets` → `/t-tools:t-figma-impl` | 素材未就绪可先 impl，交付前补 assets 并绑定 |
-| 已有项目工作流接入 | `/t-tools:t-init [--web-demo]` | 记录真实运行入口，写入极简项目映射配置（`.agents/t-tools.json` 声明项目 `supported_phases`、映射 guides/protocols 与本地覆写/追加，`.agents/t-tools-source.json` 记录本机源路径，不复制正文、不写入项目级 dispatcher），可选建立 Web Demo |
-| 拉取现成领域角色、实践或工程模板 | `python scripts/export-template.py list`，再显式 export | 读取 `${CLAUDE_PLUGIN_ROOT}/templates/index.md`，区分通用插件与固定版本的独立领域模板；本向导只讲解 |
-| 把真实项目里验证过的改进回灌到领域模板 | `/t-tools:t-harvest <项目路径>...` | 只读采集项目证据，产出候选，经用户确认后写入 `templates/project-profiles/<id>/files` 并导出验证 |
+| 从零做一个新功能 | `/t-tool t-decision <feature>` | 立项门禁；按主要未知项进入 PRD 或技术预研 |
+| 技术可行性、依赖、成本不明 | `/t-tool t-tech-research <feature>` | 结论改变产品语义时重跑 `t-prd` |
+| 写 / 更新 PRD 草稿 | `/t-tool t-prd <feature>` | 只写 `.ai/prd` 候选草稿 |
+| 把已验收需求转正 | `/t-tool t-prd-publish <feature>` | 长期事实合并回 `docs/` |
+| 技术设计 | `/t-tool t-design <feature>` | 主文档 + 真实模块设计，契约来源明确 |
+| 实现 + 测试 | `/t-tool t-super-run <feature> --phase <phase>` | 合并任务规划与执行；`--phase` 必填，每次只执行一个 phase |
+| Web Demo / E2E | `/t-tool t-web-demo-run <file>` 或 `/t-tool t-web-demo-run-all` | 之后 `/t-tool t-web-demo-accept <role>` |
+| 提交推送 | `/t-tool t-review`、`/t-tool t-simplify`，再 `/t-tool t-push` | review 只报告，发现缺陷先修复；push 运行项目实际 CI |
+| 扫描依赖 CVE | `/t-tool t-security-deps [<target>]` | 容器化 Trivy 扫描依赖清单并出修复方案报告；只报告不升级，升级后重跑复核 |
+| 发版 | `/t-tool t-release [版本号]` | semver 不带 `v`，git tag 带 `v`；发布完成后起草英文 release notes，先确认再更新 |
+| 在当前项目内创建或更新 skill | `/t-tool t-skill [名称或能力描述]` | 默认落位当前目录 `.agents/skills/`（可显式指定其他目录）；feature 中已规划的 skill 交付物走 `t-super-run` 对应 phase |
+| 给 t-tools 源仓库新增或修改 skill | `/t-tool t-skill [名称或能力描述]` | 在 `t-tools` 源码工作树内执行时自动按源仓库规范写入 `skills/` |
+| 写项目教程 / 文档 | `/t-tool t-doc [名称]` | 不用于 PRD 和技术设计 |
+| 审计上下文 / 结构漂移 | `/t-tool t-dream [feature]` | 只读；报告可含 PRD 治理建议，不执行写入 |
+| 阶段收口一致性 | `/t-tool t-dream [feature] --phase <phase>` | 检查该交付阶段实现或 Demo 与 PRD / 用户故事的一致性；阶段取值见共享阶段执行协议 |
+| Figma 还原 | `/t-tool t-figma-assets` → `/t-tool t-figma-impl` | 素材未就绪可先 impl，交付前补 assets 并绑定 |
+| 已有项目工作流接入 | `/t-tool t-init [--web-demo]` | 记录真实运行入口，写入极简项目映射配置（`.agents/t-tools.json` 声明项目 `supported_phases`、映射 guides/protocols 与本地覆写/追加，`.agents/t-tools-source.json` 记录本机源路径，不复制正文、不写入项目级 dispatcher），可选建立 Web Demo |
+| 拉取现成领域角色、实践或工程模板 | `python scripts/export-template.py list`，再显式 export | 读取 `${T_TOOLS_ROOT}/templates/index.md`，区分通用主链路与固定版本的独立领域模板；本向导只讲解 |
+| 把真实项目里验证过的改进回灌到领域模板 | `/t-tool t-harvest <项目路径>...` | 只读采集项目证据，产出候选，经用户确认后写入 `templates/project-profiles/<id>/files` 并导出验证 |
 
-表外还有 `t-html-show` 等辅助命令：用 Glob 列出 `${CLAUDE_PLUGIN_ROOT}/skills/`，读对应 `SKILL.md` 开头确认职责后再讲解。
+表外还有 `t-html-show` 等辅助命令：用 Glob 列出 `${T_TOOLS_ROOT}/skills/`，读对应 `SKILL.md` 开头确认职责后再讲解。
 
 ## 讲解方式
 
 - 先给最短可用路径（1-3 条命令），再按需展开阶段细节；不要一次性铺开全部工作流。
 - 涉及前置条件时（`docs/`、`.ai/` 目录，context7 MCP，Figma MCP，`--device` 等），随命令一起说明，但不要代替用户检查或创建。
-- 用户想理解整体设计思路（skill、subagent、protocol 如何协同）时，读取 `${CLAUDE_PLUGIN_ROOT}/human/structure.md` 再讲解。
-- 用户需要原生产领域或 Java 后端模板时读取 `${CLAUDE_PLUGIN_ROOT}/templates/index.md`；不把模板中旧命令或 phase 当作当前通用插件已注册能力。
+- 用户想理解整体设计思路（skill、subagent、protocol 如何协同）时，读取 `${T_TOOLS_ROOT}/human/structure.md` 再讲解。
+- 用户需要原生产领域或 Java 后端模板时读取 `${T_TOOLS_ROOT}/templates/index.md`；不把模板中旧命令或 phase 当作当前通用主链路已注册能力。
 - 用户要完整命令示例时，指向仓库 README 的“快速上手”章节。
-- 用户在 Codex / ZCode 等不支持 `claude --plugin-dir` 的工具里时，说明命令形式对应 `/t-tool <skill-name>`，见 `${CLAUDE_PLUGIN_ROOT}/human/use-in-other-agents.md`。
+- 用户问某个工具里怎么用时，说明所有工具统一以 `/t-tool <skill-name>` 触发，接入方式见 `${T_TOOLS_ROOT}/human/use-in-other-agents.md`。
 
 ## 失败处理
 
