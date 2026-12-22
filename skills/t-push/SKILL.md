@@ -7,7 +7,7 @@ allowed-tools:
 
 # Push with Local CI
 
-运行时边界统一参考：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`；确定性操作由 `${T_TOOLS_ROOT}/scripts/push.py` 执行。
+运行时边界统一参考：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`；确定性操作由 push.py 执行，脚本入口按该协议的 Script Entry Rules 解析。
 
 ## Fixed Flow
 
@@ -23,11 +23,17 @@ uv run ${T_TOOLS_ROOT}/scripts/comment-audit.py
 
 清理后重跑预筛脚本，`remove-candidate` 与存量违规必须归零；再重新查看必要的 `git diff`，逐条确认剩余的 diff 新增注释都能指认所属保留类别与具体错误修改（含未被脚本列出的新增注释），然后总结本次变更并生成简洁 commit message。commit message 必须来自 AI 对清理后实际变更的总结，不能由脚本根据目录名自动猜测。
 
-然后为本次 `/t-push` 执行生成一个新的 session id（例如 `YYYYMMDD-HHMMSS` 或短 UUID），并调用脚本：
+然后为本次 `/t-push` 执行生成一个新的 session id（例如 `YYYYMMDD-HHMMSS` 或短 UUID），并按 Script Entry Rules 选择脚本入口调用：
 
 ```bash
+# 项目根存在 scripts/push.py 时用项目入口（同 CLI 契约：-m/--message、--ci-session、--force-checks）：
+uv run scripts/push.py --ci-session "<本次 t-push session id>" --message "<AI 生成的 commit message>"
+
+# 项目未提供 scripts/push.py 时才回退套件脚本：
 uv run ${T_TOOLS_ROOT}/scripts/push.py --ci-session "<本次 t-push session id>" --message "<AI 生成的 commit message>"
 ```
+
+项目自带 push.py 时，受影响区域与区域 CI 由该脚本内置定义（区域清单见项目 `scripts/index.md`），不要求项目提供 `scripts/ci.py`。
 
 session 规则只说一次：同一次 `/t-push` 执行内（含 CI 失败后 AI 修复重跑与中断恢复）复用同一 session id；新的 `/t-push` 执行必须生成新 session id，避免复用上一次的区域通过缓存。`--force-checks` 忽略当前 session 的 CI 缓存。
 
@@ -43,7 +49,7 @@ session 规则只说一次：同一次 `/t-push` 执行内（含 CI 失败后 AI
 
 ## CI Rules
 
-- 项目变更（demo/、.ai/ 以外）：运行目标项目 scripts/ci.py，脚本内部调用项目真实门禁；入口缺失或失败时停止，不静默跳过。
+- 项目变更（demo/、.ai/ 以外），使用套件脚本回退路径时：运行目标项目 scripts/ci.py，脚本内部调用项目真实门禁；入口缺失或失败时停止，不静默跳过。项目自带 scripts/push.py 时，区域 CI 以该脚本的内置定义为准，本条不适用。
 - demo/ 变更：在 demo/ 运行 npm run lint 与 npm run type-check；项目共享输入变化且存在 Demo 时同样重验 Demo。
 - 只有 .ai/ 工作流产物变化时可无 CI；无 diff 时仍按下述恢复契约核对并补推现有 commit。
 - 缓存指纹覆盖项目源码、配置与 CI 入口；同一 session 输入变化使缓存失效。
