@@ -2,7 +2,7 @@
 
 把 **Phaser 4 + Vite + TypeScript** 浏览器游戏前端接到当前通用运行时上：在通用工作流之外补充游戏项目的工程基线（引擎版本、目录、场景分层、资源加载）、游戏需求的 PRD 写法、可测试的游戏设计约束、游戏测试与 Demo 写法、分档的游戏验收门禁、游戏设计方法论专目录（数值、经济等理论工具），以及 `t-init` 映射表中的 `game` 域。不含玩法创意、手感与关卡布局等一次性设计决策，不新增 agent、skill 或 phase；引擎 API 以项目锁定版本的官方文档为准。
 
-来源分支：`main`；固定提交：`49dfa4bfd59ac263f43af90df278fff50affbc01`（已完成游戏专用化转向：清理 figma-assets/flutter/非游戏模板与 t-harvest，含 web-demo 主干修复、Phaser 4 重构与 methodology 目录）。导出结果是该提交的通用运行时加上 `files/` 叠加层，因此与当前主分支的 `implementation`、`web-demo` 阶段和状态契约同源。来源文件清单见 [template.json](template.json)，原始内容在 `files/`。
+来源分支：`main`；固定提交：`d93fc6ed17b121753d6edf60199e4c7087379ed9`（已完成游戏专用化转向：清理 figma-assets/flutter/非游戏模板与 t-harvest，含 web-demo 主干修复、Phaser 4 重构与 methodology 目录）。导出结果是该提交的通用运行时加上 `files/` 叠加层，因此与当前主分支的 `implementation`、`web-demo` 阶段和状态契约同源。来源文件清单见 [template.json](template.json)，原始内容在 `files/`。
 
 从仓库根目录运行 `python scripts/export-template.py export web-game --output <仓库外的新目录>`；可先加 `--dry-run`。随后在游戏项目中使用 `claude --plugin-dir <导出目录>` 并调用 `/t-tools:t-init`；项目存在 `phaser` 依赖或用户说明为游戏项目时，`t-init` 写入 `game` 域。完整拉取、运行、兼容边界和重复执行规则见[模板入口](/templates/index.md)。
 
