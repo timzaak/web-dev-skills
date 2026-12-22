@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Scan published PRD markdown for prohibited implementation detail and length overflow.
 
 The mechanical pattern set is derived from the "明确禁止项" section of

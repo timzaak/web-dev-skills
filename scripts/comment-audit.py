@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 """Pre-screen comments in uncommitted changes for /t-push arbitration.
 
 Read-only. Emits a JSON candidate list; deletion decisions stay with the AI
@@ -19,7 +18,7 @@ from lib.paths import REPO_ROOT
 
 SLASH_LINE_EXTS = {
     ".rs", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".vue", ".svelte",
-    ".dart", ".kt", ".kts", ".swift", ".go", ".java", ".c", ".h", ".cpp",
+    ".go", ".java", ".c", ".h", ".cpp",
     ".hpp", ".cc", ".cs", ".php",
 }
 HASH_LINE_EXTS = {".py", ".pyi", ".sh", ".bash", ".zsh", ".graphql", ".gql", ".rb", ".toml", ".yaml", ".yml"}

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Export an optional, version-pinned domain template as a standalone plugin."""
 
 from __future__ import annotations

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Report how each optional template payload differs from its pinned upstream commit."""
 
 from __future__ import annotations

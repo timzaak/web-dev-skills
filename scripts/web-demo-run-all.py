@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Discovery + reporting helper for batch Demo E2E runs.
 

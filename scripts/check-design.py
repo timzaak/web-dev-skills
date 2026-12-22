@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Validate deterministic structure and cross-document design contracts."""
 
 from __future__ import annotations

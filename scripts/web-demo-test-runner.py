@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 """
 Demo 测试运行器 - 集成环境管理。
 

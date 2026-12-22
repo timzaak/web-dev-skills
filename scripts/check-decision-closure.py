@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Find unresolved-decision language in completed workflow artifacts."""
 
 from __future__ import annotations

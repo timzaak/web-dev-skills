@@ -1,6 +1,6 @@
 # 接入 AI 编程工具（ZCode / Codex / Claude Code 等）
 
-本文说明如何把 t-tools 工作流集接入支持 skill 目录的 AI 编程工具。
+本文说明如何把面向游戏开发的 t-tools 工作流集接入支持 skill 目录的 AI 编程工具。
 
 所有工具都从统一的 skill 目录 `~/.agents/skills/` 发现并加载 skill（这是 [open agent skills 生态](https://github.com/vercel-labs/skills) 的约定）。t-tools 不通过插件市场分发：接入方式是在 `~/.agents/skills/` 下放一个**薄路由 skill**，把 `/t-tool <skill-name>` 路由到本仓库 `git clone` 后的 `skills/<skill-name>/SKILL.md`。
 

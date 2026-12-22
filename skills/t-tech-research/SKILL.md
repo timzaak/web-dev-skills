@@ -56,7 +56,7 @@ allowed-tools:
 
 ## 参数规则
 
-- `$ARGUMENTS` 可包含两部分：`<file-name> [补充描述]`；第一个空格前的部分作为输出文件名（如 `rag-otel-metrics`），空格后的部分作为额外需求上下文；只传一个词时同时作为文件名和需求主题
+- `$ARGUMENTS` 可包含两部分：`<file-name> [补充描述]`；第一个空格前的部分作为输出文件名（如 `phaser-physics-eval`），空格后的部分作为额外需求上下文；只传一个词时同时作为文件名和需求主题
 - 确保 `.ai/tech-research/` 和 `.ai/decision-log/` 存在
 - 如果 `.ai/tech-research/<file-name>.md` 已存在，先询问是否覆盖
 

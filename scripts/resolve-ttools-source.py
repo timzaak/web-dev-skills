@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Resolve and verify the t-tools source worktree used as the single source of truth."""
 
 from __future__ import annotations

@@ -62,7 +62,7 @@
 |---|---|---|---|
 ```
 
-`Topic` 使用稳定、可检索的语义键，例如 `retention.failed-payment`、`scope.mobile-client`。同一语义问题即使措辞不同也复用同一 Topic。
+`Topic` 使用稳定、可检索的语义键，例如 `save.cloud-sync`、`scope.multiplayer`。同一语义问题即使措辞不同也复用同一 Topic。
 
 ## Decision Exposure Gate
 

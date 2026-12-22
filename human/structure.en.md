@@ -1,6 +1,6 @@
-# T-Tools structure
+# T-Tools (Game Dev Workflow) Structure
 
-T-Tools separates engineering workflow from project domains: the workflow suite owns reliable progression; the target project supplies concrete engineering rules.
+T-Tools targets game development projects and separates engineering workflow from project domains: the workflow suite owns reliable progression, the target project supplies concrete engineering rules, and `templates/project-profiles/web-game/` provides the browser game frontend baseline.
 
 | Location | Responsibility |
 | --- | --- |

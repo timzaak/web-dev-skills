@@ -1,6 +1,6 @@
 # Using t-tools in AI Coding Tools (ZCode / Codex / Claude Code)
 
-This guide explains how to plug the t-tools workflow suite into AI coding tools that support a skills directory.
+This guide explains how to plug the game-development t-tools workflow suite into AI coding tools that support a skills directory.
 
 Every tool discovers and loads skills from the unified `~/.agents/skills/` directory (a convention of the [open agent skills ecosystem](https://github.com/vercel-labs/skills)). t-tools is not distributed through a plugin marketplace: the integration is a **thin dispatcher skill** under `~/.agents/skills/` that routes `/t-tool <skill-name>` to this repo's `skills/<skill-name>/SKILL.md` after `git clone`.
 

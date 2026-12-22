@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Verify t-anchor comments in published docs against target code content hashes."""
 
 from __future__ import annotations

@@ -1,14 +1,12 @@
-# T-Tools
+# T-Tools（游戏开发工作流）
 
 [English](README.en.md)
 
-面向实际项目的通用 AI 工程工作流集：可执行、可恢复、可验收。工作流保留阶段编排、决策追踪、质量门禁和状态恢复；生产技术栈、架构与测试实践来自目标项目，不再内置领域预设。Web Demo 能力继续提供。通过 `~/.agents/skills/` 下的薄路由 skill 接入 Claude Code、Codex、ZCode 等工具。
+面向游戏开发项目的 AI 工程工作流集：可执行、可恢复、可验收。工作流保留阶段编排、决策追踪、质量门禁和状态恢复，配合 `templates/project-profiles/web-game/` 提供 Phaser 4 浏览器游戏前端基线与数值设计方法论；Web Demo 能力继续提供。通过 `~/.agents/skills/` 下的薄路由 skill 接入 Claude Code、Codex、ZCode 等工具。
 
 ```text
 Decision -> PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> 发布
 ```
-
-![T-Tools 工程工作流知识图谱](knowledge-graph.zh-CN.webp)
 
 先读 [结构说明](human/structure.md)，需求表达参考 [口述模板](human/speech-template.md)。
 
@@ -77,7 +75,7 @@ python scripts/export-template.py list
 python scripts/export-template.py export web-game --output /path/to/export-dir
 ```
 
-真实项目中验证过的改进直接整理进模板 `files/`（人工确认后修改，`template-drift.py` 复核差异）；旧版预置技术栈工作流归档在 `v1` 分支。若想体验一条命令串联全流程的自动化版本，可参考 [`pi-t-tools`](https://github.com/timzaak/pi-t-tools)（`/workflow <feature> <目标>`，仅在需要人工裁决时暂停）。
+真实项目中验证过的改进直接整理进模板 `files/`（人工确认后修改，`template-drift.py` 复核差异）。
 
 ## 安装
 
@@ -90,12 +88,3 @@ git clone <repo-url> <固定路径>
 配置 Context7 MCP 供需要依赖文档的入口使用。Web Demo 需要 Python/uv、Node 与 Playwright 浏览器，日志库 [`playwright-unified-logger`](https://github.com/timzaak/playwright-unified-logger) 由 `t-init --web-demo` 以 npm 包安装。工作流按需创建 .ai/ 与 docs/，不要求预建空状态。
 
 共享契约在 `protocols/`，由各 skill 按需引用。
-
-## 使用 t-tools 的项目
-
-- [Herald](https://github.com/timzaak/herald) — 多租户认证与授权系统
-- [RMQTT-Things](https://github.com/timzaak/rmqtt-things) — 物联网物模型管理平台
-- [RWiki](https://github.com/timzaak/rwiki) — 基于 RAG 的知识库问答
-- [OnceWise](https://github.com/timzaak/OnceWise) — 智能表单自动化助手
-
-本项目迭代日志见 [linux.do](https://linux.do/t/topic/1988118/4)。

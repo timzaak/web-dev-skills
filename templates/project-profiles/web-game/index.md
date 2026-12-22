@@ -2,13 +2,13 @@
 
 把 **Phaser 4 + Vite + TypeScript** 浏览器游戏前端接到当前通用运行时上：在通用工作流之外补充游戏项目的工程基线（引擎版本、目录、场景分层、资源加载）、游戏需求的 PRD 写法、可测试的游戏设计约束、游戏测试与 Demo 写法、分档的游戏验收门禁、游戏设计方法论专目录（数值、经济等理论工具），以及 `t-init` 映射表中的 `game` 域。不含玩法创意、手感与关卡布局等一次性设计决策，不新增 agent、skill 或 phase；引擎 API 以项目锁定版本的官方文档为准。
 
-来源分支：`main`；固定提交记录在 [template.json](template.json) 的 `upstream_revision`（最近一次为游戏专用化转向完成后的运行时：清理 figma-assets/flutter/非游戏模板与 t-harvest，含 web-demo 主干修复、Phaser 4 重构与 methodology 目录）。导出结果是该提交的通用运行时加上 `files/` 叠加层，因此与当前主分支的 `implementation`、`web-demo` 阶段和状态契约同源。来源文件清单见 [template.json](template.json)，原始内容在 `files/`。
+来源分支：`main`；固定提交记录在 [template.json](template.json) 的 `upstream_revision`（最近一次为游戏专用化转向完成后的运行时：含 web-demo 主干修复、Phaser 4 重构与 methodology 目录）。导出结果是该提交的通用运行时加上 `files/` 叠加层，因此与当前主分支的 `implementation`、`web-demo` 阶段和状态契约同源。来源文件清单见 [template.json](template.json)，原始内容在 `files/`。
 
 从仓库根目录运行 `python scripts/export-template.py export web-game --output <仓库外的新目录>`；可先加 `--dry-run`。随后在游戏项目中使用 `claude --plugin-dir <导出目录>` 并调用 `/t-tools:t-init`；项目存在 `phaser` 依赖或用户说明为游戏项目时，`t-init` 写入 `game` 域。完整拉取、运行、兼容边界和重复执行规则见[模板入口](/templates/index.md)。
 
 ## 工程基线
 
-- **Phaser 4**（2026-04 起稳定，WebGL2-only，Canvas 已弃用）+ **Vite** + **TypeScript**，脚手架对齐官方 [phaserjs/template-vite-ts](https://github.com/phaserjs/template-vite-ts)。
+- **Phaser 4**（WebGL 优先，Canvas 已弃用）+ **Vite** + **TypeScript**，新项目用官方 CLI `npm create @phaserjs/game@latest`。
 - 场景分层 `Boot -> Preloader -> Game`，HUD/菜单用平行 UI Scene 或 DOM overlay；跨模块通信走 EventBus，不用模块级全局。
 - 规则核心放 `src/systems/`（不 import phaser），固定时间步推进、可注入种子，可在 Node 单测直接验证；表现层只读状态。详见 `files/guides/game/tech-stack.md` 与 `files/guides/game/design.md`。
 - 项目锁定 Phaser 3 或其他引擎时照常接入：v4 条目按锁定版本文档核对后采用，接入报告须注明差异。
@@ -33,7 +33,7 @@
 
 ## 内容状态
 
-工程基线整理自 Phaser 官方模板与文档（phaserjs/template-vite-ts、docs.phaser.io）及社区共识实践；AI 协作条款（API 类型事实源、v3 残留排查、运行态冒烟、偶发分诊、反馈固化回归）参考 [phaser4-gamedev](https://github.com/Yakoub-ai/phaser4-gamedev) 与 [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) 的公开实践改写；游戏可测试性规则（规则核心分离、种子、固定时间步、状态接口）沿袭自公开的游戏开发 skill 合集改写。尚未经真实游戏项目完整交付验证，属于待验证基线；真实项目中确认有效的修订由维护者直接整理进本模板 `files/`（用 `template-drift.py` 复核差异），证据不足或不适用的规则应删除或收紧。
+工程基线整理自 Phaser 官方 CLI 模板与文档（docs.phaser.io）及社区共识实践；AI 协作条款（API 类型事实源、v3 残留排查、运行态冒烟、偶发分诊、反馈固化回归）参考 [phaser4-gamedev](https://github.com/Yakoub-ai/phaser4-gamedev) 与 [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) 的公开实践改写；游戏可测试性规则（规则核心分离、种子、固定时间步、状态接口）沿袭自公开的游戏开发 skill 合集改写。尚未经真实游戏项目完整交付验证，属于待验证基线；真实项目中确认有效的修订由维护者直接整理进本模板 `files/`（用 `template-drift.py` 复核差异），证据不足或不适用的规则应删除或收紧。
 
 ## 领域资源导航
 

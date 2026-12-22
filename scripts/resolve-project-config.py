@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Validate and resolve a target project's .agents/t-tools.json mapping config."""
 
 from __future__ import annotations

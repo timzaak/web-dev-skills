@@ -20,7 +20,7 @@
 | --- | --- |
 | 单一服务、CLI、库或不按分端拆分的仓库 | `["implementation"]` |
 | 包含独立后端与 Web 前端交付面的项目 | `["backend", "frontend"]`（仅有一端时只写对应端） |
-| 存在其他真实交付端（如浏览器扩展、移动端、小程序、pi 包、独立 SDK/CLI 交付端等） | 按项目实际交付端命名（如 `["extension"]`、`["mobile"]`、`["pi"]`、`["backend", "frontend", "sdk"]`） |
+| 存在其他真实交付端（如游戏客户端、联机服务端、编辑器/构建工具等） | 按项目实际交付端命名（如 `["client", "server"]`、`["tools"]`） |
 | 存在 `demo/` / Playwright Demo 或本次带 `--web-demo` | 在末尾追加 `"web-demo"` |
 
 若项目包含多个子目录/工作区但无法确定哪些应拆分为独立交付阶段、或阶段顺序存在歧义，使用 `AskUserQuestion` 向用户确认后再写入，不得静默猜写。

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Containerized Trivy dependency CVE scan for a target project.
 
 Stable contract (see skills/t-security-deps/SKILL.md): script filename, CLI

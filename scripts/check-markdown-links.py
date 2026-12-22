@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Markdown 文档链接检查脚本。
 

@@ -63,9 +63,9 @@ t-decision -> t-prd / t-tech-research（无固定顺序，进设计前收敛）
 ## 讲解方式
 
 - 先给最短可用路径（1-3 条命令），再按需展开阶段细节；不要一次性铺开全部工作流。
-- 涉及前置条件时（`docs/`、`.ai/` 目录，context7 MCP，`--device` 等），随命令一起说明，但不要代替用户检查或创建。
+- 涉及前置条件时（`docs/`、`.ai/` 目录，context7 MCP 等），随命令一起说明，但不要代替用户检查或创建。
 - 用户想理解整体设计思路（skill、subagent、protocol 如何协同）时，读取 `${T_TOOLS_ROOT}/human/structure.md` 再讲解。
-- 用户需要原生产领域或 Java 后端模板时读取 `${T_TOOLS_ROOT}/templates/index.md`；不把模板中旧命令或 phase 当作当前通用主链路已注册能力。
+- 用户需要游戏领域模板（如 `web-game`）时读取 `${T_TOOLS_ROOT}/templates/index.md`；不把模板中的资源当作当前通用主链路已自动加载的能力。
 - 用户要完整命令示例时，指向仓库 README 的“快速上手”章节。
 - 用户问某个工具里怎么用时，说明所有工具统一以 `/t-tool <skill-name>` 触发，接入方式见 `${T_TOOLS_ROOT}/human/use-in-other-agents.md`。
 

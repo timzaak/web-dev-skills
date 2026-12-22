@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Open an HTML Preview and report a delivery verification level.
 
 Levels (mirrors protocols/html-show-contract.md 「送达验证分级」):

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check planned Web Demo test manifests and runner commands statically; does not run tests."""
 
 from __future__ import annotations

@@ -4,7 +4,7 @@
 
 ## 通用实机验证卫生
 
-适用于所有交付面（Web、CLI/TUI、API、桌面端、库等），证据标准与跨阶段承接按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md`：
+适用于所有交付面（浏览器游戏、Web、CLI/TUI、服务端、库等），证据标准与跨阶段承接按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md`：
 
 - **最小可靠范围**：按受影响行为选择最小可靠验证；仅当范围不足或门禁要求时升级全量并说明原因。静态检查与运行验证分开记录。
 - **Launch & Doctor**：启动须到达可用状态（非仅进程存活或端口可连）；驱动长驻实例前及单次失败后先执行只读健康检查（进程、版本/构建、端口归属、鉴权），异常时重置或重启，不带病继续驱动。

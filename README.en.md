@@ -1,14 +1,12 @@
-# T-Tools
+# T-Tools (Game Dev Workflow)
 
 [中文](README.md)
 
-A general AI engineering workflow suite for real projects: executable, resumable, and independently accepted. The suite supplies orchestration, decision continuity, quality gates and recovery. Production stacks, architecture and testing practices come from the target project. Web Demo capabilities remain available. It plugs into Claude Code, Codex, ZCode and other tools via a thin dispatcher skill in `~/.agents/skills/`.
+An AI engineering workflow suite focused on game development: executable, resumable, and independently accepted. The suite supplies orchestration, decision continuity, quality gates and recovery, paired with `templates/project-profiles/web-game/` for the Phaser 4 browser game frontend baseline and numerical design methodology. Web Demo capabilities remain available. It plugs into Claude Code, Codex, ZCode and other tools via a thin dispatcher skill in `~/.agents/skills/`.
 
 ```text
 Decision -> PRD / Tech Research -> Design -> Implementation / Testing -> Independent Acceptance -> Publish
 ```
-
-![T-Tools engineering workflow knowledge graph](knowledge-graph.en.webp)
 
 Read the [structure overview](human/structure.en.md) and [intent template](human/speech-template.en.md).
 
@@ -83,7 +81,7 @@ python scripts/export-template.py list
 python scripts/export-template.py export web-game --output /path/to/export-dir
 ```
 
-Fold proven project improvements directly into the template `files/` (manual edits confirmed by humans, rechecked with `template-drift.py`); the legacy preset-stack workflow is archived on the `v1` branch. For a single-command automated edition, see [`pi-t-tools`](https://github.com/timzaak/pi-t-tools) (`/workflow <feature> <goal>`, pausing only for human decisions).
+Fold proven project improvements directly into the template `files/` (manual edits confirmed by humans, rechecked with `template-drift.py`).
 
 ## Installation
 
@@ -96,14 +94,3 @@ Follow the [cross-tool usage guide](human/use-in-other-agents.en.md) to create t
 Configure Context7 MCP for entrypoints needing dependency documentation. Web Demo needs Python/uv, Node and Playwright browsers; the logging library [`playwright-unified-logger`](https://github.com/timzaak/playwright-unified-logger) is installed as an npm package by `t-init --web-demo`. Workflows create .ai/ and docs/ as needed; empty state files are not required.
 
 Shared contracts live in `protocols/` and are referenced by each skill.
-
-## Projects using T-Tools
-
-- [Herald](https://github.com/timzaak/herald) — multi-tenant authentication and authorization
-- [RMQTT-Things](https://github.com/timzaak/rmqtt-things) — IoT thing-model management
-- [RWiki](https://github.com/timzaak/rwiki) — RAG knowledge-base Q&A
-- [OnceWise](https://github.com/timzaak/OnceWise) — intelligent form automation
-
-For legacy preset-stack workflows, see the `v1` branch or the optional templates above.
-
-The iteration log is on [linux.do](https://linux.do/t/topic/1988118/4) (Chinese).
