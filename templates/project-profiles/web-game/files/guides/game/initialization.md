@@ -42,6 +42,9 @@
 
 需要用可玩故事验收时执行 `/t-tools:t-init --web-demo`。测试包、runner、日志 fixture 与环境 hooks 和通用 Web Demo 相同（见 ${CLAUDE_PLUGIN_ROOT}/guides/web-demo/e2e-testing.md），游戏只有两处差异：画布内没有 DOM 可选，观察通道是游戏暴露的状态接口；输入用真实的键盘、指针或触摸事件。菜单、HUD 等 DOM 界面仍按通用选择器策略。
 
+- 接入后核对 `demo/playwright.config.ts` 含名为 `demo-fast` 的 project：runner 固定按它发现用例（详见 demo-template 的说明）；缺失时补上再跑 smoke。
+- `web-demo-accept` 验收游戏 Demo 时，按目标项目 `.agents/t-tools.json` 的 `protocols.game` 映射读取 ${CLAUDE_PLUGIN_ROOT}/protocols/game-acceptance-contract.md；映射缺失时在验收报告中标出，不静默降级为通用门禁。
+
 - `scripts/demo-start.py` 启动本轮要验证的构建；`demo-health.py` 确认服务可用（页面与关键资源可达，而不只是端口可连）；`demo-stop.py` 停止并清理。退出码 0 为成功。游戏是否完成初始化由 Demo 的状态断言确认。
 - Demo 使用独立的存档命名空间，或每次运行前清理存档；不读写玩家的真实存档。
 - 状态接口尚不存在时不臆造：在收尾报告里列为设计阶段的待办，要求见 ${CLAUDE_PLUGIN_ROOT}/guides/game/design.md。

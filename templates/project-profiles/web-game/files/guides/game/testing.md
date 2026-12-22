@@ -1,6 +1,6 @@
 # 游戏功能的测试与 Demo
 
-规划游戏功能的测试，或编写、运行游戏测试与 Demo 时读取。证据标准、验证责任与证据复用以 ${CLAUDE_PLUGIN_ROOT}/protocols/verification-evidence-contract.md 为准；Web Demo 的目录、fixture、runner、修复循环和选择器策略不变，见 ${CLAUDE_PLUGIN_ROOT}/guides/web-demo/e2e-testing.md。本指南只写游戏项目（Phaser 4 前端）的差异。工程基线见 [tech-stack.md](tech-stack.md)，状态接口契约见 [design.md](design.md)。
+规划游戏功能的测试，或编写、运行游戏测试与 Demo 时读取。证据标准、验证责任与证据复用以 ${CLAUDE_PLUGIN_ROOT}/protocols/verification-evidence-contract.md 为准；Web Demo 的目录、fixture、runner、修复循环不变，见 ${CLAUDE_PLUGIN_ROOT}/guides/web-demo/e2e-testing.md。观察通道的优先级：**画布内交互的主断言读状态接口（见 [design.md](design.md)），authoring.md 的选择器策略只适用于 HUD、菜单等 DOM 界面**——两份规范按交互面分工，不按加载顺序覆盖。工程基线见 [tech-stack.md](tech-stack.md)。
 
 ## 按行为选证据
 
@@ -23,11 +23,13 @@
 - **等待游戏就绪**基于状态：用 `expect.poll` 轮询状态接口出现并达到期望阶段；不用固定等待，也不以 `window.load` 或 Vite dev server 可连当作游戏可玩。
 - 依赖时间的路径优先用游戏自己的步进接口推进。没有时可用 Playwright 的 Clock：在页面脚本首次调用相关函数之前（通常是导航前）`page.clock.install()`，`pauseAt()` 暂停后用 `runFor()` 逐段推进，rAF 随 `runFor` 触发（Phaser 游戏循环基于 rAF，因此可被 Clock 接管）。Clock 同时接管 `setTimeout`、`Date` 和 `performance`，安装晚于首次调用时行为未定义。
 - 无法固定随机或时间的验证，按验证证据协议的稳定性条款处理：连续稳定通过，或标 `unverified`。
+- **偶发失败分诊**：同一用例间歇失败时，先换种子重跑再固定种子重复跑（`--repeat` 思路）——换种子可复现是规则核心的随机依赖问题，固定种子仍偶发是时序/等待问题，两者的修复路径不同，不混为一谈。
 
 ## 期望值与自证
 
 - 期望值由测试按规则自行推算（例如按计分规则算出应得分数），不让被测代码报告的值同时充当期望值。
 - 首次接入游戏测试入口时，建议做一次能红自证（故意破坏一个受测行为、确认断言失败、再恢复），结果记入项目文档即可；不要求每次变更重复，也不作为验收门禁。发布前的对抗路径与设备矩阵等强化验证见 ${CLAUDE_PLUGIN_ROOT}/protocols/game-acceptance-contract.md 的发布档。
+- **反馈固化为回归**：试玩与验收中暴露的玩法缺陷（可绕过的判定、状态残留、重开异常），除修复外补一条以该场景命名的 Demo 用例作为回归证据；反复出现的问题类聚成用例组，让修复历史可被重放，而不是每次靠人重新发现。
 
 ## 证据记录
 

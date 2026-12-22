@@ -33,7 +33,7 @@
 
 ## 内容状态
 
-工程基线整理自 Phaser 官方模板与文档（phaserjs/template-vite-ts、docs.phaser.io）及社区共识实践；游戏可测试性规则（规则核心分离、种子、固定时间步、状态接口）沿袭自公开的游戏开发 skill 合集改写。尚未经真实游戏项目完整交付验证，属于待验证基线；真实项目中确认有效的修订由 `t-harvest` 回灌，证据不足或不适用的规则应删除或收紧。
+工程基线整理自 Phaser 官方模板与文档（phaserjs/template-vite-ts、docs.phaser.io）及社区共识实践；AI 协作条款（API 类型事实源、v3 残留排查、运行态冒烟、偶发分诊、反馈固化回归）参考 [phaser4-gamedev](https://github.com/Yakoub-ai/phaser4-gamedev) 与 [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) 的公开实践改写；游戏可测试性规则（规则核心分离、种子、固定时间步、状态接口）沿袭自公开的游戏开发 skill 合集改写。尚未经真实游戏项目完整交付验证，属于待验证基线；真实项目中确认有效的修订由 `t-harvest` 回灌，证据不足或不适用的规则应删除或收紧。
 
 ## 领域资源导航
 
