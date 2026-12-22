@@ -7,7 +7,7 @@ T-Tools separates engineering workflow from project domains: the workflow suite 
 | skills/ | Orchestration, prerequisites, role selection, state, recovery and aggregation |
 | agents/ | One execution or independent read-only review role, never cross-stage orchestration |
 | protocols/ | Single shared contracts for state, outputs, scoring, dispatch and gates |
-| guides/ | General practices plus retained Web Demo/Figma guides |
+| guides/ | General practices plus retained Web Demo guides |
 | scripts/ | Repeatable operations requiring deterministic execution |
 | templates/project-profiles/ | Opt-in domain sources exported with a pinned matching runtime |
 | human/ | Explanations and usage notes, never runtime state |
@@ -28,4 +28,4 @@ Prechecks remain optional; post-implementation acceptance requires reviewable ev
 
 The suite no longer bundles production-domain guides, implementation roles or application scaffolds. Knowledge comes from actual implementation and verification. New preferences require human selection before becoming formal rules.
 
-Skill deliverables use the [authoring guide](/guides/core/skill-authoring.md), including its testing and iteration rules. Load Web Demo/Figma resources through their respective guide entries rather than loading every guide.
+Skill deliverables use the [authoring guide](/guides/core/skill-authoring.md), including its testing and iteration rules. Load Web Demo resources through their guide entries rather than loading every guide.

@@ -63,7 +63,7 @@
 字段约束：
 
 - `$schema_version`：必填整数，当前仅支持 `1`。
-- `domains`：必填非空字符串数组，列出已确认启用的指南/协议域（`core` 恒选；其余按项目事实选定，如 `product`、`web-demo`、`figma`）。
+- `domains`：必填非空字符串数组，列出已确认启用的指南/协议域（`core` 恒选；其余按项目事实选定，如 `product`、`web-demo`）。
 - `supported_phases`：必填非空字符串数组，按默认执行顺序列出本项目实际启用的交付阶段（如 `["backend", "frontend", "web-demo"]`、`["implementation"]`、`["extension", "web-demo"]`、`["pi"]` 等）；每个阶段名须为无重复的 kebab-case 字符串（`^[a-z][a-z0-9-]*$`）。不提供默认阶段集，缺失或非法时校验失败并阻断阶段执行。
 - `guides` / `protocols`：对象，键为非空话题或阶段名，值为条目数组；每条必须是 `{"path": "<prefix>:<rel>", "when": "<非空字符串>"}`。标准映射节中 `path` 仅允许 `source:` 前缀。
 - `custom`：可选对象，供项目团队维护本地定制，`t-init` 重跑时原样保留。

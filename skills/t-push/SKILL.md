@@ -47,7 +47,7 @@ CI 输出默认精简且具指引性：每步日志写入系统临时目录 `t-t
 
 - description 用祈使句陈述应用该提交后的效果（补全 `"If applied, this commit will …"` 应当成句），整行不超过 72 字符，不以句号结尾；放不下时收窄描述，不放宽长度。
 - 默认不写 body。仅当 diff 自身解释不了的动机、破坏性影响或使用方必须知道的后续动作存在时才补 body，且只写 why 和外部影响，不写 how；与 subject 空行分隔，每行不超过 72 字符。不复述文件清单或逐条改动明细。
-- 示例：`feat(figma-assets): derive transparency from reference PNGs`；反例：`feat: update asset pipeline` 后跟多条 bullet 复述改了哪些文件。
+- 示例：`feat(demo): rerun failed stories after fixture repair`；反例：`feat: update demo pipeline` 后跟多条 bullet 复述改了哪些文件。
 
 ## CI Rules
 

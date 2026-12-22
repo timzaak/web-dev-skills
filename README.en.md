@@ -2,7 +2,7 @@
 
 [中文](README.md)
 
-A general AI engineering workflow suite for real projects: executable, resumable, and independently accepted. The suite supplies orchestration, decision continuity, quality gates and recovery. Production stacks, architecture and testing practices come from the target project. Web Demo and Figma capabilities remain available. It plugs into Claude Code, Codex, ZCode and other tools via a thin dispatcher skill in `~/.agents/skills/`.
+A general AI engineering workflow suite for real projects: executable, resumable, and independently accepted. The suite supplies orchestration, decision continuity, quality gates and recovery. Production stacks, architecture and testing practices come from the target project. Web Demo capabilities remain available. It plugs into Claude Code, Codex, ZCode and other tools via a thin dispatcher skill in `~/.agents/skills/`.
 
 ```text
 Decision -> PRD / Tech Research -> Design -> Implementation / Testing -> Independent Acceptance -> Publish
@@ -18,7 +18,7 @@ Read the [structure overview](human/structure.en.md) and [intent template](human
 - **Resumable by design.** Interrupt any stage, rerun the same command, and it continues from the checkpoint — no reliance on session memory.
 - **Independent acceptance with evidence.** Acceptance runs read-only subagents under the [acceptance contract](protocols/acceptance-contract.md): required gates must pass; unresolved P0/P1 block delivery.
 - **Humans decide, AI executes.** Product trade-offs are confirmed by humans — `t-prd` proactively clarifies choices lacking evidence before writing. AI handles execution, testing, and evidence.
-- **Web Demo and Figma reconstruction.** User-story demo acceptance and design reconstruction each get dedicated entries.
+- **Web Demo.** User-story demo acceptance gets a dedicated entry.
 
 Users explicitly invoke commands. Use `/t-tool t-how` for routing. From an existing project root:
 
@@ -53,10 +53,6 @@ Use t-tech-research first when feasibility, dependencies or costs are the main u
 ```
 
 Initialization establishes Playwright and logging infrastructure; smoke success does not accept real stories. The project defines URLs, identities, isolation and cleanup. Automatic environment management requires local scripts/demo-start.py, demo-health.py and demo-stop.py, with exit code 0 indicating success. Fixture/external management uses --no-auto-env. No application environment falls back to the source repo. See the [Web Demo guide](guides/web-demo/e2e-testing.md) and the [repair contract](protocols/demo-run-repair-contract.md).
-
-## Figma
-
-`t-figma-assets` and `t-figma-impl` retain asset processing and block-based reconstruction in existing project files, without selecting a production framework. Assets may be prepared later but must be bound before delivery; developers perform page acceptance. See the [reconstruction guide](guides/figma/reconstruction.md), [banner/hero adaptation guide](guides/figma/banner-adaptation.md), [asset guide](guides/figma/assets.md) and the [shared contract](protocols/figma-workflow-contract.md).
 
 ## Quality chain and supporting commands
 
@@ -102,7 +98,7 @@ git clone <repo-url> <fixed-path>
 
 Follow the [cross-tool usage guide](human/use-in-other-agents.en.md) to create the thin dispatcher skill at `~/.agents/skills/t-tool/`, which injects your clone path as `${T_TOOLS_ROOT}`. Every tool triggers commands uniformly as `/t-tool <skill-name>` (Claude Code, Codex, ZCode, and others).
 
-Configure Context7 MCP for entrypoints needing dependency documentation. Figma requires the official Figma MCP; asset conversion needs ffmpeg/ffprobe, svgo and kyz as described in the [asset guide](guides/figma/assets.md). Web Demo needs Python/uv, Node and Playwright browsers; the logging library [`playwright-unified-logger`](https://github.com/timzaak/playwright-unified-logger) is installed as an npm package by `t-init --web-demo`. Workflows create .ai/ and docs/ as needed; empty state files are not required.
+Configure Context7 MCP for entrypoints needing dependency documentation. Web Demo needs Python/uv, Node and Playwright browsers; the logging library [`playwright-unified-logger`](https://github.com/timzaak/playwright-unified-logger) is installed as an npm package by `t-init --web-demo`. Workflows create .ai/ and docs/ as needed; empty state files are not required.
 
 Shared contracts live in `protocols/` and are referenced by each skill.
 

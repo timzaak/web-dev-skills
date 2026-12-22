@@ -55,7 +55,6 @@ t-decision -> t-prd / t-tech-research（无固定顺序，进设计前收敛）
 | 写项目教程 / 文档 | `/t-tool t-doc [名称]` | 不用于 PRD 和技术设计 |
 | 审计上下文 / 结构漂移 | `/t-tool t-dream [feature]` | 只读；报告可含 PRD 治理建议，不执行写入 |
 | 阶段收口一致性 | `/t-tool t-dream [feature] --phase <phase>` | 检查该交付阶段实现或 Demo 与 PRD / 用户故事的一致性；阶段取值见共享阶段执行协议 |
-| Figma 还原 | `/t-tool t-figma-assets` → `/t-tool t-figma-impl` | 素材未就绪可先 impl，交付前补 assets 并绑定 |
 | 已有项目工作流接入 | `/t-tool t-init [--web-demo]` | 记录真实运行入口，写入极简项目映射配置（`.agents/t-tools.json` 声明项目 `supported_phases`、映射 guides/protocols 与本地覆写/追加，`.agents/t-tools-source.json` 记录本机源路径，不复制正文、不写入项目级 dispatcher），可选建立 Web Demo |
 | 拉取现成领域角色、实践或工程模板 | `python scripts/export-template.py list`，再显式 export | 读取 `${T_TOOLS_ROOT}/templates/index.md`，区分通用主链路与固定版本的独立领域模板；本向导只讲解 |
 | 把真实项目里验证过的改进回灌到领域模板 | `/t-tool t-harvest <项目路径>...` | 只读采集项目证据，产出候选，经用户确认后写入 `templates/project-profiles/<id>/files` 并导出验证 |
@@ -65,7 +64,7 @@ t-decision -> t-prd / t-tech-research（无固定顺序，进设计前收敛）
 ## 讲解方式
 
 - 先给最短可用路径（1-3 条命令），再按需展开阶段细节；不要一次性铺开全部工作流。
-- 涉及前置条件时（`docs/`、`.ai/` 目录，context7 MCP，Figma MCP，`--device` 等），随命令一起说明，但不要代替用户检查或创建。
+- 涉及前置条件时（`docs/`、`.ai/` 目录，context7 MCP，`--device` 等），随命令一起说明，但不要代替用户检查或创建。
 - 用户想理解整体设计思路（skill、subagent、protocol 如何协同）时，读取 `${T_TOOLS_ROOT}/human/structure.md` 再讲解。
 - 用户需要原生产领域或 Java 后端模板时读取 `${T_TOOLS_ROOT}/templates/index.md`；不把模板中旧命令或 phase 当作当前通用主链路已注册能力。
 - 用户要完整命令示例时，指向仓库 README 的“快速上手”章节。

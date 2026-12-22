@@ -7,7 +7,7 @@ T-Tools 把工程工作流与项目领域分开：工作流负责如何可靠推
 | skills/ | 阶段编排、前置校验、选择角色、状态推进、失败恢复与产物汇总 |
 | agents/ | 单一角色执行或独立只读检查，不承担跨阶段编排 |
 | protocols/ | 状态、输出、评分、调度与门禁的唯一共享契约 |
-| guides/ | 通用工程实践，以及保留的 Web Demo / Figma 专用指南 |
+| guides/ | 通用工程实践，以及保留的 Web Demo 专用指南 |
 | scripts/ | 可重复、必须确定执行的工具 |
 | templates/project-profiles/ | 显式拉取的领域源模板，导出时使用固定版本的配套运行时 |
 | human/ | 结构解释与使用说明，不作为运行时状态源 |
@@ -28,4 +28,4 @@ T-Tools 把工程工作流与项目领域分开：工作流负责如何可靠推
 
 工作流不再内置生产领域 guides、专用实现角色或应用脚手架。项目内知识从实际实现和验证产生，新的偏好需要人选择，未确认不能升级为正式规则。
 
-skill 交付适用 [skill 创作指南](/guides/core/skill-authoring.md)，含测试与迭代。Web Demo 与 Figma 按各自指南入口加载，不默认载入全部指南。
+skill 交付适用 [skill 创作指南](/guides/core/skill-authoring.md)，含测试与迭代。Web Demo 按其指南入口加载，不默认载入全部指南。
