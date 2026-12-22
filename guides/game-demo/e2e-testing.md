@@ -35,9 +35,9 @@ demo/e2e/
 项目环境 hook 或外部/fixture 模式按共享修复契约；后者命令追加 --no-auto-env。启停与清理只调用项目声明的真实入口。
 
 ```powershell
-uv run scripts/web-demo-test-runner.py demo/e2e/[test-file].e2e.ts
-uv run scripts/web-demo-test-runner.py demo/e2e/[test-file].e2e.ts --log-level verbose
-uv run scripts/web-demo-run-all.py discover   # 批量入口由 /t-tool t-web-demo-run-all 主会话驱动；脚本只辅助发现、进度写盘和汇总
+uv run scripts/game-demo-test-runner.py demo/e2e/[test-file].e2e.ts
+uv run scripts/game-demo-test-runner.py demo/e2e/[test-file].e2e.ts --log-level verbose
+uv run scripts/game-demo-run-all.py discover   # 批量入口由 /t-tool t-game-demo-run-all 主会话驱动；脚本只辅助发现、进度写盘和汇总
 ```
 
 ## 自检
@@ -50,7 +50,7 @@ uv run scripts/web-demo-run-all.py discover   # 批量入口由 /t-tool t-web-de
 
 ## 参考
 
-- 选择器与 POM：[`authoring.md`](${T_TOOLS_ROOT}/guides/web-demo/authoring.md)
-- 维护与修复：[`maintenance.md`](${T_TOOLS_ROOT}/guides/web-demo/maintenance.md)
-- 失败诊断：[`diagnose-guide.md`](${T_TOOLS_ROOT}/guides/web-demo/diagnose-guide.md)
-- 验收门禁：[`quality.md`](${T_TOOLS_ROOT}/guides/web-demo/quality.md)
+- 选择器与 POM：[`authoring.md`](${T_TOOLS_ROOT}/guides/game-demo/authoring.md)
+- 维护与修复：[`maintenance.md`](${T_TOOLS_ROOT}/guides/game-demo/maintenance.md)
+- 失败诊断：[`diagnose-guide.md`](${T_TOOLS_ROOT}/guides/game-demo/diagnose-guide.md)
+- 验收门禁：[`quality.md`](${T_TOOLS_ROOT}/guides/game-demo/quality.md)

@@ -4,7 +4,7 @@
 
 ## 产物
 
-目标项目仅落盘以下极简配置，**不复制**插件正文，**不生成** `.agents/skills/t-tool/SKILL.md`、`.claude/skills/t-tool/SKILL.md` 或 `.agents/guides/index.md`：
+目标项目仅落盘以下极简配置，**不复制**插件正文：
 
 | 目标文件 | 处理方式 |
 | --- | --- |
@@ -18,11 +18,10 @@
 
 | 项目交付形态（基于代码、配置与 AGENTS.md 事实） | 推荐 `supported_phases` |
 | --- | --- |
-| 单一服务、CLI、库或不按分端拆分的仓库 | `["implementation"]` |
-| 浏览器游戏前端（无独立服务端） | `["implementation"]`；需要可玩故事验收时追加 `"web-demo"` |
-| 包含独立后端与 Web 前端交付面的项目 | `["backend", "frontend"]`（仅有一端时只写对应端；游戏后端形态未定时先不拆后端阶段） |
-| 存在其他真实交付端（如游戏客户端、联机服务端、编辑器/构建工具等） | 按项目实际交付端命名（如 `["client", "server"]`、`["tools"]`） |
-| 存在 `demo/` / Playwright Demo 或本次带 `--web-demo` | 在末尾追加 `"web-demo"` |
+| 仅游戏客户端（无独立服务端） | `["client"]` |
+| 独立游戏服务端 + 游戏客户端 | `["client", "server"]`（或按实际联调顺序 `["server", "client"]`） |
+| 单体内核、CLI、仿真工具或编辑器工具 | `["implementation"]`（或 `["tools"]`） |
+| 存在 `demo/` 集成测试/试玩目录，或本次带 `--game-demo` | 在末尾追加 `"demo"` |
 
 若项目包含多个子目录/工作区但无法确定哪些应拆分为独立交付阶段、或阶段顺序存在歧义，使用 `AskUserQuestion` 向用户确认后再写入，不得静默猜写。
 
@@ -36,8 +35,8 @@
 | --- | --- | --- |
 | `core` | 恒选 | `source:guides/core/quality.md`（开发、测试与验收前读质量基线）、`source:guides/core/environment-and-testing-guide.md`（环境分层与测试策略确认前）；若项目存在 `.agents/skills/` 或 `.claude/skills/`，补充 `source:guides/core/skill-authoring.md`（新增或修改项目 skill 前） |
 | `product` | 存在 `docs/prd/`、`docs/user-stories/` 或 `.ai/prd/` | `source:guides/product/prd.md`（写 PRD 前）、`source:guides/product/user-story.md`（写用户故事前）、`source:guides/product/prd-governance.md`（需求转正或治理前） |
-| `web-demo` | 存在 `demo/` 或 Playwright 配置/依赖，或本次带 `--web-demo` | `source:guides/web-demo/e2e-testing.md`（Demo 测试框架与运行前）、`source:guides/web-demo/authoring.md`（编写 Demo 故事前）、`source:guides/web-demo/quality.md`（Demo 验收前）、`source:guides/web-demo/maintenance.md`（维护已有 Demo 前）、`source:guides/web-demo/demo-debugging.md`（Demo 失败排查前） |
-| `game` | 依赖含 `phaser`，或用户说明为浏览器游戏项目 | `source:guides/game/initialization.md`（接入游戏项目或更新验证入口时）、`source:guides/game/tech-stack.md`（搭建、评审或改造游戏前端工程前）、`source:guides/game/prd.md`（写游戏功能 PRD 或用户故事前）、`source:guides/game/design.md`（设计或实现游戏功能前）、`source:guides/game/testing.md`（规划游戏测试或编写运行 Demo 前）、`source:guides/game/methodology/numerical-design.md`（做数值、经济、成长曲线或付费留存结构设计前） |
+| `game-demo` | 存在 `demo/`、游戏集成测试/试玩配置，或本次带 `--game-demo` | `source:guides/game-demo/e2e-testing.md`（Game Demo 测试框架与运行前）、`source:guides/game-demo/authoring.md`（编写 Demo 集成测试/试玩故事前）、`source:guides/game-demo/quality.md`（Demo 验收前）、`source:guides/game-demo/maintenance.md`（维护已有 Demo 前）、`source:guides/game-demo/demo-debugging.md`（Demo 失败排查前） |
+| `game` | 依赖含 `phaser`，或用户说明为浏览器游戏项目 | `source:guides/game/initialization.md`（接入游戏项目或更新验证入口时）、`source:guides/game/tech-stack.md`（搭建、评审或改造游戏前端工程前）、`source:guides/game/prd.md`（写游戏功能 PRD 或用户故事前）、`source:guides/game/design.md`（设计或实现游戏功能前）、`source:guides/game/testing.md`（规划游戏测试或编写运行 Demo 前）、`source:guides/game/pixel-art-assets.md`（制作、导入、导出或审查像素素材前）、`source:guides/game/audio-assets.md`（生成、接入或审查游戏音频前）、`source:guides/game/methodology/numerical-design.md`（做数值、经济、成长曲线或付费留存结构设计前） |
 
 选定 `game` 域时，接入步骤与各指南的读取时机以 `${CLAUDE_PLUGIN_ROOT}/guides/game/initialization.md` 为准。
 
@@ -50,7 +49,7 @@
 | `core`（恒选） | `execution` | `source:protocols/task-phase-execution.md`（规划、恢复或调度交付阶段前）、`source:protocols/super-run-state-contract.md`（运行或恢复 t-super-run 前）、`source:protocols/agent-task-output-contract.md`（解析执行/测试 agent 输出前）、`source:protocols/verification-evidence-contract.md`（规划或核对测试与验收证据前）、`source:protocols/acceptance-contract.md`（执行独立只读验收前）、`source:protocols/tests-to-run-contract.md`（返回或执行补测清单前） |
 | `core`（恒选） | `quality` | `source:protocols/review-scope-contract.md`（确定代码审查范围前）、`source:protocols/review-correctness-contract.md`（审查正确性缺陷前）、`source:protocols/simplify-cleanup-contract.md`（执行代码简化清理前）、`source:protocols/code-comment-contract.md`（审计或整理注释前） |
 | `product` | `product` | `source:protocols/prd-code-consistency.md`（发布 PRD 前核对草稿与实现一致性）、`source:protocols/doc-anchor-contract.md`（校验文档锚点前） |
-| `web-demo` | `web-demo` | `source:protocols/demo-run-repair-contract.md`（运行或修复 Web Demo 前）、`source:protocols/diagnostic-report-contract.md`（输出 Demo 诊断报告前） |
+| `game-demo` | `game-demo` | `source:protocols/demo-run-repair-contract.md`（运行或修复 Game Demo 前）、`source:protocols/diagnostic-report-contract.md`（输出 Demo 诊断报告前） |
 | `game` | `game` | `source:protocols/game-acceptance-contract.md`（执行游戏功能或游戏 Demo 的独立验收前） |
 
 ## 根 `AGENTS.md` 增补入口
@@ -64,12 +63,11 @@
 - 项目适用的 guides 与 protocols 读取映射：`.agents/t-tools.json`（不复制源仓库正文；本机源路径在 `.agents/t-tools-source.json` 或环境变量中解析）
 ```
 
-## 幂等合并、校验与旧文件迁移
+## 幂等合并与校验
 
 - **新建**：写入 `.agents/t-tools.json`，带空 `custom` 骨架（`{"guides": {"overrides": {}, "append": {}}, "protocols": {"append": {}}}`）便于团队后续按需定制。
 - **重跑合并**：
   1. 先读取现有 `.agents/t-tools.json`；若非合法 JSON、根节点非对象或 `$schema_version` 不为 `1`，停止写入并报告冲突，不覆盖。
-  2. 仅更新 `domains`、`guides` 与 `protocols`（若旧配置残留已废弃的 `source_revision` 键一并移除）；**完整保留**现有 `custom` 节与已确认的 `supported_phases`（若现有配置缺少 `supported_phases` 则按上节推断并确认后补写；若本次带 `--web-demo` 且未包含 `web-demo` 则在末尾增补；若项目交付面已明显变化则先向用户确认再更新，不静默覆盖）。
+  2. 仅更新 `domains`、`guides` 与 `protocols`；**完整保留**现有 `custom` 节与已确认的 `supported_phases`（若现有配置缺少 `supported_phases` 则按上节推断并确认后补写；若本次带 `--game-demo` 且未包含 `demo` 则在末尾增补；若项目交付面已明显变化则先向用户确认再更新，不静默覆盖）。
   3. 对 `.agents/t-tools-source.json` 仅更新 `root` 与 `revision`，原样保留其他工具写入的外源键。
 - **校验门禁**：写入后运行 `uv run ${T_TOOLS_ROOT}/scripts/resolve-project-config.py --project . --check`，要求返回 `status: "ok"` 且退出码为 `0`。
-- **旧版路由层迁移提示**：若校验输出中 `legacy_artifacts` 非空（存在旧版 `.agents/skills/t-tool/SKILL.md`、`.claude/skills/t-tool/SKILL.md` 或 `.agents/guides/index.md`），不静默删除，在收尾报告中列出可安全移除的路径；若旧 `.agents/guides/index.md` 含「项目自订条目」，提醒用户迁入 `.agents/t-tools.json` 的 `custom.guides.append` 后再删除。

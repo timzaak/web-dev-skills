@@ -2,7 +2,7 @@
 
 [English](README.en.md)
 
-面向游戏开发项目的 AI 工程工作流集：可执行、可恢复、可验收。工作流保留阶段编排、决策追踪、质量门禁和状态恢复，配合 `templates/project-profiles/web-game/` 提供 Phaser 4 浏览器游戏前端基线与数值设计方法论；Web Demo 能力继续提供。通过 `~/.agents/skills/` 下的薄路由 skill 接入 Claude Code、Codex、ZCode 等工具。
+面向游戏开发项目的 AI 工程工作流集：可执行、可恢复、可验收。工作流保留阶段编排、决策追踪、质量门禁和状态恢复，配合 `templates/project-profiles/web-game/` 提供 Phaser 4 浏览器游戏前端基线与数值设计方法论；Game Demo 能力继续提供；像素素材制作、生成与审查规范见 [游戏素材指南](guides/game/pixel-art-assets.md)，音频选型、生成与接入规范见 [游戏音频指南](guides/game/audio-assets.md)。通过 `~/.agents/skills/` 下的薄路由 skill 接入 Claude Code、Codex、ZCode 等工具。
 
 ```text
 Decision -> PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> 发布
@@ -33,18 +33,18 @@ Decision -> PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> �
 - **尊重现有项目，轻量无侵入**：工程规则直接以项目的 `AGENTS.md`、代码、配置和文档为准。`t-init` 只补充运行说明与极简配置，不改写应用骨架，也不往项目复制规范正文。
 - **推送前守住 CI 底线**：`t-push` 会执行项目本地 CI 检查，未通过时自动拦截。
 
-## Web Demo
+## Game Demo
 
 ```text
-/t-tool t-init --web-demo
-/t-tool t-super-run sample-feature --phase web-demo
-/t-tool t-web-demo-run demo/e2e/<role>/<scenario>.e2e.ts
-/t-tool t-web-demo-run-all
-/t-tool t-web-demo-run-all continue
-/t-tool t-web-demo-accept <role>
+/t-tool t-init --game-demo
+/t-tool t-super-run sample-feature --phase game-demo
+/t-tool t-game-demo-run demo/e2e/<role>/<scenario>.e2e.ts
+/t-tool t-game-demo-run-all
+/t-tool t-game-demo-run-all continue
+/t-tool t-game-demo-accept <role>
 ```
 
-初始化仅建立独立 Playwright 与日志通路，smoke 不代表真实故事已验收。URL、身份、数据隔离和清理由项目定义；自动环境管理需要项目本地 `scripts/demo-start.py`、`demo-health.py`、`demo-stop.py`（退出码 0 为成功）。fixture/外部管理环境时 runner 使用 `--no-auto-env`，不存在源仓库应用环境回退。细则见 [Web Demo 指南](guides/web-demo/e2e-testing.md) 与 [修复契约](protocols/demo-run-repair-contract.md)。
+初始化仅建立独立 Playwright 与日志通路，smoke 不代表真实故事已验收。URL、身份、数据隔离和清理由项目定义；自动环境管理需要项目本地 `scripts/demo-start.py`、`demo-health.py`、`demo-stop.py`（退出码 0 为成功）。fixture/外部管理环境时 runner 使用 `--no-auto-env`，不存在源仓库应用环境回退。细则见 [Game Demo 指南](guides/game-demo/e2e-testing.md) 与 [修复契约](protocols/demo-run-repair-contract.md)。
 
 ## 质量链与辅助入口
 
@@ -85,6 +85,6 @@ git clone <repo-url> <固定路径>
 
 按 [跨工具使用说明](human/use-in-other-agents.md) 在 `~/.agents/skills/t-tool/` 创建薄路由 skill，把克隆路径注入为 `${T_TOOLS_ROOT}`。所有工具统一以 `/t-tool <skill-name>` 触发（Claude Code、Codex、ZCode 等）。
 
-配置 Context7 MCP 供需要依赖文档的入口使用。Web Demo 需要 Python/uv、Node 与 Playwright 浏览器，日志库 [`playwright-unified-logger`](https://github.com/timzaak/playwright-unified-logger) 由 `t-init --web-demo` 以 npm 包安装。工作流按需创建 .ai/ 与 docs/，不要求预建空状态。
+配置 Context7 MCP 供需要依赖文档的入口使用。Game Demo 需要 Python/uv、Node 与 Playwright 浏览器，日志库 [`playwright-unified-logger`](https://github.com/timzaak/playwright-unified-logger) 由 `t-init --game-demo` 以 npm 包安装。工作流按需创建 .ai/ 与 docs/，不要求预建空状态。
 
 共享契约在 `protocols/`，由各 skill 按需引用。

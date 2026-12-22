@@ -1,4 +1,4 @@
-"""Delegate Web Demo environment operations to target-project hooks."""
+"""Delegate Game Demo environment operations to target-project hooks."""
 from __future__ import annotations
 
 import subprocess

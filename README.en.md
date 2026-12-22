@@ -2,7 +2,7 @@
 
 [中文](README.md)
 
-An AI engineering workflow suite focused on game development: executable, resumable, and independently accepted. The suite supplies orchestration, decision continuity, quality gates and recovery, paired with `templates/project-profiles/web-game/` for the Phaser 4 browser game frontend baseline and numerical design methodology. Web Demo capabilities remain available. It plugs into Claude Code, Codex, ZCode and other tools via a thin dispatcher skill in `~/.agents/skills/`.
+An AI engineering workflow suite focused on game development: executable, resumable, and independently accepted. The suite supplies orchestration, decision continuity, quality gates and recovery, paired with `templates/project-profiles/web-game/` for the Phaser 4 browser game frontend baseline and numerical design methodology. Game Demo capabilities remain available, and pixel-art asset authoring/generation/review practices live in the [game asset guide](guides/game/pixel-art-assets.md), and audio sourcing/generation/integration practices in the [game audio guide](guides/game/audio-assets.md). It plugs into Claude Code, Codex, ZCode and other tools via a thin dispatcher skill in `~/.agents/skills/`.
 
 ```text
 Decision -> PRD / Tech Research -> Design -> Implementation / Testing -> Independent Acceptance -> Publish
@@ -16,7 +16,7 @@ Read the [structure overview](human/structure.en.md) and [intent template](human
 - **Resumable by design.** Interrupt any stage, rerun the same command, and it continues from the checkpoint — no reliance on session memory.
 - **Independent acceptance with evidence.** Acceptance runs read-only subagents under the [acceptance contract](protocols/acceptance-contract.md): required gates must pass; unresolved P0/P1 block delivery.
 - **Humans decide, AI executes.** Product trade-offs are confirmed by humans — `t-prd` proactively clarifies choices lacking evidence before writing. AI handles execution, testing, and evidence.
-- **Web Demo.** User-story demo acceptance gets a dedicated entry.
+- **Game Demo.** User-story demo acceptance gets a dedicated entry.
 
 Users explicitly invoke commands. Use `/t-tool t-how` for routing. From an existing project root:
 
@@ -39,18 +39,18 @@ Use t-tech-research first when feasibility, dependencies or costs are the main u
 - **Fits your existing codebase:** Engineering rules come from your project's `AGENTS.md`, code, config, and docs. `t-init` only adds run entrypoints and lightweight config—no app scaffolding and no copied rulebooks.
 - **Real CI before push:** `t-push` runs your project's local CI checks and blocks the push on failure.
 
-## Web Demo
+## Game Demo
 
 ```text
-/t-tool t-init --web-demo
-/t-tool t-super-run sample-feature --phase web-demo
-/t-tool t-web-demo-run demo/e2e/<role>/<scenario>.e2e.ts
-/t-tool t-web-demo-run-all
-/t-tool t-web-demo-run-all continue
-/t-tool t-web-demo-accept <role>
+/t-tool t-init --game-demo
+/t-tool t-super-run sample-feature --phase game-demo
+/t-tool t-game-demo-run demo/e2e/<role>/<scenario>.e2e.ts
+/t-tool t-game-demo-run-all
+/t-tool t-game-demo-run-all continue
+/t-tool t-game-demo-accept <role>
 ```
 
-Initialization establishes Playwright and logging infrastructure; smoke success does not accept real stories. The project defines URLs, identities, isolation and cleanup. Automatic environment management requires local scripts/demo-start.py, demo-health.py and demo-stop.py, with exit code 0 indicating success. Fixture/external management uses --no-auto-env. No application environment falls back to the source repo. See the [Web Demo guide](guides/web-demo/e2e-testing.md) and the [repair contract](protocols/demo-run-repair-contract.md).
+Initialization establishes Playwright and logging infrastructure; smoke success does not accept real stories. The project defines URLs, identities, isolation and cleanup. Automatic environment management requires local scripts/demo-start.py, demo-health.py and demo-stop.py, with exit code 0 indicating success. Fixture/external management uses --no-auto-env. No application environment falls back to the source repo. See the [Game Demo guide](guides/game-demo/e2e-testing.md) and the [repair contract](protocols/demo-run-repair-contract.md).
 
 ## Quality chain and supporting commands
 
@@ -91,6 +91,6 @@ git clone <repo-url> <fixed-path>
 
 Follow the [cross-tool usage guide](human/use-in-other-agents.en.md) to create the thin dispatcher skill at `~/.agents/skills/t-tool/`, which injects your clone path as `${T_TOOLS_ROOT}`. Every tool triggers commands uniformly as `/t-tool <skill-name>` (Claude Code, Codex, ZCode, and others).
 
-Configure Context7 MCP for entrypoints needing dependency documentation. Web Demo needs Python/uv, Node and Playwright browsers; the logging library [`playwright-unified-logger`](https://github.com/timzaak/playwright-unified-logger) is installed as an npm package by `t-init --web-demo`. Workflows create .ai/ and docs/ as needed; empty state files are not required.
+Configure Context7 MCP for entrypoints needing dependency documentation. Game Demo needs Python/uv, Node and Playwright browsers; the logging library [`playwright-unified-logger`](https://github.com/timzaak/playwright-unified-logger) is installed as an npm package by `t-init --game-demo`. Workflows create .ai/ and docs/ as needed; empty state files are not required.
 
 Shared contracts live in `protocols/` and are referenced by each skill.

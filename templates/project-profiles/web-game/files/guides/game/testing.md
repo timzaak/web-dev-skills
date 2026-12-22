@@ -1,6 +1,6 @@
 # 游戏功能的测试与 Demo
 
-规划游戏功能的测试，或编写、运行游戏测试与 Demo 时读取。证据标准、验证责任与证据复用以 ${CLAUDE_PLUGIN_ROOT}/protocols/verification-evidence-contract.md 为准；Web Demo 的目录、fixture、runner、修复循环不变，见 ${CLAUDE_PLUGIN_ROOT}/guides/web-demo/e2e-testing.md。观察通道的优先级：**画布内交互的主断言读状态接口（见 [design.md](design.md)），authoring.md 的选择器策略只适用于 HUD、菜单等 DOM 界面**——两份规范按交互面分工，不按加载顺序覆盖。工程基线见 [tech-stack.md](tech-stack.md)。
+规划游戏功能的测试，或编写、运行游戏测试与 Demo 时读取。证据标准、验证责任与证据复用以 ${CLAUDE_PLUGIN_ROOT}/protocols/verification-evidence-contract.md 为准；Game Demo 的目录、fixture、runner、修复循环不变，见 ${CLAUDE_PLUGIN_ROOT}/guides/game-demo/e2e-testing.md。观察通道的优先级：**画布内交互的主断言读状态接口（见 [design.md](design.md)），authoring.md 的选择器策略只适用于 HUD、菜单等 DOM 界面**——两份规范按交互面分工，不按加载顺序覆盖。工程基线见 [tech-stack.md](tech-stack.md)。
 
 ## 按行为选证据
 
@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | 规则核心：胜负、计分、进度、抽取、迁移 | 项目的单元测试入口（Node 直接实例化 `systems/`），固定种子 | 规则核心返回的状态 |
 | 场景集成：规则、资源与输入接线后能进入游玩 | 运行态加载真实入口（无头浏览器或 Demo） | 状态接口的阶段与关键实体 |
-| 可玩故事：进入、游玩、胜负、重开的完整玩家路径 | Web Demo 的 `.e2e.ts` | 状态接口与存档结果，截图作佐证 |
+| 可玩故事：进入、游玩、胜负、重开的完整玩家路径 | Game Demo 的 `.e2e.ts` | 状态接口与存档结果，截图作佐证 |
 | 存档 | 单元测试或 Demo：写入后重载 | 读回的状态与写入一致 |
 | 画面与手感 | 带状态标签的截图或录像，由人判断 | 人 |
 | 性能预算 | 目标构建上的测量脚本或浏览器测量 | 帧时间统计 |

@@ -51,7 +51,7 @@ allowed-tools:
 2. 读取阶段目录下的 `index.md`、slot manifest，并按 rubric 的 Context Budget Rules 建立轻量 item 表（先状态/索引/manifest 和关键字段抽取，仅在有疑点或需补证时读 item 全文，大型 phase 先用 `Grep` 定位）。
 3. 对当前 phase 全部 Markdown 运行 `python ${T_TOOLS_ROOT}/scripts/check-decision-closure.py <all-phase-markdown-paths>`，并核对 `index.md` 的 Decision Trace 覆盖相关 Active Decision。
 4. 按 rubric 的 Execution Checks 和 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 校验 item 结构、拆分阈值、Slot Item Count Limits、测试集中执行与测试执行闭环。补充严重度规则：
-   - 存在测试资产时核对 Expected Test Manifest 与项目真实定向命令；Web Demo 可用插件 check-test-runner-coverage.py 辅助静态检查。无法解析、漏选或零用例不算通过。没有 test slot 时核对阶段 index 的原因和 dev 验证。
+   - 存在测试资产时核对 Expected Test Manifest 与项目真实定向命令；Game Demo 可用插件 check-test-runner-coverage.py 辅助静态检查。无法解析、漏选或零用例不算通过。没有 test slot 时核对阶段 index 的原因和 dev 验证。
 5. 核对设计文档与任务文档的一致性；纯技术方案任务可只追溯设计文档中的技术预研来源，不得因缺少 PRD/用户故事扣 P0。任务引用 `.ai/user-stories` 时确认其为 draft 候选来源且路径存在；不得要求先发布到 `docs/user-stories` 才能进入 `/t-run`。
 6. 通过 Agent 按 `${T_TOOLS_ROOT}/protocols/subagent-dispatch.md` 调度当前阶段已规划角色做只读专业校验，角色从 task-phase-execution 的 Role Mapping 获取；只传本角色相关的摘要与路径。subagent 上下文按 rubric 的 Context Budget Rules 裁剪：
    - dev agent 默认只接收 dev item 与直接影响实现的跨 slot 摘要

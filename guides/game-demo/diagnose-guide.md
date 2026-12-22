@@ -1,4 +1,4 @@
-# Web Demo 失败诊断
+# Game Demo 失败诊断
 
 诊断前读取 `${T_TOOLS_ROOT}/protocols/diagnostic-report-contract.md`，分类与报告结构只在该协议维护。
 

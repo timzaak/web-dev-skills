@@ -6,10 +6,12 @@
   "upstream_branch": "main",
   "upstream_revision": "65843a7f63c6eb72b11426aac3b79017e1bf1508",
   "source_paths": [
+    "guides/game/audio-assets.md",
     "guides/game/design.md",
     "guides/game/initialization.md",
     "guides/game/methodology/index.md",
     "guides/game/methodology/numerical-design.md",
+    "guides/game/pixel-art-assets.md",
     "guides/game/prd.md",
     "guides/game/tech-stack.md",
     "guides/game/testing.md",

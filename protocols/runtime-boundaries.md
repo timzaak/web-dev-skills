@@ -15,7 +15,7 @@
 | 目标项目 `.agents/t-tools.json` | `t-init` 写入的极简项目映射配置（提交进 Git），声明项目实际交付阶段（`supported_phases`）、按话题/阶段映射 `guides` 与 `protocols` 及项目本地覆写/追加，只引用单一事实源不复制正文 |
 | 目标项目 `.agents/t-tools-source.json` | 本机 t-tools 源路径记录，可同时承载其他工具的本机配置键；gitignore，不提交 |
 | `${T_TOOLS_ROOT}/protocols/` | 跨 skill 和 agent 的共享契约 |
-| `${T_TOOLS_ROOT}/guides/` | 通用工程指南，以及保留的 Web Demo 实践 |
+| `${T_TOOLS_ROOT}/guides/` | 通用工程指南，以及引擎无关的游戏 Demo（集成测试/试玩）实践 |
 | `${T_TOOLS_ROOT}/skills/` | 阶段入口和编排逻辑 |
 | `${T_TOOLS_ROOT}/agents/` | subagent 角色边界和执行职责 |
 | `${T_TOOLS_ROOT}/templates/project-profiles/` | 显式选择后导出的领域源模板，不自动加载到当前运行时 |
@@ -28,7 +28,7 @@
 - 项目执行约束以目标项目 `AGENTS.md` 为准。
 - 长期项目事实从目标项目代码、配置和 `docs/` 读取；`.ai/` 中的内容视为当前流程产物，只有通过相应发布阶段写入 `docs/` 后才成为长期文档。
 - 跨阶段的结构化字段、状态、报告格式、评分规则和命令契约以 `${T_TOOLS_ROOT}/protocols/` 为准。
-- 项目工程规则来自目标项目已确认文档；源仓库仅提供通用流程与 Web Demo 指南，不推断默认技术栈。
+- 项目工程规则来自目标项目已确认文档；源仓库仅提供通用流程与游戏 Demo 指南，不推断默认技术栈。
 - 目标项目存在 `.agents/t-tools.json` 时，按 `${T_TOOLS_ROOT}/protocols/project-routing-contract.md` 解析本项目声明的 `supported_phases` 及应读取的 `guides` 与 `protocols`（含本地覆写/追加）；不存在 `.agents/t-tools.json` 时，`guides`/`protocols` 回退到 `${T_TOOLS_ROOT}/...` 引用，但 `supported_phases` **不设默认值**，进入阶段规划或执行前必须通过 `t-init` 或 `.agents/t-tools.json` 显式声明。双文件边界、源解析顺序、协议保护边界与幂等冲突规则见该协议；源工作树验证由 `${T_TOOLS_ROOT}/scripts/resolve-ttools-source.py` 提供，配置校验与解析由 `${T_TOOLS_ROOT}/scripts/resolve-project-config.py` 提供。
 - 不同来源冲突时不得静默覆盖；应报告冲突、涉及的来源以及继续执行需要采用的规则。
 

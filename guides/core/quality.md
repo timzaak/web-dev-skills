@@ -10,7 +10,7 @@
 
 ## 门禁与证据
 
-工程门禁来自目标项目已确认规则与真实配置；Web Demo 细则见 `${T_TOOLS_ROOT}/guides/web-demo/quality.md`，不引入默认生产技术栈。
+工程门禁来自目标项目已确认规则与真实配置；Game Demo 细则见 `${T_TOOLS_ROOT}/guides/game-demo/quality.md`，不引入默认生产技术栈。
 
 行为验证责任、后续承接、最终交付、反假绿与证据复用按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md`。必要门禁未完成时不能用评分或维护性建议代替证据；accept 独立收口，不自行修复实现或降低标准。
 

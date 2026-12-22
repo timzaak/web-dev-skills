@@ -1,4 +1,4 @@
-# Web Demo 验收依据
+# Game Demo 验收依据
 
 验收前读取 `${T_TOOLS_ROOT}/protocols/acceptance-contract.md`；公共分级、结论、报告和结构化返回以该协议为准。本页只定义目标项目 Web 页面 Demo 的检查对象。
 
@@ -15,7 +15,7 @@
 缺失或失效证据时，使用项目 runner 补跑相关整文件，例如：
 
 ```bash
-uv run scripts/web-demo-test-runner.py "<test-file>" --mode fast --log-level mini
+uv run scripts/game-demo-test-runner.py "<test-file>" --mode fast --log-level mini
 ```
 
 环境按 `${T_TOOLS_ROOT}/protocols/demo-run-repair-contract.md` 使用项目本地 hooks；fixture 或外部管理时保留 `--no-auto-env`，不回退到插件预设应用环境。
@@ -29,6 +29,6 @@ uv run scripts/web-demo-test-runner.py "<test-file>" --mode fast --log-level min
 - 业务数据准备遵循项目已确认入口与当前故事角色，不直接写库或绕过业务路径；数据隔离和清理只覆盖本次可追踪的测试数据。
 - 主断言验证持久业务/页面状态、URL、列表/详情数据或稳定错误区域。toast、Snackbar 等瞬时提示只能作辅助，不能作为唯一或主要结果。
 - 等待条件必须对应可观察状态，检查固定延迟及超时是否掩盖竞态；网络等待先注册 Promise 再触发。
-- 选择器和 POM 变更按 `${T_TOOLS_ROOT}/guides/web-demo/authoring.md` 检查；重复代码按公共协议限定范围。
+- 选择器和 POM 变更按 `${T_TOOLS_ROOT}/guides/game-demo/authoring.md` 检查；重复代码按公共协议限定范围。
 
 必要故事映射、类型检查、整文件执行、隔离/清理、日志和关键断言均为门禁，缺失或失败不能以代码质量分数抵消。

@@ -157,7 +157,7 @@ def run_tests(
         return 1
 
     if not test_file:
-        print("Usage: uv run scripts/web-demo-test-runner.py [test-file] [options]")
+        print("Usage: uv run scripts/game-demo-test-runner.py [test-file] [options]")
         return 1
 
     # 规范化测试文件路径

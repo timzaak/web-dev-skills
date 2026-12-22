@@ -19,11 +19,6 @@ TOP_LEVEL_KEYS = {
     "custom",
 }
 PHASE_NAME_RE = re.compile(r"^[a-z][a-z0-9-]*$")
-LEGACY_RELATIVE_PATHS = (
-    ".agents/skills/t-tool/SKILL.md",
-    ".claude/skills/t-tool/SKILL.md",
-    ".agents/guides/index.md",
-)
 WINDOWS_DRIVE_RE = re.compile(r"^[A-Za-z]:")
 
 
@@ -174,10 +169,6 @@ def validate_section_map(
     return result
 
 
-def detect_legacy_artifacts(project_root: Path) -> list[str]:
-    return [rel for rel in LEGACY_RELATIVE_PATHS if (project_root / Path(*rel.split("/"))).exists()]
-
-
 def resolve_project_config(
     project_root: Path,
     *,
@@ -190,7 +181,6 @@ def resolve_project_config(
     cfg_path = (config_path if config_path is not None else project_root / ".agents" / "t-tools.json").resolve()
     errors: list[str] = []
     warnings: list[str] = []
-    legacy_artifacts = detect_legacy_artifacts(project_root)
 
     source_root, source_from, source_err = resolve_source_root(project_root, explicit_source)
     if source_err:
@@ -208,7 +198,6 @@ def resolve_project_config(
             "resolved": {"guides": {}, "protocols": {}},
             "errors": errors,
             "warnings": warnings,
-            "legacy_artifacts": legacy_artifacts,
         }
 
     try:
@@ -225,7 +214,6 @@ def resolve_project_config(
             "resolved": {"guides": {}, "protocols": {}},
             "errors": errors,
             "warnings": warnings,
-            "legacy_artifacts": legacy_artifacts,
         }
 
     if not isinstance(data, dict):
@@ -240,7 +228,6 @@ def resolve_project_config(
             "resolved": {"guides": {}, "protocols": {}},
             "errors": errors,
             "warnings": warnings,
-            "legacy_artifacts": legacy_artifacts,
         }
 
     unknown_top = set(data.keys()) - TOP_LEVEL_KEYS
@@ -518,7 +505,6 @@ def resolve_project_config(
         "resolved": resolved_output,
         "errors": errors,
         "warnings": warnings,
-        "legacy_artifacts": legacy_artifacts,
     }
 
 

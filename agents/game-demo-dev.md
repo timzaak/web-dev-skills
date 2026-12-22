@@ -1,5 +1,5 @@
 ---
-name: web-demo-dev
+name: game-demo-dev
 description: >
   Demo 测试开发专家。基于用户故事和设计文档生成或修复 Playwright E2E 演示测试。
   在需要编写 demo/e2e 测试、从用户故事生成测试代码，或修复 Demo 测试失败时使用。
@@ -38,7 +38,7 @@ tools:
 - `${T_TOOLS_ROOT}/protocols/agent-task-output-contract.md`
 - `${T_TOOLS_ROOT}/protocols/tests-to-run-contract.md`
 
-web-demo-dev 至少返回：
+game-demo-dev 至少返回：
 
 - `status`
 - `files_modified`
@@ -59,9 +59,9 @@ web-demo-dev 至少返回：
 详细规范以下列文件为准，主文档只保留入口和门禁：
 
 内置参考：
-- `${T_TOOLS_ROOT}/guides/web-demo/e2e-testing.md`
-- `${T_TOOLS_ROOT}/guides/web-demo/authoring.md`
-- `${T_TOOLS_ROOT}/guides/web-demo/maintenance.md`
+- `${T_TOOLS_ROOT}/guides/game-demo/e2e-testing.md`
+- `${T_TOOLS_ROOT}/guides/game-demo/authoring.md`
+- `${T_TOOLS_ROOT}/guides/game-demo/maintenance.md`
 
 Runtime Dependencies：
 - `demo/e2e/selectors.ts`
@@ -69,7 +69,7 @@ Runtime Dependencies：
 ## 工作流程
 
 - 从测试路径或任务上下文推断用户故事文件，并验证存在；用户故事路径可以是 `.ai/user-stories/...` draft 或 `docs/user-stories/...` 已发布文档。
-- 先读取 `${T_TOOLS_ROOT}/guides/web-demo/e2e-testing.md`，编写时按需读 `authoring.md`，维护修复时读 `maintenance.md`。
+- 先读取 `${T_TOOLS_ROOT}/guides/game-demo/e2e-testing.md`，编写时按需读 `authoring.md`，维护修复时读 `maintenance.md`。
 - 读取 `demo/e2e/selectors.ts`，再对照前端 `data-testid` 实现校准关键选择器。
 - 确定输出文件路径：
    - 按目标项目 `demo/e2e/` 的真实角色或业务分组目录落位
@@ -77,7 +77,7 @@ Runtime Dependencies：
 - 按用户故事和设计文档生成或修复测试：
    - 优先语义化选择器，其次共享 `SELECTORS`
    - 明确环境验证、数据清理和关键断言
-- 若用于修复 `t-web-demo-run` 失败，必须返回最小相关补测集合。
+- 若用于修复 `t-game-demo-run` 失败，必须返回最小相关补测集合。
 
 ## 最小门禁
 
@@ -106,7 +106,7 @@ Runtime Dependencies：
 
 按 `${T_TOOLS_ROOT}/protocols/agent-task-output-contract.md` 返回成功结构。
 
-web-demo-dev 通常只需要最小成功字段：
+game-demo-dev 通常只需要最小成功字段：
 
 - `status`
 - `files_modified`
@@ -116,7 +116,7 @@ web-demo-dev 通常只需要最小成功字段：
 若返回 Demo 层补测命令，必须使用协议中的标准形式：
 
 ```bash
-uv run ${T_TOOLS_ROOT}/scripts/web-demo-test-runner.py "[测试文件]" --run-id [RUN_ID] --grep "[测试标题]"
+uv run ${T_TOOLS_ROOT}/scripts/game-demo-test-runner.py "[测试文件]" --run-id [RUN_ID] --grep "[测试标题]"
 ```
 
 不要求补充 `validation_results`。
@@ -125,7 +125,7 @@ uv run ${T_TOOLS_ROOT}/scripts/web-demo-test-runner.py "[测试文件]" --run-id
 
 - `${T_TOOLS_ROOT}/protocols/agent-task-output-contract.md`
 - `${T_TOOLS_ROOT}/protocols/tests-to-run-contract.md`
-- `${T_TOOLS_ROOT}/guides/web-demo/e2e-testing.md`
-- `${T_TOOLS_ROOT}/guides/web-demo/authoring.md`
-- `${T_TOOLS_ROOT}/guides/web-demo/maintenance.md`
+- `${T_TOOLS_ROOT}/guides/game-demo/e2e-testing.md`
+- `${T_TOOLS_ROOT}/guides/game-demo/authoring.md`
+- `${T_TOOLS_ROOT}/guides/game-demo/maintenance.md`
 - `demo/e2e/selectors.ts`

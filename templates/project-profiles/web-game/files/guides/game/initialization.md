@@ -8,7 +8,7 @@
 
 - 引擎与锁定版本：依赖清单中的 `phaser`。本模板面向 **Phaser 4 + Vite + TypeScript**（工程基线见 ${CLAUDE_PLUGIN_ROOT}/guides/game/tech-stack.md）；项目锁定 Phaser 3 或其他引擎（`pixi.js`、`three`、自研 Canvas/WebGL）时照常接入，但须在收尾报告中说明模板的 v4 条目需按锁定版本文档核对后采用。版本写入 `scripts/index.md` 的前置条件。
 - 构建与真实入口：Vite 配置（`vite.config.ts`）、启动/构建/预览命令、游戏页面地址、存档位置（所用存储与键名）、已有测试命令。缺失的记为缺口，不生成虚构命令。
-- 交付面：浏览器游戏前端通常声明 `supported_phases: ["implementation"]`；需要用可玩故事做演示验收时带 `--web-demo`，并在末尾追加 `"web-demo"`。存在独立游戏服务端时按实际交付面另列阶段（后端形态未定时先不拆）。
+- 交付面：浏览器游戏前端通常声明 `supported_phases: ["implementation"]`；需要用可玩故事做演示验收时带 `--game-demo`，并在末尾追加 `"game-demo"`。存在独立游戏服务端时按实际交付面另列阶段（后端形态未定时先不拆）。
 
 ## 2. 写入映射
 
@@ -31,7 +31,7 @@
 
 ## 3. 让后续角色找得到
 
-通用角色（`project-dev`、`project-test`、`project-accept`、`web-demo-*`）不会自动加载本模板的指南：它们通过目标项目的 AGENTS.md、映射配置、任务与设计文档获得项目规则。接入时在根 AGENTS.md 的 t-tools 工作流入口下增补一行，让映射里的 `game` 分组在游戏功能的相关步骤前被注意到：
+通用角色（`project-dev`、`project-test`、`project-accept`、`game-demo-*`）不会自动加载本模板的指南：它们通过目标项目的 AGENTS.md、映射配置、任务与设计文档获得项目规则。接入时在根 AGENTS.md 的 t-tools 工作流入口下增补一行，让映射里的 `game` 分组在游戏功能的相关步骤前被注意到：
 
 ```markdown
 - 游戏功能：写 PRD、设计、实现、测试或验收前，先读 `.agents/t-tools.json` 中 `game` 分组的指南与协议
@@ -39,12 +39,12 @@
 
 通用入口已经指向 `.agents/t-tools.json`；这一行让 `game` 分组不会被淹没在其他域的条目里。已有等价指引时保留原文，不重复追加。
 
-## 4. 接入 Web Demo
+## 4. 接入 Game Demo
 
-需要用可玩故事验收时执行 `/t-tools:t-init --web-demo`。测试包、runner、日志 fixture 与环境 hooks 和通用 Web Demo 相同（见 ${CLAUDE_PLUGIN_ROOT}/guides/web-demo/e2e-testing.md），游戏只有两处差异：画布内没有 DOM 可选，观察通道是游戏暴露的状态接口；输入用真实的键盘、指针或触摸事件。菜单、HUD 等 DOM 界面仍按通用选择器策略。
+需要用可玩故事验收时执行 `/t-tools:t-init --game-demo`。测试包、runner、日志 fixture 与环境 hooks 和通用 Game Demo 相同（见 ${CLAUDE_PLUGIN_ROOT}/guides/game-demo/e2e-testing.md），游戏只有两处差异：画布内没有 DOM 可选，观察通道是游戏暴露的状态接口；输入用真实的键盘、指针或触摸事件。菜单、HUD 等 DOM 界面仍按通用选择器策略。
 
 - 接入后核对 `demo/playwright.config.ts` 含名为 `demo-fast` 的 project：runner 固定按它发现用例（详见 demo-template 的说明）；缺失时补上再跑 smoke。
-- `web-demo-accept` 验收游戏 Demo 时，按目标项目 `.agents/t-tools.json` 的 `protocols.game` 映射读取 ${CLAUDE_PLUGIN_ROOT}/protocols/game-acceptance-contract.md；映射缺失时在验收报告中标出，不静默降级为通用门禁。
+- `game-demo-accept` 验收游戏 Demo 时，按目标项目 `.agents/t-tools.json` 的 `protocols.game` 映射读取 ${CLAUDE_PLUGIN_ROOT}/protocols/game-acceptance-contract.md；映射缺失时在验收报告中标出，不静默降级为通用门禁。
 
 - `scripts/demo-start.py` 启动本轮要验证的构建；`demo-health.py` 确认服务可用（页面与关键资源可达，而不只是端口可连）；`demo-stop.py` 停止并清理。退出码 0 为成功。游戏是否完成初始化由 Demo 的状态断言确认。
 - Demo 使用独立的存档命名空间，或每次运行前清理存档；不读写玩家的真实存档。

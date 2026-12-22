@@ -6,15 +6,15 @@
 
 `supported_phases` 按目标项目实际情况确定，不同项目拥有不同的交付阶段集合，不提供默认阶段集：
 
-- 必须从目标项目 `.agents/t-tools.json` 的 `supported_phases` 字段读取（契约见 `${T_TOOLS_ROOT}/protocols/project-routing-contract.md`，由 `t-init` 按项目结构写入或由团队按需维护），数组顺序即该项目的默认阶段顺序。例如：纯单机或单一交付面可为 `["implementation"]`，浏览器游戏含可玩验收可为 `["implementation", "web-demo"]`，客户端/服务端分离项目可按实际交付面声明（如 `["client", "server", "web-demo"]`、`["backend", "frontend", "web-demo"]` 等）。
+- 必须从目标项目 `.agents/t-tools.json` 的 `supported_phases` 字段读取（契约见 `${T_TOOLS_ROOT}/protocols/project-routing-contract.md`，由 `t-init` 按项目结构写入或由团队按需维护），数组顺序即该项目的默认阶段顺序。例如：纯单机客户端可为 `["client"]`，含集成测试/试玩验收可为 `["client", "demo"]`，客户端/服务端分离项目可按实际交付面声明（如 `["client", "server", "demo"]`、`["server", "client", "demo"]` 等）。
 - 当目标项目不存在 `.agents/t-tools.json` 或未声明 `supported_phases` 时，必须停止，提示先运行 `t-init` 或在 `.agents/t-tools.json` 中声明 `supported_phases` 后再执行。
-- 阶段分类：`web-demo` 及以 `-demo` 结尾的阶段为 Demo 阶段，其余均为实现阶段。
+- 阶段分类：`game-demo` 及以 `-demo` 结尾的阶段为 Demo 阶段，其余均为实现阶段。
 
 `active_phases` 是当前项目 `supported_phases` 中被本次设计实际要求的子集，按 `supported_phases` 顺序排列，不适用项跳过。规则如下：
 
-- 当项目 `supported_phases` 按交付端拆分（例如包含 `backend` / `frontend` 或其他项目分端实现阶段）且当前设计涉及对应交付面时，按实际改动分别启用对应实现阶段；多个交付面同时受影响时**必须**拆分为各自独立阶段（分别在独立上下文中完成开发、测试、独立验收与交付闭环），不得合并进单一 `implementation` 阶段。SDK、文档等附属改动若未单独设为阶段，在设计 §4.2 / §8 归属到对应实现阶段（通常契约与 SDK 归服务提供方阶段，或按实际依赖归属）。
+- 当项目 `supported_phases` 按交付端拆分（例如包含 `client` / `server` 或其他项目分端实现阶段）且当前设计涉及对应交付面时，按实际改动分别启用对应实现阶段；多个交付面同时受影响时**必须**拆分为各自独立阶段（分别在独立上下文中完成开发、测试、独立验收与交付闭环），不得合并进单一 `implementation` 阶段。SDK、文档等附属改动若未单独设为阶段，在设计 §4.2 / §8 归属到对应实现阶段（通常契约与 SDK 归服务提供方阶段，或按实际依赖归属）。
 - 当项目不按分端划分（使用 `implementation`）且设计包含实现或测试资产交付时，启用 `implementation`。
-- 明确要求对应 Demo 演示且项目具备真实交付面时启用相应 Demo 阶段（如 `web-demo`）。普通测试不自动启用 Demo。
+- 明确要求对应 Demo 演示且项目具备真实交付面时启用相应 Demo 阶段（如 `game-demo`）。普通测试不自动启用 Demo。
 
 非法或不适用的 `--phase` 必须停止，并列出当前项目在 `.agents/t-tools.json` 中声明的 `supported_phases` 与当前适用阶段 `active_phases`。若某阶段属于项目真实交付面但未登记，提示先通过 `t-init` 或更新 `.agents/t-tools.json` 的 `supported_phases` 后再执行；旧状态不自动映射或转换，保留原产物，按当前设计重新规划并复核已有证据。
 
@@ -38,9 +38,9 @@
 
 | phase 类别 | dev | test（按需） | accept |
 | --- | --- | --- | --- |
-| 实现阶段（项目 `supported_phases` 中除 Demo 阶段外的全部阶段，如 `backend`、`frontend`、`implementation` 及项目自定义实现阶段） | project-dev | project-test | project-accept |
-| `web-demo` | web-demo-dev | 不适用 | web-demo-accept |
-| 其他自定义 Demo 阶段（`*-demo`） | Web/Playwright Demo 用 `web-demo-dev`，其余用 `project-dev` | 不适用 | Web/Playwright Demo 用 `web-demo-accept`，其余用 `project-accept` |
+| 实现阶段（项目 `supported_phases` 中除 `demo` 阶段外的全部阶段，如 `client`、`server`、`implementation` 及项目自定义实现阶段） | project-dev | project-test | project-accept |
+| `game-demo` | game-demo-dev | 不适用 | game-demo-accept |
+| 其他自定义 Demo 阶段（`*-demo`） | Web/Playwright Demo 用 `game-demo-dev`，其余用 `project-dev` | 不适用 | Web/Playwright Demo 用 `game-demo-accept`，其余用 `project-accept` |
 
 角色规范取 Role Mapping 中同名文件，位于 `${T_TOOLS_ROOT}/agents/` 下。项目工程规则从目标项目 AGENTS.md、实际代码、配置和已确认的项目文档读取；缺失且影响决策时暴露给用户，不回退到预置技术栈。角色加载或调度按对应执行协议处理。
 
@@ -139,7 +139,7 @@ item 正文只使用以下章节：
 | test | 2 |
 | accept | 2 |
 
-web-demo 阶段的 `accept` slot 同样适用 `accept` 上限。
+game-demo 阶段的 `accept` slot 同样适用 `accept` 上限。
 
 超过上限时的处理规则：
 
@@ -164,7 +164,7 @@ web-demo 阶段的 `accept` slot 同样适用 `accept` 上限。
 - 单个 item 文件预计超过 30KB，且不是验收清单。
 - `Goal` 或 `Work` 包含两个弱相关、可独立交付、独立验证的主交付物。
 - 单个 HTTP/API item 覆盖超过 10 个 endpoint，或混合不同资源域、读写操作、状态操作、配置类接口，导致验证命令、失败归因或 review 边界不清。
-- 单个 web-demo item 同时创建复用 helper 并覆盖多个完整用户故事或多个业务状态流，导致失败时无法区分测试基础设施问题和故事流程问题。
+- 单个 game-demo item 同时创建复用 helper 并覆盖多个完整用户故事或多个业务状态流，导致失败时无法区分测试基础设施问题和故事流程问题。
 
 推荐按目标项目的能力、模块、用户流程或测试资产闭环拆分；同一闭环内的实现步骤优先合并。accept 覆盖设计一致性、公共契约、业务规则、权限、测试证据与交付准备情况。测试编写与执行按下节规划。
 
@@ -183,7 +183,7 @@ web-demo 阶段的 `accept` slot 同样适用 `accept` 上限。
 - runner 的 Validation 必须包含 `### Expected Test Manifest`：测试文件、测试函数/用例标题、来源 authoring item、预期 runner 命令。
 - runner 只运行覆盖来源所需的最小可靠定向测试、类型检查或构建命令；全量测试只在定向范围无法覆盖风险，或发布/验收门禁要求时使用，并说明原因。
 - 编译、预构建、项目启动等等待成本允许存在，但 item 必须记录实际命令和失败/耗时证据。
-- 按目标项目真实测试入口核对 manifest 与实际选中的测试；零用例、漏选或无法解析都不能当作通过。Web Demo 可使用 `${T_TOOLS_ROOT}/scripts/check-test-runner-coverage.py <feature> --layer web-demo` 辅助静态检查；发现器不支持项目命令时传 `--runner-file <item>`，静态检查不替代运行证据。
+- 按目标项目真实测试入口核对 manifest 与实际选中的测试；零用例、漏选或无法解析都不能当作通过。Game Demo 可使用 `${T_TOOLS_ROOT}/scripts/check-test-runner-coverage.py <feature> --layer game-demo` 辅助静态检查；发现器不支持项目命令时传 `--runner-file <item>`，静态检查不替代运行证据。
 
 ## Failure Handling
 

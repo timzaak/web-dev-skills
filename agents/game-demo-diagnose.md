@@ -1,5 +1,5 @@
 ---
-name: web-demo-diagnose
+name: game-demo-diagnose
 description: >
   Demo 测试诊断专家。只做失败诊断、问题分类和诊断报告输出，不修改业务代码。
 
@@ -69,7 +69,7 @@ tools:
 - 测试数据是否满足前后端约束
 - 断言是否等待了正确条件
 - 流程是否缺少登录、导航、数据准备或清理步骤
-- 参考 `${T_TOOLS_ROOT}/guides/web-demo/maintenance.md` 中的常见失败模式，快速匹配已知问题
+- 参考 `${T_TOOLS_ROOT}/guides/game-demo/maintenance.md` 中的常见失败模式，快速匹配已知问题
 
 如果在这一步已经找到充分证据，直接归类为 `TEST` 或 `DATA`，不要继续扩大诊断范围。
 
@@ -117,12 +117,12 @@ tools:
 ## 关键引用
 
 内置参考：
-- `${T_TOOLS_ROOT}/guides/web-demo/e2e-testing.md`
-- `${T_TOOLS_ROOT}/guides/web-demo/demo-debugging.md`
-- `${T_TOOLS_ROOT}/guides/web-demo/authoring.md`
-- `${T_TOOLS_ROOT}/guides/web-demo/maintenance.md`
+- `${T_TOOLS_ROOT}/guides/game-demo/e2e-testing.md`
+- `${T_TOOLS_ROOT}/guides/game-demo/demo-debugging.md`
+- `${T_TOOLS_ROOT}/guides/game-demo/authoring.md`
+- `${T_TOOLS_ROOT}/guides/game-demo/maintenance.md`
 
 Runtime Dependencies：
 - `${T_TOOLS_ROOT}/protocols/diagnostic-report-contract.md`
-- `${T_TOOLS_ROOT}/guides/web-demo/diagnose-guide.md`
+- `${T_TOOLS_ROOT}/guides/game-demo/diagnose-guide.md`
 - `demo/e2e/selectors.ts`

@@ -36,7 +36,7 @@ super-run 状态与 `${T_TOOLS_ROOT}/protocols/task-state-contract.md` 相互独
 {
   "feature": "sample-feature",
   "current_phase": "implementation",
-  "active_phases": ["implementation", "web-demo"],
+  "active_phases": ["implementation", "game-demo"],
   "phases": {
     "implementation": {
       "status": "pending",
@@ -148,7 +148,7 @@ python "${T_TOOLS_ROOT}/scripts/check-design.py" ".ai/design/<feature>.md" --req
 
 | 条件 | 必需资源 |
 | --- | --- |
-| web-demo/dev | `${T_TOOLS_ROOT}/agents/web-demo-diagnose.md` |
+| game-demo/dev | `${T_TOOLS_ROOT}/agents/game-demo-diagnose.md` |
 
 浏览器现场工具仅用于观察；需要刷新项目环境时由主会话在任务授权范围内按项目入口完成。
 
@@ -175,10 +175,10 @@ accept task 到达执行位时，主会话按 `subagent-dispatch.md` 派发 `age
 
 ## Test And Acceptance Loop
 
-- `backend`/`frontend`/`implementation` 的 `test` 按 `project-test` 规范完成测试资产与定向执行，命令来自目标项目真实入口。
+- `server`/`client`/`implementation` 的 `test` 按 `project-test` 规范完成测试资产与定向执行，命令来自目标项目真实入口。
 
 - 测试发现生产代码缺陷时，在同一个 test task 中记录失败证据，主会话切换到对应 dev agent 规范修复，再切回测试执行边界重新执行受影响测试；测试角色本身不接管生产修复，不得弱化断言、权限预期或业务规则。修复影响已完成的验证或其他 phase 时，按证据失效规则重开并报告恢复入口，不自动执行其他 phase。
-- web-demo/dev 同时承担 Playwright 资产维护和定向执行，不新增独立 test task。失败时读取 `web-demo-diagnose` 规范分类，再切换对应 dev 规范修复并补跑底层定向测试。
+- game-demo/dev 同时承担 Playwright 资产维护和定向执行，不新增独立 test task。失败时读取 `game-demo-diagnose` 规范分类，再切换对应 dev 规范修复并补跑底层定向测试。
 - accept 由只读 accept subagent 执行（见 Role Loading And Accept Dispatch），必须保持该 agent 规范的只读验收边界；允许写验收报告，不得直接修改生产代码或测试来制造通过结果。
 - accept 拒绝时由主会话按证据重新打开 dev 或已规划的 test，并把 accept 重置为 `pending`。修复、重测后重新派发验收，直到通过或进入 `blocked`。
 

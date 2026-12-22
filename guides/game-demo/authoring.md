@@ -1,7 +1,7 @@
 # Demo 选择器与 Page Object 编写规范
 
 **定位**：本文件是 Demo/E2E 选择器策略与 Page Object Model (POM) 的唯一主规范。
-**适用对象**：web-demo-dev、project-dev、测试维护人员。
+**适用对象**：game-demo-dev、project-dev、测试维护人员。
 **边界**：本规范约束 DOM 交互面。项目声明了非 DOM 观察通道（如画布游戏的状态接口）时，无 DOM 交互面的断言走该通道，选择器策略仅适用于其中的 DOM 界面（HUD、菜单等）。
 
 ## 1. 复杂度决策（MANDATORY）

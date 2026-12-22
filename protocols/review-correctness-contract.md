@@ -147,7 +147,7 @@ unverified:
 `--fix` 只改变报告之后的处置，不改变审查、验证与报告本身：
 
 - 修复只发生在报告成功写入之后；finder/verifier 阶段与原始审查结论保持只读。应用前按共享范围契约核对本地版本；目标不匹配则 pending，不自动切分支或覆盖文件。
-- CONFIRMED 发现由主会话切换到受影响端的 dev 角色边界修复：从 `${T_TOOLS_ROOT}/agents/` 读取对应的 dev agent 规范（业务实现用 `project-dev.md`，Web Demo 资产用 `web-demo-dev.md`）作为当前角色边界（与 `t-super-run` 的主会话角色切换一致），不为此新派 subagent。
+- CONFIRMED 发现由主会话切换到受影响端的 dev 角色边界修复：从 `${T_TOOLS_ROOT}/agents/` 读取对应的 dev agent 规范（业务实现用 `project-dev.md`，Game Demo 资产用 `game-demo-dev.md`）作为当前角色边界（与 `t-super-run` 的主会话角色切换一致），不为此新派 subagent。
 - PLAUSIBLE 发现先按其 `failure_scenario` 复现或确认；能确认的视同 CONFIRMED 修复，无法确认的保留为 pending 并写明确认途径。
 - 处置覆盖全部 severity：`nit` 与 `pre_existing` 同样按上述规则修复或标记 pending，不因档位低顺延、丢弃或静默跳过。
 - 会改变预期行为的修法跳过并标记 pending；不得用弱化断言、放宽校验、改需求含义或改写 verifier 结论的方式消除发现。

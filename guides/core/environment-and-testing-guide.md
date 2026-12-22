@@ -11,6 +11,6 @@
 - **Evidence & Cleanup**：证据落盘路径与清理目录分离；清理只回收本轮启动的实例与临时数据，不删除日志、截图或报告，清理后确认证据可读。首次接入或更新验证入口后应至少自证跑通一次，未跑通标 `unverified`。
 - **防漂移**：发现 `scripts/index.md`、环境 hooks 或测试 harness 过期时，与产品回归严格区分——仅修正验证入口或如实上报产品缺陷，不借改文档/脚本掩盖产品问题。
 
-## Web Demo 特例
+## Game Demo 特例
 
-Web Demo 的资产、选择器与运行细则按 `${T_TOOLS_ROOT}/guides/web-demo/e2e-testing.md`。环境由目标项目本地 `scripts/demo-start.py`、`demo-health.py`、`demo-stop.py`（退出码 0 为成功）或 fixture 管理；fixture 或外部环境使用 `--no-auto-env`。插件不提供数据库、服务端或应用启动默认方案。
+Game Demo 的资产、选择器与运行细则按 `${T_TOOLS_ROOT}/guides/game-demo/e2e-testing.md`。环境由目标项目本地 `scripts/demo-start.py`、`demo-health.py`、`demo-stop.py`（退出码 0 为成功）或 fixture 管理；fixture 或外部环境使用 `--no-auto-env`。插件不提供数据库、服务端或应用启动默认方案。

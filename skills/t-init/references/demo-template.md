@@ -1,12 +1,12 @@
-# Web Demo 测试包模板
+# Game Demo 测试包模板
 
-仅在 t-init --web-demo 时读取。保留项目已有配置并按真实环境适配，不复制业务登录、数据库、应用构建或启动默认值。使用前从项目说明取得 URL、身份与数据 fixture；未确认的缺口不写成默认实现。
+仅在 t-init --game-demo 时读取。保留项目已有配置并按真实环境适配，不复制业务登录、数据库、应用构建或启动默认值。使用前从项目说明取得 URL、身份与数据 fixture；未确认的缺口不写成默认实现。
 
 ## demo/package.json
 
 ```json
 {
-  "name": "project-web-demo",
+  "name": "project-game-demo",
   "private": true,
   "type": "module",
   "scripts": {
@@ -41,7 +41,7 @@ export default defineConfig({
 })
 ```
 
-不写默认端口；真实故事运行前验证 DEMO_BASE_URL，项目已有 URL 配置时复用。由项目自行管理环境或 fixture 时 runner 使用 --no-auto-env。**`demo-fast` project 名称不可改**：runner（`${T_TOOLS_ROOT}/scripts/web-demo-test-runner.py`）固定按 `--project=demo-fast` 发现用例；扩展设备矩阵时保留该名称并新增其他 project。
+不写默认端口；真实故事运行前验证 DEMO_BASE_URL，项目已有 URL 配置时复用。由项目自行管理环境或 fixture 时 runner 使用 --no-auto-env。**`demo-fast` project 名称不可改**：runner（`${T_TOOLS_ROOT}/scripts/game-demo-test-runner.py`）固定按 `--project=demo-fast` 发现用例；扩展设备矩阵时保留该名称并新增其他 project。
 
 ## demo/tsconfig.json
 
@@ -72,7 +72,7 @@ test('browser and logger smoke', async ({ page }) => {
 })
 ```
 
-smoke 仅验证浏览器与日志通路；导入路径先核对包实际 exports。实际故事、认证、数据准备与清理按项目需求另行设计，由 web-demo 阶段交付并 accept，不在初始化虚构。
+smoke 仅验证浏览器与日志通路；导入路径先核对包实际 exports。实际故事、认证、数据准备与清理按项目需求另行设计，由 game-demo 阶段交付并 accept，不在初始化虚构。
 
 ## 完成检查
 

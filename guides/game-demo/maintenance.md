@@ -3,7 +3,7 @@
 用于定位并最小化修复 Demo 失败与前端同步问题。先运行目标测试拿到第一条失败信息，再按问题类型处理：
 
 ```bash
-uv run scripts/web-demo-test-runner.py demo/e2e/<测试文件>.e2e.ts --log-level verbose
+uv run scripts/game-demo-test-runner.py demo/e2e/<测试文件>.e2e.ts --log-level verbose
 ```
 
 ## 1. 问题分流
@@ -27,7 +27,7 @@ uv run scripts/web-demo-test-runner.py demo/e2e/<测试文件>.e2e.ts --log-leve
 4. 用最小相关测试回归：
 
 ```bash
-uv run scripts/web-demo-test-runner.py demo/e2e/<测试文件>.e2e.ts --mode fast
+uv run scripts/game-demo-test-runner.py demo/e2e/<测试文件>.e2e.ts --mode fast
 ```
 
 禁止：在测试文件里直接硬编码新 CSS 选择器绕过 `selectors.ts`、用长链式 CSS 或布局类名作为主选择器、同时改选择器/等待/业务断言。

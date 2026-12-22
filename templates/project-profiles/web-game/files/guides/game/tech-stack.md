@@ -37,7 +37,7 @@ src/
 
 - **场景分层**：`Boot` 做游戏配置与最小资源；`Preloader` 统一加载全部资源并呈现进度；`Game` 只做玩法表现与输入转发。HUD、菜单等界面用与 `Game` 平行启动的 UI Scene 或 DOM overlay，UI 只读状态、不发号施令。
 - **跨模块通信**用 EventBus（`Phaser.Events.EventEmitter` 实例，事件名集中在 `events/` 定义）或 `game.registry`；不使用模块级全局变量跨文件传递可变状态。
-- **运行与资源**：资源用纹理图集并经压缩，加载统一走 `Preloader`；高频生灭对象（子弹、敌人、粒子）用对象池；适配多分辨率用 `Phaser.Scale` 并保留 HUD 安全区；像素风开启 `pixelArt`/`roundPixels`。
+- **运行与资源**：资源用纹理图集并经压缩，加载统一走 `Preloader`；高频生灭对象（子弹、敌人、粒子）用对象池；适配多分辨率用 `Phaser.Scale` 并保留 HUD 安全区；像素风开启 `pixelArt`/`roundPixels`（像素素材制作与导出规范见 [pixel-art-assets.md](pixel-art-assets.md)）。
 
 ## 规则核心的边界
 

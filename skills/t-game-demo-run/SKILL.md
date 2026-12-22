@@ -1,5 +1,5 @@
 ---
-name: t-web-demo-run
+name: t-game-demo-run
 description: Run a single demo E2E test file, diagnose failures, dispatch fixes to agents, and re-run until pass.
 argument-hint: "[测试文件路径]"
 allowed-tools:
@@ -25,7 +25,7 @@ allowed-tools:
 ## 使用方式
 
 ```bash
-/t-tool t-web-demo-run demo/e2e/<role>/<scenario>.e2e.ts
+/t-tool t-game-demo-run demo/e2e/<role>/<scenario>.e2e.ts
 ```
 
 ## 执行流程

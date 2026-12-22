@@ -1,6 +1,6 @@
 # Game Acceptance Contract
 
-供 `project-accept`、`web-demo-accept` 及任务编排在验收浏览器游戏功能时读取。验收前必须读取 [公共验收协议](${CLAUDE_PLUGIN_ROOT}/protocols/acceptance-contract.md)：输入、门禁结果、问题分级、结论、报告、结构化返回与只读边界均以其为准；行为证据与复用按 [验证证据协议](${CLAUDE_PLUGIN_ROOT}/protocols/verification-evidence-contract.md)。本协议按档位补充游戏专项门禁；各入口的写法见 [游戏测试指南](${CLAUDE_PLUGIN_ROOT}/guides/game/testing.md)。
+供 `project-accept`、`game-demo-accept` 及任务编排在验收浏览器游戏功能时读取。验收前必须读取 [公共验收协议](${CLAUDE_PLUGIN_ROOT}/protocols/acceptance-contract.md)：输入、门禁结果、问题分级、结论、报告、结构化返回与只读边界均以其为准；行为证据与复用按 [验证证据协议](${CLAUDE_PLUGIN_ROOT}/protocols/verification-evidence-contract.md)。本协议按档位补充游戏专项门禁；各入口的写法见 [游戏测试指南](${CLAUDE_PLUGIN_ROOT}/guides/game/testing.md)。
 
 ## 0. 档位
 
@@ -33,7 +33,7 @@
 
 ## 3. 游戏 Demo 专项门禁
 
-`web-demo` 阶段验收可玩故事时，在公共门禁与 [Web Demo 验收依据](${CLAUDE_PLUGIN_ROOT}/guides/web-demo/quality.md) 之外核对：
+`game-demo` 阶段验收可玩故事时，在公共门禁与 [Game Demo 验收依据](${CLAUDE_PLUGIN_ROOT}/guides/game-demo/quality.md) 之外核对：
 
 - **MANDATORY**：故事来源与 US ID 可追溯；运行的是本轮构建产物；整文件执行通过；主断言读取状态接口并对应故事的验收目标；固定种子已记录；存档隔离与清理可复核（当前档位为发布档时，适用的对抗路径已执行）。
 - 证据中能看到故事要求的完整状态轨迹：进入游玩、达成要求的结局，故事涉及时包含重开。
@@ -41,6 +41,6 @@
 
 ## 4. 恢复与交接
 
-- 必要门禁失败或 `unverified` 按公共协议拒绝：规则缺陷交回 `project-dev`，Demo 资产问题交回 `web-demo-dev`，环境或工具缺口由主会话解除后重新验收。
+- 必要门禁失败或 `unverified` 按公共协议拒绝：规则缺陷交回 `project-dev`，Demo 资产问题交回 `game-demo-dev`，环境或工具缺口由主会话解除后重新验收。
 - 人工确认项由主会话请用户试玩并记录结论与依据，再交 accept 复核；agent 不代为确认。
 - 同一核心循环的缺陷经多轮修复、调整数值后仍以不同形式出现时，在修复建议中注明需要重新裁决设计，而不是继续调参。

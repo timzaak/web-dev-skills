@@ -4,7 +4,7 @@ Discovery + reporting helper for batch Demo E2E runs.
 This script is intentionally side-effect-free at execution time: it does NOT
 run tests or spawn nested AI CLI processes. The actual per-file loop, the
 diagnose -> fix -> rerun repair cycle, and the demo-environment restart are
-driven by the `/t-tool t-web-demo-run-all`
+driven by the `/t-tool t-game-demo-run-all`
 skill in the main session. Driving the batch
 from the main session (short, observable Bash/Agent calls with file-backed
 checkpoints) replaces the old blocking nested-CLI workflow
@@ -250,7 +250,7 @@ def build_markdown_report(
     pass_rate = 0.0 if total == 0 else round(((passed + fixed) / total) * 100, 1)
 
     lines = [
-        "# Web Demo Run All Report",
+        "# Game Demo Run All Report",
         "",
         f"- Generated at: {generated_at}",
         f"- Total files: {total}",
@@ -310,7 +310,7 @@ def build_markdown_report(
     if failed_entries:
         lines.extend([
             "For unfixed files, review the error details above. Consider:",
-            "1. Running individual tests with verbose logging: `/t-tool t-web-demo-run [file]`",
+            "1. Running individual tests with verbose logging: `/t-tool t-game-demo-run [file]`",
             "2. Checking the logs for specific failure patterns",
             "3. Manual investigation or targeted fixes based on error messages",
         ])
@@ -437,7 +437,7 @@ def cmd_block(args: argparse.Namespace) -> int:
 #
 # Like discover/checkpoint/record, these stay side-effect-free re: test
 # execution: the script never runs tests or spawns an AI CLI. The skill
-# `/t-tool t-web-demo-run-all scan` drives `web-demo-test-runner.py` via Bash and calls
+# `/t-tool t-game-demo-run-all scan` drives `game-demo-test-runner.py` via Bash and calls
 # `scan` to initialize `scan_results[]`, `scan --file ...` to record each
 # file's outcome, then `cluster` to read the failing runs' Playwright logs
 # and group them by normalized error fingerprint.
@@ -844,8 +844,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_discover.add_argument(
         "--report-prefix",
-        default="web-demo-run-all",
-        help="Report filename prefix (default: web-demo-run-all)",
+        default="game-demo-run-all",
+        help="Report filename prefix (default: game-demo-run-all)",
     )
     p_discover.add_argument(
         "--filter-file",
@@ -891,7 +891,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_scan = sub.add_parser(
         "scan",
         help=(
-            "Manage the scan_results[] phase used by /t-tool t-web-demo-run-all scan. "
+            "Manage the scan_results[] phase used by /t-tool t-game-demo-run-all scan. "
             "Without --file, (re)initialize scan_results for every discovered "
             "file. With --file, record one file's fast-mode outcome."
         ),
@@ -955,7 +955,7 @@ def main() -> int:
         # to hours. Direct batch execution must go through a Demo run-all skill.
         parser.print_help()
         print("")
-        print("Direct batch execution is driven by /t-tool t-web-demo-run-all")
+        print("Direct batch execution is driven by /t-tool t-game-demo-run-all")
         print("in the main session. Use `continue` to resume.")
         print("This script only provides discovery,")
         print("checkpoint persistence, and reporting helpers.")
