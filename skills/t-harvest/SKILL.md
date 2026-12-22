@@ -1,6 +1,6 @@
 ---
 name: t-harvest
-description: Harvest practices proven in real projects back into the matching optional domain template (templates/project-profiles/<id>/files, covering subagents, protocols and guides). Use when the user asks to feed project lessons into templates, sync what a project improved into rust-react, java-backend, flutter, miniapp, chrome-extension, shopify or pi-agent, or turn project rules, local script forks, custom agents/skills or repeated accept failures into template improvements. Not for merging upstream branches into templates, authoring one skill (t-skill), or onboarding a project (t-init).
+description: Harvest practices proven in real projects back into the matching optional domain template (templates/project-profiles/<id>/files, covering subagents, protocols and guides). Use when the user asks to feed project lessons into templates, sync what a project improved into rust-react, java-backend, miniapp, chrome-extension, shopify or pi-agent, or turn project rules, local script forks, custom agents/skills or repeated accept failures into template improvements. Not for merging upstream branches into templates, authoring one skill (t-skill), or onboarding a project (t-init).
 argument-hint: "[<项目路径>...] [--template <id>] [--asset <kind>[,<kind>...]] [--dry-run]"
 allowed-tools:
   - AskUserQuestion

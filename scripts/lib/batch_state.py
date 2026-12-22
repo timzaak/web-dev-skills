@@ -3,7 +3,7 @@
 A batch is one JSON file under `.ai/quality/`. It lists the discovered files, the
 results recorded so far and a cursor naming the file in flight. The skill that
 drives the loop advances a batch only through `start_file`, `record_result` and
-`complete`, so the web and the Flutter helper persist the same layout.
+`complete`, so every helper persists the same layout.
 """
 
 import json

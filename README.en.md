@@ -78,7 +78,7 @@ Close changes with `t-review --fix -> t-simplify -> t-push`. Repairs invalidatin
 Need preset stack roles and practices? Export a standalone plugin from [templates/](templates/index.md) and load it with `claude --plugin-dir` (inactive by default, leaving the generic workflow untouched):
 
 - **Web / Backend:** [rust-react](templates/project-profiles/rust-react/index.md), [java-backend](templates/project-profiles/java-backend/index.md)
-- **Client & Mini-program:** [flutter](templates/project-profiles/flutter/index.md), [miniapp](templates/project-profiles/miniapp/index.md)
+- **Client & Mini-program:** [miniapp](templates/project-profiles/miniapp/index.md)
 - **Browser Extension & Commerce:** [chrome-extension](templates/project-profiles/chrome-extension/index.md), [shopify](templates/project-profiles/shopify/index.md)
 - **Agent Extension:** [pi-agent](templates/project-profiles/pi-agent/index.md)
 - **Games:** [web-game](templates/project-profiles/web-game/index.md), PRD, design and testing guides plus an acceptance contract for browser games (Canvas/WebGL) on the current generic runtime

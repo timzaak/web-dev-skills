@@ -72,7 +72,7 @@ Decision -> PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> �
 需要预置技术栈角色和实践时，可按需从 [templates/](templates/index.md) 导出为独立插件，再通过 `claude --plugin-dir` 加载（默认不启用，不影响通用主链路）：
 
 - **Web / 后端**：[rust-react](templates/project-profiles/rust-react/index.md)、[java-backend](templates/project-profiles/java-backend/index.md)
-- **客户端与小程序**：[flutter](templates/project-profiles/flutter/index.md)、[miniapp](templates/project-profiles/miniapp/index.md)
+- **客户端与小程序**：[miniapp](templates/project-profiles/miniapp/index.md)
 - **浏览器扩展与电商**：[chrome-extension](templates/project-profiles/chrome-extension/index.md)、[shopify](templates/project-profiles/shopify/index.md)
 - **Agent 扩展**：[pi-agent](templates/project-profiles/pi-agent/index.md)
 - **游戏**：[web-game](templates/project-profiles/web-game/index.md)，浏览器游戏（Canvas/WebGL）在当前通用运行时上的 PRD、设计、测试指南与专项验收协议

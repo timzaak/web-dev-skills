@@ -6,7 +6,6 @@
 | --- | --- | --- |
 | Web / 后端 | [rust-react](project-profiles/rust-react/index.md) | Rust 后端 + React 前端全栈角色、指南与测试/Demo 脚本 |
 | Web / 后端 | [java-backend](project-profiles/java-backend/index.md) | Java / Spring Boot / Maven 后端角色、指南、脚本与初始化模板 |
-| 客户端与小程序 | [flutter](project-profiles/flutter/index.md) | Flutter 跨端应用角色、指南与 Patrol/Demo 测试脚本 |
 | 客户端与小程序 | [miniapp](project-profiles/miniapp/index.md) | 小程序角色与开发/质量/测试指南 |
 | 浏览器扩展与电商 | [chrome-extension](project-profiles/chrome-extension/index.md) | Chrome 浏览器扩展角色、指南、协议与 Demo 验收 skill |
 | 浏览器扩展与电商 | [shopify](project-profiles/shopify/index.md) | Shopify 角色、开发/质量指南与初始化/设计模板 |
@@ -32,7 +31,7 @@ claude --plugin-dir C:/code/ai/t-tools-<template>
 
 这些运行时仍使用 t-tools 名称；同一会话只选择通用插件或一份导出模板。模板保留来源版本的命令/phase/state 行为，不能与当前主分支的 implementation 状态混用。需要通用主链路时，将已选实践整理到目标项目文档并使用通用角色；项目级专用角色注册仍按后续方案实现。
 
-本地 Git 历史缺少固定提交时脚本停止：来自 `v1` 的模板（`rust-react`、`flutter`、`miniapp`、`chrome-extension`、`shopify`）执行 `git fetch origin v1` 后重试；其他历史模板需要本地保留对应的固定提交。导出不访问网络，不直接修改目标业务项目；应用环境和工程参数由模板初始化流程结合项目适配。
+本地 Git 历史缺少固定提交时脚本停止：来自 `v1` 的模板（`rust-react`、`miniapp`、`chrome-extension`、`shopify`）执行 `git fetch origin v1` 后重试；其他历史模板需要本地保留对应的固定提交。导出不访问网络，不直接修改目标业务项目；应用环境和工程参数由模板初始化流程结合项目适配。
 
 以 `main` 为基线的模板（`web-game`）不来自历史分支：固定提交就是通用运行时，`files/` 是叠加其上的领域文件，与主分支的阶段和状态契约同源；其固定提交缺失时执行 `git fetch origin main` 后重试。
 

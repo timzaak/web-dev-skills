@@ -11,8 +11,7 @@ from the main session (short, observable Bash/Agent calls with file-backed
 checkpoints) replaces the old blocking nested-CLI workflow
 subprocess loop, which froze the parent session for up to hours.
 
-Batch state transitions and persistence are shared with
-`flutter-demo-run-all.py` through `lib/batch_state.py`.
+Batch state transitions and persistence live in `lib/batch_state.py`.
 
 Subcommands:
   discover [continue] [--filter-file F] [--report-prefix P]
