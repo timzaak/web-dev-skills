@@ -81,7 +81,7 @@ Runtime Dependencies：
 
 ## 最小门禁
 
-- 编写前必须完成选择器校准
+- 编写前必须完成选择器校准（项目声明非 DOM 观察通道时，校准对象为该通道，见目标项目映射的对应指南）
 - 测试必须与用户故事建立可追溯关系
 - 按 `${T_TOOLS_ROOT}/protocols/requirement-source-contract.md` 的 Story Traceability 建立映射：真实 draft 路径写入任务/Handoff，测试注释只保留稳定 US ID 或有效正式故事路径，不写临时路径。
 - 测试必须通过统一 fixture 接入 `demoLogger`，不得绕过 fixture 或在测试中手动调用 `logger.finalize()`

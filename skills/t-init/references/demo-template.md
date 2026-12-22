@@ -32,10 +32,16 @@ export default defineConfig({
     trace: 'retain-on-failure',
     video: 'retain-on-failure',
   },
+  projects: [
+    {
+      name: 'demo-fast',
+      use: { headless: true },
+    },
+  ],
 })
 ```
 
-不写默认端口；真实故事运行前验证 DEMO_BASE_URL，项目已有 URL 配置时复用。由项目自行管理环境或 fixture 时 runner 使用 --no-auto-env。
+不写默认端口；真实故事运行前验证 DEMO_BASE_URL，项目已有 URL 配置时复用。由项目自行管理环境或 fixture 时 runner 使用 --no-auto-env。**`demo-fast` project 名称不可改**：runner（`${T_TOOLS_ROOT}/scripts/web-demo-test-runner.py`）固定按 `--project=demo-fast` 发现用例；扩展设备矩阵时保留该名称并新增其他 project。
 
 ## demo/tsconfig.json
 

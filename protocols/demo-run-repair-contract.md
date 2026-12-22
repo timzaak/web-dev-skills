@@ -14,7 +14,7 @@ Web Demo runner以最后一行 `Result: {json}` 交付机器可解析结果。
 
 ### 单文件执行顺序
 
-首次执行及恢复先读 scripts/index.md、任务 Validation 和 fixture，确认项目 URL、身份入口、环境管理与清理方式。项目本地 hook 管理环境，或使用 --no-auto-env 由 fixture/外部环境管理；模式必须持久化，scan/continue 不得静默改用其他环境。
+首次执行及恢复先读 scripts/index.md、任务 Validation 和 fixture，确认项目 URL、身份入口（项目无身份面时确认其不存在）、环境管理与清理方式。项目本地 hook 管理环境，或使用 --no-auto-env 由 fixture/外部环境管理；模式必须持久化，scan/continue 不得静默改用其他环境。
 
 1. 以 `fast` 模式运行整个测试文件。
 2. 整文件通过时直接返回，`fixed=false`。
@@ -36,7 +36,7 @@ Web Demo runner以最后一行 `Result: {json}` 交付机器可解析结果。
 ### 项目环境与数据隔离
 
 - 自动环境模式只调用目标项目 scripts/demo-health.py、demo-start.py；退出码 0 为健康/成功。缺少 hook 时停止，不提供源仓库应用环境回退。启停和健康检查在项目根执行，hook 自行定义真实服务和依赖。
-- fixture 或外部管理模式每次 runner 都保留 --no-auto-env；仍须按项目说明确认 URL、身份与服务就绪。缺失时报告受阻，不拿 smoke 代替故事验证。
+- fixture 或外部管理模式每次 runner 都保留 --no-auto-env；仍须按项目说明确认 URL、身份与服务就绪（无身份面的项目确认其不存在）。缺失时报告受阻，不拿 smoke 代替故事验证。
 - 修复前后比较真实文件变化；按项目构建/刷新规则确认运行中服务加载了新实现，必要时执行项目本地启停。不能只依赖 change_scope 或推荐角色判断刷新范围。
 - 数据隔离由项目 fixture/清理入口负责，只清理本次可追踪的测试数据。批次文件间核查清理；失败时 block 保留断点，恢复先处理遗留数据。不能通过删除全库或未知服务重建隔离。
 - 环境刷新不得删除 demo/test-results/runs/<run-id>/ 历史证据；每次验证使用新的 run ID。

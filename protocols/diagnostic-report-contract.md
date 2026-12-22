@@ -124,7 +124,7 @@
 
 | problem_code | 说明 | 推荐处理方 |
 |---|---|---|
-| `TEST` | 测试、选择器、断言、等待或流程问题 | web-demo-dev |
+| `TEST` | 测试、选择器或观察通道、断言、等待或流程问题 | web-demo-dev |
 | `DATA` | 测试数据、前置条件或初始化问题 | web-demo-dev |
 | `IMPLEMENTATION` | 项目生产实现与已确认需求不符 | project-dev |
 | `AUTH` | 登录、鉴权或权限实现问题 | project-dev；缺少账号/授权则 manual |
