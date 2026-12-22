@@ -4,7 +4,7 @@
   "category": "game",
   "description": "Phaser 4 + Vite + TypeScript browser game frontend template on the current generic runtime: tech-stack baseline, game PRD, testable design, testing guide, tiered acceptance gates and the t-init game domain (from main)",
   "upstream_branch": "main",
-  "upstream_revision": "e384e5b0577a5a55ec24200c9da16429e25d025a",
+  "upstream_revision": "d2417847fa481248ef5c74ec7f68f533e1e4a812",
   "source_paths": [
     "guides/game/design.md",
     "guides/game/initialization.md",

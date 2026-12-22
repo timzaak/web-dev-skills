@@ -39,6 +39,8 @@
 | `web-demo` | 存在 `demo/` 或 Playwright 配置/依赖，或本次带 `--web-demo` | `source:guides/web-demo/e2e-testing.md`（Demo 测试框架与运行前）、`source:guides/web-demo/authoring.md`（编写 Demo 故事前）、`source:guides/web-demo/quality.md`（Demo 验收前）、`source:guides/web-demo/maintenance.md`（维护已有 Demo 前）、`source:guides/web-demo/demo-debugging.md`（Demo 失败排查前） |
 | `game` | 依赖含 `phaser`，或用户说明为浏览器游戏项目 | `source:guides/game/initialization.md`（接入游戏项目或更新验证入口时）、`source:guides/game/tech-stack.md`（搭建、评审或改造游戏前端工程前）、`source:guides/game/prd.md`（写游戏功能 PRD 或用户故事前）、`source:guides/game/design.md`（设计或实现游戏功能前）、`source:guides/game/testing.md`（规划游戏测试或编写运行 Demo 前） |
 
+选定 `game` 域时，接入步骤与各指南的读取时机以 `${CLAUDE_PLUGIN_ROOT}/guides/game/initialization.md` 为准。
+
 ### Protocols 映射（写入 `.agents/t-tools.json` 的 `protocols`）
 
 | 归属域 | 写入分组键 | 写入条目（`source:` 相对路径 + `when`） |
