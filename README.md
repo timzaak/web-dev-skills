@@ -10,7 +10,7 @@ Decision -> PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> �
 
 ![T-Tools 工程工作流知识图谱](knowledge-graph.zh-CN.webp)
 
-先读 [结构说明](human/structure.md)，需求表达参考 [口述模板](human/speech-template.md)。把真实项目经验回灌领域模板的入口是 `t-harvest`。
+先读 [结构说明](human/structure.md)，需求表达参考 [口述模板](human/speech-template.md)。
 
 ## 快速上手
 
@@ -65,24 +65,19 @@ Decision -> PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> �
 | skill 创作 | [t-skill](skills/t-skill/SKILL.md)，按当前目录自动识别（项目内默认写入 `.agents/skills/`，`t-tools` 源码仓内写入 `skills/`） |
 | 文档与预览 | [t-doc](skills/t-doc/SKILL.md)、[t-html-show](skills/t-html-show/SKILL.md) |
 | 接入与发版 | [t-init](skills/t-init/SKILL.md)、[t-release](skills/t-release/SKILL.md) |
-| 领域模板回灌 | [t-harvest](skills/t-harvest/SKILL.md)，把真实项目中验证过的改进写回可选领域模板 |
 
 ## 可选领域模板
 
-需要预置技术栈角色和实践时，可按需从 [templates/](templates/index.md) 导出为独立插件，再通过 `claude --plugin-dir` 加载（默认不启用，不影响通用主链路）：
+需要游戏领域的预置角色和实践时，可按需从 [templates/](templates/index.md) 导出为独立插件，再通过 `claude --plugin-dir` 加载（默认不启用，不影响通用主链路）：
 
-- **Web / 后端**：[rust-react](templates/project-profiles/rust-react/index.md)、[java-backend](templates/project-profiles/java-backend/index.md)
-- **客户端与小程序**：[miniapp](templates/project-profiles/miniapp/index.md)
-- **浏览器扩展与电商**：[chrome-extension](templates/project-profiles/chrome-extension/index.md)、[shopify](templates/project-profiles/shopify/index.md)
-- **Agent 扩展**：[pi-agent](templates/project-profiles/pi-agent/index.md)
-- **游戏**：[web-game](templates/project-profiles/web-game/index.md)，Phaser 4 + Vite + TypeScript 浏览器游戏前端模板：工程基线、PRD、设计、测试指南与分档验收协议（游戏后端模板待定）
+- **游戏**：[web-game](templates/project-profiles/web-game/index.md)，Phaser 4 + Vite + TypeScript 浏览器游戏前端模板：工程基线、PRD、设计、测试指南、设计方法论目录与分档验收协议（游戏后端模板待定）
 
 ```bash
 python scripts/export-template.py list
-python scripts/export-template.py export <template> --output /path/to/export-dir
+python scripts/export-template.py export web-game --output /path/to/export-dir
 ```
 
-真实项目中验证过的改进可通过 `t-harvest <项目路径>` 回灌到对应模板；旧版预置技术栈工作流归档在 `v1` 分支。若想体验一条命令串联全流程的自动化版本，可参考 [`pi-t-tools`](https://github.com/timzaak/pi-t-tools)（`/workflow <feature> <目标>`，仅在需要人工裁决时暂停）。
+真实项目中验证过的改进直接整理进模板 `files/`（人工确认后修改，`template-drift.py` 复核差异）；旧版预置技术栈工作流归档在 `v1` 分支。若想体验一条命令串联全流程的自动化版本，可参考 [`pi-t-tools`](https://github.com/timzaak/pi-t-tools)（`/workflow <feature> <目标>`，仅在需要人工裁决时暂停）。
 
 ## 安装
 

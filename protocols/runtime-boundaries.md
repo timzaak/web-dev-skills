@@ -40,7 +40,7 @@ PRD、用户故事和技术预研的正式来源与候选来源边界见 `${T_TO
 
 模板原文中的 `${CLAUDE_PLUGIN_ROOT}` 在导出后指向独立插件根；通用链接检查不把未实例化的 files/ 当成当前运行时文件，导出后须用 check-markdown-links.py --root 验证实际引用。
 
-把真实项目中验证过的领域改进写入模板 files/ 由 `t-harvest` 执行，来源项目只读，候选结构与确认状态见 `${T_TOOLS_ROOT}/protocols/template-harvest-contract.md`。写入只落在 source_paths 已登记或同步登记的文件，不改动 upstream_revision 和固定提交的共享契约。
+把真实项目中验证过的领域改进写入模板 files/ 属于源仓库维护动作：人工确认后直接修改，写入只落在 source_paths 已登记或同步登记的文件，不改动 upstream_revision 和固定提交的共享契约，用 template-drift.py 复核差异。
 
 ## Script Entry Rules
 

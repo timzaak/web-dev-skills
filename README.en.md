@@ -10,7 +10,7 @@ Decision -> PRD / Tech Research -> Design -> Implementation / Testing -> Indepen
 
 ![T-Tools engineering workflow knowledge graph](knowledge-graph.en.webp)
 
-Read the [structure overview](human/structure.en.md) and [intent template](human/speech-template.en.md). Feeding lessons from real projects back into domain templates is provided by `t-harvest`.
+Read the [structure overview](human/structure.en.md) and [intent template](human/speech-template.en.md).
 
 ## Why T-Tools
 
@@ -71,24 +71,19 @@ Close changes with `t-review --fix -> t-simplify -> t-push`. Repairs invalidatin
 | Skill authoring | [t-skill](skills/t-skill/SKILL.md), auto-detected from cwd (defaults to `.agents/skills/` in projects, `skills/` in the `t-tools` source repo) |
 | Documents and previews | [t-doc](skills/t-doc/SKILL.md), [t-html-show](skills/t-html-show/SKILL.md) |
 | Onboarding and release | [t-init](skills/t-init/SKILL.md), [t-release](skills/t-release/SKILL.md) |
-| Template harvest | [t-harvest](skills/t-harvest/SKILL.md), writes improvements proven in real projects back into optional domain templates |
 
 ## Optional domain templates
 
-Need preset stack roles and practices? Export a standalone plugin from [templates/](templates/index.md) and load it with `claude --plugin-dir` (inactive by default, leaving the generic workflow untouched):
+Need preset game-domain roles and practices? Export a standalone plugin from [templates/](templates/index.md) and load it with `claude --plugin-dir` (inactive by default, leaving the generic workflow untouched):
 
-- **Web / Backend:** [rust-react](templates/project-profiles/rust-react/index.md), [java-backend](templates/project-profiles/java-backend/index.md)
-- **Client & Mini-program:** [miniapp](templates/project-profiles/miniapp/index.md)
-- **Browser Extension & Commerce:** [chrome-extension](templates/project-profiles/chrome-extension/index.md), [shopify](templates/project-profiles/shopify/index.md)
-- **Agent Extension:** [pi-agent](templates/project-profiles/pi-agent/index.md)
-- **Games:** [web-game](templates/project-profiles/web-game/index.md), a Phaser 4 + Vite + TypeScript browser game frontend template: tech-stack baseline, PRD, design and testing guides plus tiered acceptance gates (game backend template pending)
+- **Games:** [web-game](templates/project-profiles/web-game/index.md), a Phaser 4 + Vite + TypeScript browser game frontend template: tech-stack baseline, PRD, design and testing guides, a design-methodology directory and tiered acceptance gates (game backend template pending)
 
 ```bash
 python scripts/export-template.py list
-python scripts/export-template.py export <template> --output /path/to/export-dir
+python scripts/export-template.py export web-game --output /path/to/export-dir
 ```
 
-Use `t-harvest <project-path>` to feed proven project improvements back into a template; the legacy preset-stack workflow is archived on the `v1` branch. For a single-command automated edition, see [`pi-t-tools`](https://github.com/timzaak/pi-t-tools) (`/workflow <feature> <goal>`, pausing only for human decisions).
+Fold proven project improvements directly into the template `files/` (manual edits confirmed by humans, rechecked with `template-drift.py`); the legacy preset-stack workflow is archived on the `v1` branch. For a single-command automated edition, see [`pi-t-tools`](https://github.com/timzaak/pi-t-tools) (`/workflow <feature> <goal>`, pausing only for human decisions).
 
 ## Installation
 

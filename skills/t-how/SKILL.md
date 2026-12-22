@@ -56,8 +56,7 @@ t-decision -> t-prd / t-tech-research（无固定顺序，进设计前收敛）
 | 审计上下文 / 结构漂移 | `/t-tool t-dream [feature]` | 只读；报告可含 PRD 治理建议，不执行写入 |
 | 阶段收口一致性 | `/t-tool t-dream [feature] --phase <phase>` | 检查该交付阶段实现或 Demo 与 PRD / 用户故事的一致性；阶段取值见共享阶段执行协议 |
 | 已有项目工作流接入 | `/t-tool t-init [--web-demo]` | 记录真实运行入口，写入极简项目映射配置（`.agents/t-tools.json` 声明项目 `supported_phases`、映射 guides/protocols 与本地覆写/追加，`.agents/t-tools-source.json` 记录本机源路径，不复制正文、不写入项目级 dispatcher），可选建立 Web Demo |
-| 拉取现成领域角色、实践或工程模板 | `python scripts/export-template.py list`，再显式 export | 读取 `${T_TOOLS_ROOT}/templates/index.md`，区分通用主链路与固定版本的独立领域模板；本向导只讲解 |
-| 把真实项目里验证过的改进回灌到领域模板 | `/t-tool t-harvest <项目路径>...` | 只读采集项目证据，产出候选，经用户确认后写入 `templates/project-profiles/<id>/files` 并导出验证 |
+| 拉取游戏领域模板 | `python scripts/export-template.py list`，再显式 export | 读取 `${T_TOOLS_ROOT}/templates/index.md`，区分通用主链路与固定版本的独立领域模板；本向导只讲解 |
 
 表外还有 `t-html-show` 等辅助命令：用 Glob 列出 `${T_TOOLS_ROOT}/skills/`，读对应 `SKILL.md` 开头确认职责后再讲解。
 
