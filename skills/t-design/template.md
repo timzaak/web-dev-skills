@@ -68,7 +68,7 @@
 | 文件 | 操作 | 说明 | 来源模块/阶段 |
 | --- | --- | --- | --- |
 
-操作为 CREATE/MODIFY/DELETE；路径来自真实仓库，CREATE 父目录须存在（新 skill 目录按协议例外）。Demo 资产归 `demo`；含客户端/服务端交付面的项目按实际端分别归 `client` / `server`（SDK 等附属产物明确归属），其余单端/通用项目归 `implementation`。此表为执行规划唯一文件范围依据。
+操作为 CREATE/MODIFY/DELETE；路径来自真实仓库，CREATE 父目录须存在（新 skill 目录按协议例外）。Demo 资产归 `game-demo`；含客户端/服务端交付面的项目按实际端分别归 `client` / `server`（SDK 等附属产物明确归属），其余单端/通用项目归 `implementation`。此表为执行规划唯一文件范围依据。
 
 ## 9. 外部参考
 

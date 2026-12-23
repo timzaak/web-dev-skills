@@ -1,6 +1,6 @@
 ---
 name: t-game-demo-run-all
-description: Discover all non-live Demo E2E playtest files and run them one file at a time in the main session, running the inline diagnose-fix loop on each failing file, refreshing the project environment when needed and isolating test data between files, until every file is resolved or exhausts its retry budget (max 6 attempts per file). An optional root-cause clustering mode (scan) pre-runs all files without repairing, clusters failures by normalized error fingerprint into shared root causes, fixes each unique cluster once through a representative file, then re-verifies all affected files.
+description: Discover all non-live Demo E2E test files and run them one file at a time in the main session, running the inline diagnose-fix loop on each failing file, refreshing the project environment when needed and isolating test data between files, until every file is resolved or exhausts its retry budget (max 6 attempts per file). An optional root-cause clustering mode (scan) pre-runs all files without repairing, clusters failures by normalized error fingerprint into shared root causes, fixes each unique cluster once through a representative file, then re-verifies all affected files.
 argument-hint: "[continue|scan]"
 allowed-tools:
   - Read
@@ -13,7 +13,7 @@ allowed-tools:
 
 # 批量 Demo 测试运行（Batch Run）
 
-本入口批量运行 Demo 测试——端到端测试（End-to-End Test，E2E，沿真实用户路径验证整个系统的测试）承载的试玩测试（Playtest，以玩家视角验证游戏可玩性与体验的测试）——由主会话逐文件驱动执行与修复。
+本入口批量运行 Demo 测试——端到端测试（End-to-End Test，E2E，沿真实用户路径验证整个系统的测试）——由主会话逐文件驱动执行与修复。
 
 运行时边界：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`（判断脚本入口或项目事实与插件默认冲突时读）
 单文件运行与诊断—修复循环：`${T_TOOLS_ROOT}/protocols/demo-run-repair-contract.md`（处理任一失败文件前读）

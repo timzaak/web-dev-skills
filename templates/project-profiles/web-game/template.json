@@ -6,6 +6,7 @@
   "upstream_branch": "main",
   "upstream_revision": "65843a7f63c6eb72b11426aac3b79017e1bf1508",
   "source_paths": [
+    ".claude-plugin/plugin.json",
     "guides/game/audio-assets.md",
     "guides/game/design.md",
     "guides/game/initialization.md",

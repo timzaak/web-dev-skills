@@ -20,14 +20,16 @@
   { "path": "source:guides/game/tech-stack.md", "when": "搭建、评审或改造游戏前端工程前" },
   { "path": "source:guides/game/prd.md", "when": "写游戏功能的 PRD 或用户故事前" },
   { "path": "source:guides/game/design.md", "when": "设计或实现游戏功能前" },
-  { "path": "source:guides/game/testing.md", "when": "规划游戏测试或编写、运行游戏 Demo 前" },
+  { "path": "source:guides/game/testing.md", "when": "规划游戏测试、组织玩家试玩或运行 Demo 前" },
+  { "path": "source:guides/game/pixel-art-assets.md", "when": "制作、导入或审查像素素材前" },
+  { "path": "source:guides/game/audio-assets.md", "when": "生成、接入或审查游戏音频前" },
   { "path": "source:guides/game/methodology/numerical-design.md", "when": "做数值、经济、成长曲线或付费留存结构设计前" }
 ]
 ```
 
 `protocols` 下同名的 `game` 分组写入 `source:protocols/game-acceptance-contract.md`（执行游戏功能或游戏 Demo 的独立验收前）。写入后运行 `uv run ${CLAUDE_PLUGIN_ROOT}/scripts/resolve-project-config.py --project . --check`，要求 `status: "ok"`。
 
-六份指南的分工：`${CLAUDE_PLUGIN_ROOT}/guides/game/tech-stack.md` 负责工程基线（引擎版本、目录、场景与构建），`${CLAUDE_PLUGIN_ROOT}/guides/game/prd.md` 负责游戏 PRD 与用户故事，`${CLAUDE_PLUGIN_ROOT}/guides/game/design.md` 负责设计中的可验证性约束，`${CLAUDE_PLUGIN_ROOT}/guides/game/testing.md` 负责测试与 Demo 的写法，`${CLAUDE_PLUGIN_ROOT}/guides/game/methodology/` 是设计方法论的专门目录（数值、经济等理论工具，条目见其 index.md）；本指南只负责接入。
+制作或审查素材前按需读取[像素素材指南](pixel-art-assets.md)与[音频指南](audio-assets.md)。`${CLAUDE_PLUGIN_ROOT}/guides/game/tech-stack.md` 负责工程基线（引擎版本、目录、场景与构建），`${CLAUDE_PLUGIN_ROOT}/guides/game/prd.md` 负责游戏 PRD 与用户故事，`${CLAUDE_PLUGIN_ROOT}/guides/game/design.md` 负责设计中的可验证性约束，`${CLAUDE_PLUGIN_ROOT}/guides/game/testing.md` 负责测试与 Demo 的写法，`${CLAUDE_PLUGIN_ROOT}/guides/game/methodology/` 是设计方法论的专门目录（数值、经济等理论工具，条目见其 index.md）；本指南只负责接入。
 
 ## 3. 指引可发现性（Discoverability）
 

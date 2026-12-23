@@ -1,6 +1,6 @@
 # Demo Run Repair Contract
 
-本协议是 `t-game-demo-run`、`t-game-demo-run-all` 共享的**引擎无关**游戏集成测试 / 试玩（Game Demo）运行、诊断、修复、回归与机器可解析 Result 输出契约。批次发现、断点和汇总由批次 skill 自行编排。
+本协议是 `t-game-demo-run`、`t-game-demo-run-all` 共享的**引擎无关**游戏自动化集成与端到端测试（Game Demo）运行、诊断、修复、回归与机器可解析 Result 输出契约。批次发现、断点和汇总由批次 skill 自行编排。
 
 具体引擎或运行时通过**适配器（adapter）**接入（例如 Web 浏览器游戏的 `web-playwright` 适配器）；协议本身不绑定 Playwright、端口、浏览器或特定游戏引擎。
 
@@ -40,7 +40,7 @@
 ## 4. 诊断、修复与补充验证
 
 - 诊断使用 `game-demo-diagnose`，输入 `testFile`、实际失败的 `runId`、`testCaseTitle` 以及 `adapter`。
-- `recommended_agent` 为 `game-demo-dev`（测试/试玩资产）、`project-dev`（游戏生产实现）或 `manual`（环境/构建/权限）。
+- `recommended_agent` 为 `game-demo-dev`（自动化测试资产）、`project-dev`（游戏生产实现）或 `manual`（环境/构建/权限）。
 - 所有 Agent 调用必须先按 `${T_TOOLS_ROOT}/protocols/subagent-dispatch.md` 注入角色规范。
 - 修复返回必须按 `${T_TOOLS_ROOT}/protocols/agent-task-output-contract.md` 解析 `task_completion.change_scope` 和 `tests_to_run`。
 - 补充验证命令必须符合 `${T_TOOLS_ROOT}/protocols/tests-to-run-contract.md`，并按 `server -> client -> implementation -> demo` 串行。与当前定向 Demo 验证完全相同的命令去重，不重复执行。
@@ -49,7 +49,7 @@
 ## 5. 项目环境与数据隔离
 
 - 自动环境模式只调用目标项目 `scripts/demo-health.py`、`demo-start.py`；退出码 0 为健康/成功。缺少 hook 时停止，不提供源仓库应用环境回退。启停和健康检查（Health Check）在项目根执行，hook 自行定义真实服务、引擎进程和依赖。
-- fixture 或外部管理模式每次 runner 都保留 `--no-auto-env`；仍须按项目说明确认入口、身份/存档与运行环境就绪。缺失时报告受阻，不以 smoke 替代真实试玩/集成故事验证。
+- fixture 或外部管理模式每次 runner 都保留 `--no-auto-env`；仍须按项目说明确认入口、身份/存档与运行环境就绪。缺失时报告受阻，不以 smoke 替代真实故事的端到端验证。
 - 修复前后比较真实文件变化；按项目构建/刷新规则确认运行中的游戏构建或服务加载了新实现，必要时执行项目本地启停。不能只依赖 `change_scope` 或推荐角色判断刷新范围。
 - 数据隔离由项目 fixture/清理入口负责，只清理本次可追踪的测试数据或临时存档。批次文件间核查清理；失败时 block 保留断点，恢复先处理遗留数据。不能通过删除全库、用户存档或未知进程重建隔离。
 - 环境刷新不得删除 `demo/test-results/runs/<run-id>/` 历史证据；每次验证使用新的 run ID。

@@ -15,7 +15,7 @@
 | 目标项目 `.agents/t-tools.json` | `t-init` 写入的极简项目映射配置（提交进 Git），声明项目实际交付阶段（`supported_phases`）、按话题/阶段映射 `guides` 与 `protocols` 及项目本地覆写/追加，只引用单一事实源（Source of Truth）不复制正文 |
 | 目标项目 `.agents/t-tools-source.json` | 本机 t-tools 源路径记录，可同时承载其他工具的本机配置键；gitignore，不提交 |
 | `${T_TOOLS_ROOT}/protocols/` | 跨 skill 和 agent 的共享契约 |
-| `${T_TOOLS_ROOT}/guides/` | 通用工程指南，以及引擎无关的游戏 Demo（集成测试/试玩）实践 |
+| `${T_TOOLS_ROOT}/guides/` | 通用工程指南，以及引擎无关的游戏 Demo（自动化集成与端到端测试）实践 |
 | `${T_TOOLS_ROOT}/skills/` | 阶段入口和编排逻辑 |
 | `${T_TOOLS_ROOT}/agents/` | subagent 角色边界和执行职责 |
 | `${T_TOOLS_ROOT}/templates/project-profiles/` | 显式选择后导出的领域源模板，不自动加载到当前运行时 |
@@ -39,6 +39,8 @@ PRD、用户故事和技术可行性调研的正式来源与候选来源边界�
 需要现成领域资产时，读取 `${T_TOOLS_ROOT}/templates/index.md` 并显式选择模板。export-template.py 只导出到本仓库外的独立插件目录；files/ 的资源必须与 template.json 指定来源提交的共享运行时配套使用，不能覆盖通用主链路的 phase/state/output 契约。导出的 .t-tools-template.json 记录来源供维护，不是目标项目工作流状态。同一运行会话只加载通用主链路或一份导出模板。
 
 模板原文中的 `${CLAUDE_PLUGIN_ROOT}` 在导出后指向独立插件根；通用链接检查不把未实例化的 files/ 当成当前运行时文件，导出后须用 check-markdown-links.py --root 验证实际引用。
+
+导出物内无参数运行 `resolve-ttools-source.py` 时，校验 `T_TOOLS_ROOT` 指向当前导出根、来源记录中的基线提交格式与初始化入口。返回 `source: "template"`，`revision` 表示基线提交，`dirty: null` 表示无工作树信息。显式路径仍按 Git 工作树校验。
 
 把真实项目中验证过的领域改进写入模板 files/ 属于源仓库维护动作：人工确认后直接修改，写入只落在 source_paths 已登记或同步登记的文件，不改动 upstream_revision 和固定提交的共享契约，用 template-drift.py 复核差异。
 

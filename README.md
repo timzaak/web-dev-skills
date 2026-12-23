@@ -2,7 +2,7 @@
 
 [English](README.en.md)
 
-**T-Tools**：面向游戏开发项目的 AI 工程工作流集，特征为可执行（Executable）、可恢复（Resumable）、可独立验收（Independently Acceptable）——每个阶段有显式入口命令，中断后可从检查点继续，交付由独立的只读验收收口。工作流保留阶段编排（Stage Orchestration）、决策连续性（Decision Continuity）、质量门禁（Quality Gate）与状态恢复（State Recovery）；`templates/project-profiles/web-game/` 提供 Phaser 4 浏览器游戏前端基线与数值设计（Numerical Design）方法论；Game Demo 以端到端测试承载试玩测试（Playtest）。素材规范见[像素素材指南](guides/game/pixel-art-assets.md)与[音频指南](guides/game/audio-assets.md)。T-Tools 通过 `~/.agents/skills/` 下的薄路由入口（Thin Dispatcher）接入 Claude Code、Codex、ZCode 等工具。
+**T-Tools**：面向游戏开发项目的 AI 工程工作流集，特征为可执行（Executable）、可恢复（Resumable）、可独立验收（Independently Acceptable）——每个阶段有显式入口命令，中断后可从检查点继续，交付由独立的只读验收收口。工作流保留阶段编排（Stage Orchestration）、决策连续性（Decision Continuity）、质量门禁（Quality Gate）与状态恢复（State Recovery）；`templates/project-profiles/web-game/` 提供 Phaser 4 浏览器游戏前端基线与玩法设计、数值设计与玩家试玩方法。Game Demo 自动验证用户故事，玩家试玩（Playtesting）用于检验体验假设。素材规范见[像素素材指南](guides/game/pixel-art-assets.md)与[音频指南](guides/game/audio-assets.md)。T-Tools 通过 `~/.agents/skills/` 下的薄路由入口（Thin Dispatcher）接入 Claude Code、Codex、ZCode 等工具。
 
 ```text
 立项决策 -> PRD / 技术可行性调研 -> 技术设计 -> 实现 / 测试 -> 独立验收 -> 发布
@@ -16,7 +16,7 @@
 - **断点恢复（Resumable Execution）**：任一阶段中断后重跑同一命令，从已持久化的检查点继续，不依赖会话记忆。
 - **独立验收（Independent Acceptance）**：验收由只读子代理按[验收契约](protocols/acceptance-contract.md)执行；必要门禁必须通过，未解决的 P0/P1 阻断交付。
 - **人机协同（Human-in-the-Loop）**：产品取舍由人确认；`t-prd` 在写入前主动澄清缺少确认依据的选择。AI 负责执行、测试与取证。
-- **试玩验收（Playtest Acceptance）**：Game Demo 为用户故事提供专用的演示与验收入口。
+- **分项验证（Verification）**：规则测试验证计算与状态变化，模拟检验给定策略下的平衡目标，真人试玩提供体验证据。
 
 ## 快速上手
 
@@ -43,6 +43,8 @@
 
 ## Game Demo
 
+通用工作流与独立导出的 `web-game` 模板统一使用 `--game-demo` 初始化，交付阶段为 `game-demo`。
+
 ```text
 /t-tool t-init --game-demo
 /t-tool t-super-run sample-feature --phase game-demo
@@ -52,7 +54,7 @@
 /t-tool t-game-demo-accept <role>
 ```
 
-**Game Demo（试玩测试，Playtest）**：以 Playwright 端到端测试（E2E）验证用户故事。`t-init --game-demo` 只建立独立的 Playwright 与日志通路；冒烟测试（Smoke Test）通过不代表真实故事已验收。URL、身份、测试隔离（Test Isolation）与清理（Teardown）由项目定义。自动环境管理依赖项目本地的环境钩子（Environment Hooks）`scripts/demo-start.py`、`demo-health.py`、`demo-stop.py`（退出码 0 为成功）；由测试夹具（Test Fixture）或外部管理环境时，runner 使用 `--no-auto-env`，不存在源仓库应用环境回退。细则见 [Game Demo 指南](guides/game-demo/e2e-testing.md)与[修复契约](protocols/demo-run-repair-contract.md)。
+**Game Demo（自动化集成与端到端测试）**：通过项目适配器验证用户故事，浏览器游戏使用 Playwright。`t-init --game-demo` 只建立独立的 Playwright 与日志通路；冒烟测试（Smoke Test）通过不代表真实故事已验收。URL、身份、测试隔离（Test Isolation）与清理（Teardown）由项目定义。自动环境管理依赖项目本地的环境钩子（Environment Hooks）`scripts/demo-start.py`、`demo-health.py`、`demo-stop.py`（退出码 0 为成功）；由测试夹具（Test Fixture）或外部管理环境时，runner 使用 `--no-auto-env`，不存在源仓库应用环境回退。细则见 [Game Demo 指南](guides/game-demo/e2e-testing.md)与[修复契约](protocols/demo-run-repair-contract.md)。
 
 ## 质量链与辅助入口
 
@@ -81,6 +83,7 @@
 ```bash
 python scripts/export-template.py list
 python scripts/export-template.py export web-game --output /path/to/export-dir
+T_TOOLS_ROOT=/path/to/export-dir claude --plugin-dir /path/to/export-dir
 ```
 
 在真实项目中验证有效的改进，经人工确认后整理进模板 `files/`（独立修订，Independent Revision），用 `template-drift.py` 复核与基线提交的差异。

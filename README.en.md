@@ -2,7 +2,7 @@
 
 [中文](README.md)
 
-**T-Tools**: an AI engineering workflow suite for game development projects, characterized as executable, resumable, and independently acceptable — every stage has an explicit entry command, an interrupted run continues from its checkpoint, and every delivery is closed by an independent read-only acceptance. The suite retains stage orchestration, decision continuity, quality gates, and state recovery; `templates/project-profiles/web-game/` supplies the Phaser 4 browser game frontend baseline and a numerical design methodology; Game Demo carries playtests as end-to-end tests. Asset practices live in the [pixel-art asset guide](guides/game/pixel-art-assets.md) and the [audio guide](guides/game/audio-assets.md). T-Tools plugs into Claude Code, Codex, ZCode, and other tools through a thin dispatcher skill in `~/.agents/skills/`.
+**T-Tools**: an AI engineering workflow suite for game development projects, characterized as executable, resumable, and independently acceptable — every stage has an explicit entry command, an interrupted run continues from its checkpoint, and every delivery is closed by an independent read-only acceptance. The suite retains stage orchestration, decision continuity, quality gates, and state recovery; `templates/project-profiles/web-game/` supplies the Phaser 4 browser game frontend baseline and guidance on gameplay design, game math and playtesting. Game Demo automates user story checks. Human playtesting evaluates experience hypotheses. Asset practices live in the [pixel-art asset guide](guides/game/pixel-art-assets.md) and the [audio guide](guides/game/audio-assets.md). T-Tools plugs into Claude Code, Codex, ZCode, and other tools through a thin dispatcher skill in `~/.agents/skills/`.
 
 ```text
 Decision -> PRD / Tech Research -> Design -> Implementation / Testing -> Independent Acceptance -> Publish
@@ -16,7 +16,7 @@ Read the [structure overview](human/structure.en.md) and the [requirement briefi
 - **Resumable execution.** Interrupt any stage, rerun the same command, and it continues from the persisted checkpoint — no reliance on session memory.
 - **Independent acceptance.** Acceptance runs read-only subagents under the [acceptance contract](protocols/acceptance-contract.md); required gates must pass, and unresolved P0/P1 findings block delivery.
 - **Human-in-the-loop.** Product trade-offs are confirmed by humans — `t-prd` proactively clarifies choices lacking confirmation evidence before writing. AI handles execution, testing, and evidence.
-- **Playtest acceptance.** Game Demo provides a dedicated demo and acceptance entry for user stories.
+- **Verification.** Logic tests check calculations and state changes. Simulations evaluate balance under specified strategies. Human playtests provide evidence of player experience.
 
 ## Quick Start
 
@@ -43,6 +43,8 @@ Use `t-tech-research` (technical feasibility study) first when feasibility, depe
 
 ## Game Demo
 
+Both the general workflow and the standalone `web-game` template use `--game-demo` for initialization and `game-demo` for the delivery phase.
+
 ```text
 /t-tool t-init --game-demo
 /t-tool t-super-run sample-feature --phase game-demo
@@ -52,7 +54,7 @@ Use `t-tech-research` (technical feasibility study) first when feasibility, depe
 /t-tool t-game-demo-accept <role>
 ```
 
-**Game Demo (playtest)**: user stories are verified through Playwright end-to-end (E2E) tests. `t-init --game-demo` only establishes an isolated Playwright and logging channel; a passing smoke test does not accept real stories. The project defines URLs, identities, test isolation, and teardown. Automatic environment management relies on project-local environment hooks `scripts/demo-start.py`, `demo-health.py`, and `demo-stop.py` (exit code 0 means success); with test fixtures or externally managed environments, the runner uses `--no-auto-env`, and there is no fallback to a source-repo application environment. See the [Game Demo guide](guides/game-demo/e2e-testing.md) and the [repair contract](protocols/demo-run-repair-contract.md).
+**Game Demo (automated integration and end-to-end testing)** verifies user stories through a project adapter. Browser games use Playwright. `t-init --game-demo` only establishes an isolated Playwright and logging channel; a passing smoke test does not accept real stories. The project defines URLs, identities, test isolation, and teardown. Automatic environment management relies on project-local environment hooks `scripts/demo-start.py`, `demo-health.py`, and `demo-stop.py` (exit code 0 means success); with test fixtures or externally managed environments, the runner uses `--no-auto-env`, and there is no fallback to a source-repo application environment. See the [Game Demo guide](guides/game-demo/e2e-testing.md) and the [repair contract](protocols/demo-run-repair-contract.md).
 
 ## Quality chain and supporting commands
 
@@ -81,6 +83,7 @@ Close changes with `t-review --fix -> t-simplify -> t-push`; repairs that invali
 ```bash
 python scripts/export-template.py list
 python scripts/export-template.py export web-game --output /path/to/export-dir
+T_TOOLS_ROOT=/path/to/export-dir claude --plugin-dir /path/to/export-dir
 ```
 
 Fold improvements proven in real projects into the template `files/` (independent revisions, confirmed by humans) and recheck them against the pinned commit with `template-drift.py`.

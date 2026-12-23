@@ -8,4 +8,4 @@
 
 ## 条目
 
-- [numerical-design.md](numerical-design.md) — 数值设计理论工具箱（排队论 · 韦伯定律 · 心流锯齿 · 蒙特卡洛闭环）。做数值、经济、成长曲线、付费与留存结构设计前读取。
+- [numerical-design.md](numerical-design.md) — 设计经济、成长、难度或付费机制时，选择模型、检查临界点并验证策略假设。

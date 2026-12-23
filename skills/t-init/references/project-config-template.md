@@ -21,7 +21,7 @@
 | 仅游戏客户端（单机 / 无独立服务端） | `["client"]` |
 | 独立游戏服务端 + 游戏客户端 | `["client", "server"]`（或按实际联调顺序 `["server", "client"]`） |
 | 单体内核、CLI、仿真工具或编辑器工具 | `["implementation"]`（或 `["tools"]`） |
-| 存在 `demo/` 集成测试/试玩目录，或本次带 `--game-demo` | 在末尾追加 `"demo"` |
+| 存在 `demo/` 自动化集成与端到端测试目录，或本次带 `--game-demo` | 在末尾追加 `"game-demo"` |
 
 若项目包含多个子目录/工作区（例如 `server/` 仅为占位尚未实施）但无法确定哪些应拆分为独立交付阶段、或阶段顺序存在歧义，使用 `AskUserQuestion` 向用户确认后再写入，不得静默猜写。
 
@@ -35,7 +35,7 @@
 | --- | --- | --- |
 | `core` | 恒选 | `source:guides/core/quality.md`（开发、测试与验收前读质量基线）、`source:guides/core/environment-and-testing-guide.md`（环境分层与测试策略确认前）；若项目存在 `.agents/skills/` 或 `.claude/skills/`，补充 `source:guides/core/skill-authoring.md`（新增或修改项目 skill 前） |
 | `product` | 存在 `docs/prd/`、`docs/user-stories/` 或 `.ai/prd/` | `source:guides/product/prd.md`（写 PRD 前）、`source:guides/product/user-story.md`（写用户故事前）、`source:guides/product/prd-governance.md`（需求转正或治理前） |
-| `game-demo` | 存在 `demo/`、游戏集成测试/试玩配置，或本次带 `--game-demo` | `source:guides/game-demo/e2e-testing.md`（Game Demo 测试框架与运行前）、`source:guides/game-demo/authoring.md`（编写 Demo 集成测试/试玩故事前）、`source:guides/game-demo/quality.md`（Demo 验收前）、`source:guides/game-demo/maintenance.md`（维护已有 Demo 前）、`source:guides/game-demo/demo-debugging.md`（Demo 失败排查前） |
+| `game-demo` | 存在 `demo/`、游戏自动化集成与端到端测试配置，或本次带 `--game-demo` | `source:guides/game-demo/e2e-testing.md`（Game Demo 测试框架与运行前）、`source:guides/game-demo/authoring.md`（编写 Demo 故事测试前）、`source:guides/game-demo/quality.md`（Demo 验收前）、`source:guides/game-demo/maintenance.md`（维护已有 Demo 前）、`source:guides/game-demo/demo-debugging.md`（Demo 失败排查前） |
 
 ### Protocols 映射（写入 `.agents/t-tools.json` 的 `protocols`）
 
@@ -64,6 +64,6 @@
 - **新建**：写入 `.agents/t-tools.json`，带空 `custom` 骨架（`{"guides": {"overrides": {}, "append": {}}, "protocols": {"append": {}}}`）便于团队后续按需定制。
 - **重跑合并**：
   1. 先读取现有 `.agents/t-tools.json`；若非合法 JSON、根节点非对象或 `$schema_version` 不为 `1`，停止写入并报告冲突，不覆盖。
-  2. 仅更新 `domains`、`guides` 与 `protocols`；**完整保留**现有 `custom` 节与已确认的 `supported_phases`（若现有配置缺少 `supported_phases` 则按上节推断并确认后补写；若本次带 `--game-demo` 且未包含 `demo` 则在末尾增补；若项目交付面已明显变化则先向用户确认再更新，不静默覆盖）。
+  2. 仅更新 `domains`、`guides` 与 `protocols`；**完整保留**现有 `custom` 节与已确认的 `supported_phases`（若现有配置缺少 `supported_phases` 则按上节推断并确认后补写；若本次带 `--game-demo` 且未包含 `game-demo` 则在末尾增补；若项目交付面已明显变化则先向用户确认再更新，不静默覆盖）。
   3. 对 `.agents/t-tools-source.json` 仅更新 `root` 与 `revision`，原样保留其他工具写入的外源键。
 - **校验门禁**：写入后运行 `uv run ${T_TOOLS_ROOT}/scripts/resolve-project-config.py --project . --check`，要求返回 `status: "ok"` 且退出码为 `0`。

@@ -1,13 +1,13 @@
 ---
 name: t-game-demo-accept
-description: Independently accept Web page demo E2E files (playtests) in read-only mode against user stories and full-file execution evidence, then summarize batch reports. Use after demo development or batch runs; fixing failures belongs to t-game-demo-run, not this skill.
+description: Independently accept Web page demo E2E files in read-only mode against user stories and full-file execution evidence, then summarize batch reports. Use after demo development or batch runs; fixing failures belongs to t-game-demo-run, not this skill.
 argument-hint: "[测试文件路径|角色名|all]"
 allowed-tools: [Read, Glob, Grep, Bash, Write, Agent]
 ---
 
 # Game Demo 只读验收（Read-only Acceptance）
 
-**只读验收（Read-only Acceptance）**：验收者不修改实现，只基于证据给出裁决。验收对象是 Demo 测试，即端到端测试（End-to-End Test，E2E，沿真实用户路径验证整个系统的测试）承载的试玩测试（Playtest，以玩家视角验证游戏可玩性与体验的测试）。
+**只读验收（Read-only Acceptance）**：验收者不修改实现，只基于证据给出裁决。验收对象是 Demo 测试，即端到端测试（End-to-End Test，E2E，沿真实用户路径验证整个系统的测试）。
 
 ## 范围与目标
 

@@ -4,6 +4,10 @@ This guide explains how to plug the game-development t-tools workflow suite into
 
 Every tool discovers and loads skills from the unified `~/.agents/skills/` directory (a convention of the [open agent skills ecosystem](https://github.com/vercel-labs/skills)). t-tools is not distributed through a plugin marketplace: the integration is a **thin dispatcher skill** under `~/.agents/skills/` that routes `/t-tool <skill-name>` to this repo's `skills/<skill-name>/SKILL.md` after `git clone`.
 
+Both the general workflow and the standalone `web-game` template use `--game-demo` for initialization and `game-demo` for the delivery phase.
+
+Game Demo runs automated tests through a project adapter. For player experience criteria, collect human playtest feedback separately and record the build and basis for the assessment.
+
 ## Design Rationale
 
 - **Single source of truth**: the repo's skills, agents, protocols, and guides are maintained in one place and updated via `git pull`. The `~/.agents/skills/t-tool/` dispatcher is just an entry point and rarely changes.

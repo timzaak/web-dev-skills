@@ -1,10 +1,11 @@
-"""Resolve and verify the t-tools source worktree used as the single source of truth."""
+"""Resolve and verify the t-tools runtime used as the single source of truth."""
 
 from __future__ import annotations
 
 import argparse
 import json
 import os
+import re
 import subprocess
 from pathlib import Path
 
@@ -57,6 +58,25 @@ def main(argv: list[str] | None = None) -> int:
                         help="explicit candidate paths checked before the environment and the working directory")
     args = parser.parse_args(argv)
     candidates = [(f"argument:{path}", path) for path in args.candidates]
+    # Explicit paths (including t-skill's ".") always require a Git worktree.
+    runtime = Path(__file__).resolve().parents[1]
+    marker = runtime / ".t-tools-template.json"
+    if not candidates and marker.is_file():
+        try:
+            origin = json.loads(marker.read_text(encoding="utf-8"))
+            revision = origin["upstream_revision"]
+            if not re.fullmatch(r"[0-9a-f]{40}", revision):
+                raise ValueError("invalid upstream_revision")
+            if not os.getenv("T_TOOLS_ROOT") or Path(os.environ["T_TOOLS_ROOT"]).resolve() != runtime:
+                raise ValueError("set T_TOOLS_ROOT to the loaded template directory")
+            if not (runtime / "skills/t-init/SKILL.md").is_file():
+                raise ValueError("missing skills/t-init/SKILL.md")
+        except (OSError, KeyError, TypeError, ValueError) as exc:
+            print(json.dumps({"status": "error", "reason": f"invalid template runtime: {exc}"}))
+            return 1
+        print(json.dumps({"status": "ok", "root": str(runtime), "revision": revision,
+                          "source": "template", "dirty": None}))
+        return 0
     if not candidates:
         for variable in ("T_TOOLS_ROOT",):
             value = os.environ.get(variable)

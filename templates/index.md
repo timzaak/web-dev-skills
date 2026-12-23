@@ -25,10 +25,10 @@ python scripts/export-template.py export web-game --output <仓库外的新目�
 
 ## 加载（Loading）
 
-在目标项目中选择导出的插件：
+在目标项目中将 `T_TOOLS_ROOT` 和插件路径指向同一导出目录。共享运行时通过该环境变量读取导出物，领域文件使用 `${CLAUDE_PLUGIN_ROOT}`。
 
 ```bash
-claude --plugin-dir <导出目录>
+T_TOOLS_ROOT=/path/to/export-dir claude --plugin-dir /path/to/export-dir
 ```
 
 这些运行时仍使用 t-tools 名称；同一会话只选择通用插件或一份导出模板。模板保留基线版本的命令 / phase / state 行为，不能与当前主分支的 implementation 状态混用。需要通用主链路时，将已选实践整理到目标项目文档并使用通用角色。

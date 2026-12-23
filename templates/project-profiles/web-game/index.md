@@ -1,10 +1,10 @@
 # Phaser 浏览器游戏前端模板
 
-**领域模板（Domain Template）**：把 **Phaser 4 + Vite + TypeScript** 浏览器游戏前端接到当前通用运行时上，在通用工作流之外补充游戏项目的工程基线（Engineering Baseline：引擎版本、目录、场景分层、资源加载）、游戏需求的 PRD 写法、可测试的游戏设计约束（Testable Design Constraints）、游戏测试与 Demo 写法、分档验收门禁（Tiered Acceptance Gates）、数值设计方法论（Numerical Design Methodology）专目录，以及 `t-init` 映射表中的 `game` 域。不含玩法创意、手感与关卡布局等一次性设计决策，不新增 agent、skill 或 phase；引擎 API 以项目锁定版本的官方文档为准。
+**领域模板（Domain Template）**：把 **Phaser 4 + Vite + TypeScript** 浏览器游戏前端接到当前通用运行时上，在通用工作流之外补充游戏项目的工程基线（Engineering Baseline：引擎版本、目录、场景分层、资源加载）、游戏需求的 PRD 写法、可测试的游戏设计约束（Testable Design Constraints）、游戏测试与 Demo 写法、分档验收门禁（Tiered Acceptance Gates）、数值设计与游戏平衡（Game Math Design and Game Balance）专目录，以及 `t-init` 映射表中的 `game` 域。不含玩法创意、手感与关卡布局等一次性设计决策，不新增 agent、skill 或 phase；引擎 API 以项目锁定版本的官方文档为准。
 
-**基线（Baseline）**：来源分支为 `main`；固定提交记录在 [template.json](template.json) 的 `upstream_revision`（最近一次为游戏专用化转向完成后的运行时：含 game-demo 主干修复、Phaser 4 重构与 methodology 目录）。导出结果是该提交的通用运行时加上 `files/` 叠加层，因此与当前主分支的 `implementation`、`game-demo` 阶段和状态契约同源。来源文件清单见 [template.json](template.json)，原始内容在 `files/`。
+**基线（Baseline）**：导出物由 [template.json](template.json) 固定提交的运行时与 `files/` 领域文件组成。使用 `--game-demo` 初始化，按 `game-demo` 阶段调度 `game-demo-*` 角色。
 
-从仓库根目录运行 `python scripts/export-template.py export web-game --output <仓库外的新目录>`；可先加 `--dry-run`。随后在游戏项目中使用 `claude --plugin-dir <导出目录>` 并调用 `/t-tools:t-init`；项目存在 `phaser` 依赖或用户说明为游戏项目时，`t-init` 写入 `game` 域。完整拉取、运行、兼容边界和重复执行规则见[模板入口](/templates/index.md)。
+从仓库根目录运行 `python scripts/export-template.py export web-game --output <仓库外的新目录>`；可先加 `--dry-run`。随后在游戏项目中使用 `T_TOOLS_ROOT=/path/to/export-dir claude --plugin-dir /path/to/export-dir` 并调用 `/t-tools:t-init`；项目存在 `phaser` 依赖或用户说明为游戏项目时，`t-init` 写入 `game` 域。完整拉取、运行、兼容边界和重复执行规则见[模板入口](/templates/index.md)。
 
 ## 工程基线（Engineering Baseline）
 
@@ -52,7 +52,7 @@
 ### 设计方法论（guides/game/methodology/）
 
 - [guides/game/methodology/index.md](files/guides/game/methodology/index.md)
-- [guides/game/methodology/numerical-design.md](files/guides/game/methodology/numerical-design.md) — 数值设计理论工具箱：排队论（Queuing Theory）· 韦伯定律（Weber–Fechner Law）· 心流锯齿（Flow-channel Pacing）· 蒙特卡洛闭环（Monte Carlo Loop）
+- [guides/game/methodology/numerical-design.md](files/guides/game/methodology/numerical-design.md) — 数值模型、策略平衡、感知与节奏、模拟与回归
 
 ### protocols
 

@@ -149,7 +149,9 @@
 | 术语 | 解释 | 对应 |
 | --- | --- | --- |
 | 端到端测试（End-to-End Test，E2E） | 沿真实用户路径验证整个系统的测试。 | `demo/e2e` |
-| 试玩测试（Playtest） | 以玩家视角验证游戏可玩性与体验的测试。 | Game Demo |
+| Game Demo | 通过项目适配器执行的自动化集成与端到端测试，验证用户故事中的可观察行为。 | `t-game-demo-run` |
+| 玩家试玩（Playtesting） | 观察真人玩家的操作并收集反馈，检验设计意图与实际体验是否一致。 | 模板 testing 指南 |
+| 自动化试玩（Automated Playtesting） | 用程序模拟玩家策略，探索可达状态或比较策略结果。 | 模板数值指南 |
 | 测试夹具（Test Fixture） | 测试前固定搭建的状态、数据与环境。 | fixture |
 | 数据播种（Data Seeding） | 预置测试所需的业务数据。 | Demo seed |
 | 测试隔离（Test Isolation） | 测试之间不依赖彼此的状态与执行顺序。 | 文件间数据隔离 |
@@ -190,9 +192,15 @@
 | 术语 | 解释 | 对应 |
 | --- | --- | --- |
 | 游戏设计文档（Game Design Document，GDD） | 描述玩法、系统、内容与美术方向的文档。 | 模板 design 指南 |
-| 数值设计（Numerical Design / Game Balance） | 调整数值曲线使难度、进度与选择保持平衡。 | `numerical-design` |
-| 核心循环（Core Loop） | 玩家反复执行的基本玩法闭环。 | 模板 design 指南 |
-| 游戏手感（Game Feel） | 操作反馈的即时性与表现力。 | 模板 design 指南 |
+| 设计意图（Design Intent） | 机制要促成的玩家行为或体验。 | 模板 PRD 指南 |
+| 玩法假设（Gameplay Hypothesis） | 对特定情境中机制如何影响玩家行为与体验的可检验预期。 | 模板 PRD 指南 |
+| 核心玩法循环（Core Gameplay Loop） | 玩家反复执行的动作、结果反馈与下一次决策构成的循环。 | 模板 PRD 指南 |
+| 数值设计（Game Math Design） | 设计属性、公式、概率、资源流与成长模型。 | `numerical-design` |
+| 游戏平衡（Game Balance） | 机制、策略、资源与挑战之间符合设计目标的关系。 | `numerical-design` |
+| 平衡性调整（Game Balancing） | 为达到平衡目标调整规则、内容或参数。 | `numerical-design` |
+| 参数调优（Parameter Tuning） | 在既定模型下调整参数以达到目标。 | `numerical-design` |
+| 数值临界点（Breakpoint） | 参数变化导致离散玩法结果改变的阈值。 | `numerical-design` |
+| 游戏手感（Game Feel） | 输入响应、运动规律与视听反馈共同形成的操控体验。 | 模板 testing 指南 |
 | 像素密度（Texel-to-Pixel Ratio） | 纹素与屏幕像素的映射比例，需全项目统一。 | `pixel-art-assets` |
 | 受限色板（Limited Palette） | 限定数量的调色板，按关卡或群系划分。 | `pixel-art-assets` |
 | 色相偏移（Hue Shifting） | 明暗变化时同时偏移色相而非只改明度。 | `pixel-art-assets` |

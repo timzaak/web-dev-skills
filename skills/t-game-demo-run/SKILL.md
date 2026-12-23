@@ -1,6 +1,6 @@
 ---
 name: t-game-demo-run
-description: Run a single demo E2E playtest file; on failure run the diagnose-fix loop (diagnose, dispatch fixes to agents, re-verify) until the full file passes or the retry budget is exhausted. Use for one file; use t-game-demo-run-all for batches.
+description: Run a single demo E2E test file; on failure run the diagnose-fix loop (diagnose, dispatch fixes to agents, re-verify) until the full file passes or the retry budget is exhausted. Use for one file; use t-game-demo-run-all for batches.
 argument-hint: "[测试文件路径]"
 allowed-tools:
   - Read
@@ -17,7 +17,7 @@ allowed-tools:
 
 # 单文件 Demo 测试运行与诊断—修复循环（Diagnose–Fix Loop）
 
-本入口运行单个 Demo 测试文件并修复失败。Demo 测试即端到端测试（End-to-End Test，E2E，沿真实用户路径验证整个系统的测试）承载的试玩测试（Playtest，以玩家视角验证游戏可玩性与体验的测试）。
+本入口运行单个 Demo 测试文件并修复失败。Demo 测试即端到端测试（End-to-End Test，E2E，沿真实用户路径验证整个系统的测试）。
 
 运行时边界统一参考：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`
 单文件运行与诊断—修复循环（整文件 → 拆用例 → 诊断 → 分发修复 → 补充验证 → 全文件终验，含环境重建、run ID 和结果字段规则）统一参考：`${T_TOOLS_ROOT}/protocols/demo-run-repair-contract.md`

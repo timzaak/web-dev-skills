@@ -4,6 +4,10 @@
 
 所有工具都从统一的 skill 目录 `~/.agents/skills/` 发现并加载 skill（这是 [open agent skills 生态](https://github.com/vercel-labs/skills) 的约定）。t-tools 不通过插件市场分发：接入方式是在 `~/.agents/skills/` 下放一个**薄路由入口（Thin Dispatcher Skill）**，把 `/t-tool <skill-name>` 路由到本仓库 `git clone` 后的 `skills/<skill-name>/SKILL.md`。
 
+通用工作流与独立导出的 `web-game` 模板统一使用 `--game-demo` 初始化，交付阶段为 `game-demo`。
+
+Game Demo 通过项目适配器执行自动化测试。涉及玩家体验的验收目标时，另行收集真人试玩反馈，保留构建版本与判断依据。
+
 ## 设计原理（Design Rationale）
 
 - **单一事实源（Single Source of Truth）**：本仓库的 skill、agent、protocol、guide 只维护一份，通过 `git pull` 更新；`~/.agents/skills/t-tool/` 只是入口，几乎不需要改。

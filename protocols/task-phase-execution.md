@@ -6,7 +6,7 @@
 
 **交付阶段（Delivery Phase）**：按交付面划分的工作流阶段。`supported_phases` 按目标项目实际情况确定，不同项目拥有不同的交付阶段集合，不提供默认阶段集：
 
-- 必须从目标项目 `.agents/t-tools.json` 的 `supported_phases` 字段读取（契约见 `${T_TOOLS_ROOT}/protocols/project-routing-contract.md`，由 `t-init` 按项目结构写入或由团队按需维护），数组顺序即该项目的默认阶段顺序。例如：纯单机客户端可为 `["client"]`，含集成测试/试玩验收可为 `["client", "demo"]`，客户端/服务端分离项目可按实际交付面声明（如 `["client", "server", "demo"]`、`["server", "client", "demo"]` 等）。
+- 必须从目标项目 `.agents/t-tools.json` 的 `supported_phases` 字段读取（契约见 `${T_TOOLS_ROOT}/protocols/project-routing-contract.md`，由 `t-init` 按项目结构写入或由团队按需维护），数组顺序即该项目的默认阶段顺序。例如：纯单机客户端可为 `["client"]`，含自动化集成与端到端测试验收可为 `["client", "game-demo"]`，客户端/服务端分离项目可按实际交付面声明（如 `["client", "server", "game-demo"]`、`["server", "client", "game-demo"]` 等）。
 - 当目标项目不存在 `.agents/t-tools.json` 或未声明 `supported_phases` 时，必须停止，提示先运行 `t-init` 或在 `.agents/t-tools.json` 中声明 `supported_phases` 后再执行。
 - 阶段分类：`game-demo` 及以 `-demo` 结尾的阶段为 Demo 阶段，其余均为实现阶段。
 
@@ -38,7 +38,7 @@
 
 | phase 类别 | dev | test（按需） | accept |
 | --- | --- | --- | --- |
-| 实现阶段（项目 `supported_phases` 中除 `demo` 阶段外的全部阶段，如 `client`、`server`、`implementation` 及项目自定义实现阶段） | project-dev | project-test | project-accept |
+| 实现阶段（项目 `supported_phases` 中除所有 Demo 阶段外的全部阶段，如 `client`、`server`、`implementation` 及项目自定义实现阶段） | project-dev | project-test | project-accept |
 | `game-demo` | game-demo-dev | 不适用 | game-demo-accept |
 | 其他自定义 Demo 阶段（`*-demo`） | Web/Playwright Demo 用 `game-demo-dev`，其余用 `project-dev` | 不适用 | Web/Playwright Demo 用 `game-demo-accept`，其余用 `project-accept` |
 
