@@ -11,50 +11,34 @@ allowed-tools:
   - Bash
 ---
 
-# PRD 草稿与 User Story Quality Check
+# PRD 草稿与 User Story 质量检查
 
-运行时边界：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`（判断产物写入位置或脚本入口与插件默认冲突时读）
-需求来源边界：`${T_TOOLS_ROOT}/protocols/requirement-source-contract.md`（区分草稿与已发布需求来源或处理两者冲突时读）
-决策连续性和用户决策暴露：`${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md`（提问、更新决策账本或处理决策暴露门禁时读）
-评估目标、评分维度、问题分级与报告结构：`${T_TOOLS_ROOT}/protocols/prd-check-rubric.md`（评分或分级前读）
+可选质量门禁：未运行或未通过不阻断 `/t-design`，但报告须明示继续下游的已知风险。
 
-本检查为可选质量检查：未运行或未通过不阻断 `/t-design`，但报告必须明确继续下游的已知风险。
+- 运行时边界：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`（产物位置或脚本入口冲突时读）
+- 需求来源边界：`${T_TOOLS_ROOT}/protocols/requirement-source-contract.md`（草稿与已发布来源界定或冲突时读）
+- 决策连续性与暴露门禁：`${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md`（提问、更新账本或处置决策缺口时读）
+- 评分维度、分级与报告契约（SSOT）：`${T_TOOLS_ROOT}/protocols/prd-check-rubric.md`（评分与分级前必读）
 
 ## 输入范围
 
-- PRD 草稿：`.ai/prd/**/*.md`
-- 决策账本：`.ai/decision-log/<feature>.md`（存在时必须读取）
-- 已发布 PRD 基线：`docs/prd/**/*.md`
-- Draft 用户故事：`.ai/user-stories/**/*.md`
-- 已发布用户故事：`docs/user-stories/**/*.md`
+- PRD 草稿：`.ai/prd/**/*.md`；已发布 PRD 基线：`docs/prd/**/*.md`
+- 决策账本：`.ai/decision-log/<feature>.md`（存在时必读）
+- Draft 用户故事：`.ai/user-stories/**/*.md`；已发布用户故事：`docs/user-stories/**/*.md`
 
 ## 执行流程
 
-### 1. 确定检查范围
-
-- 单功能优先按文件名匹配 `.ai/prd/**/*.md` 草稿；无草稿则检查 `docs/prd/**/*.md` 正式 PRD（发布后质量检查）；都不存在时提示检查功能名称或先运行 `/t-prd [feature]`
-- `--all` 默认检查全部草稿；无草稿时再检查全部正式 PRD
-- 用 `Glob` 发现目标文件并排除特殊文件
-
-### 2. 读取角色定义
-
-读取 `docs/user-stories/_roles.md`，解析角色名称和技术标识，用于校验故事中的角色引用。
-
-### 3. 评分与问题分级
-
-全部按 `${T_TOOLS_ROOT}/protocols/prd-check-rubric.md` 执行：
-
-- 先按 rubric 执行 Decision Closure Gate，核验确认依据与覆盖并运行扫描；有用户裁决缺口时提问、入账，由 `/t-prd [feature]` 更新 PRD 后重新检查，再评分
-- 按 PRD Score / User Story Score 维度表逐项检查，并执行一致性门禁
-- 对 `.ai/user-stories` 与 `docs/user-stories` 分别标注 draft / published 来源
-- draft 与已发布基线的差异分类：补充新场景且不冲突记为 publish 候选；修改已发布语义必须识别差异性质；严重度按 rubric 的 P0/P1 定义
-
-### 4. 输出
-
-- 控制台摘要与详细报告结构按 rubric 的 Output Requirements；报告写入 `.ai/quality/prd-check-[YYYYMMDD-HHMMSS].md`
-- 通过时建议下一步 `/t-design [feature]`；未通过或修复后建议重新运行 `/t-prd-check [feature]`
+1. **解析目标**：
+   - 单功能：按文件名优先匹配 `.ai/prd/**/*.md`；无草稿则回退 `docs/prd/**/*.md`（发布后检查）；均不存在时提示核对名称或先运行 `/t-prd [feature]`。
+   - `--all`：默认检查全部草稿，无草稿时检查全部正式 PRD。用 `Glob` 发现目标并排除特殊文件。
+2. **加载角色定义**：读取 `docs/user-stories/_roles.md`，解析角色名与技术标识用于校验故事角色引用。
+3. **门禁校验与评分**（全量遵循 `${T_TOOLS_ROOT}/protocols/prd-check-rubric.md`）：
+   - 评分前先过 Decision Closure Gate（核验确认依据/覆盖并运行扫描）；存在用户裁决缺口时提问并入账，经 `/t-prd [feature]` 更新 PRD 后重检，达标方可评分。
+   - 逐项计算 `PRD Score`、`User Story Score` 并执行 Consistency Gate。
+   - 明确标注 `.ai/user-stories`（`draft`）与 `docs/user-stories`（`published`）来源；对 draft 相对已发布基线差异分类（不冲突的新增场景记为 publish 候选；修改已发布语义须识别差异性质并按 rubric 判 P0/P1）。
+4. **输出报告**：按 rubric 的 Output Requirements 输出控制台摘要并写入 `.ai/quality/prd-check-[YYYYMMDD-HHMMSS].md`。通过建议 `/t-design [feature]`；未通过或修复后建议重跑 `/t-prd-check [feature]`。
 
 ## 失败处理
 
-- 文件解析错误：记录错误并继续其他文件
-- 报告目录不存在：使用 `Bash` 创建 `.ai/quality/`
+- 单文件解析错误：记录错误并继续检查其余文件。
+- `.ai/quality/` 不存在：通过 `Bash` 创建目录后写入报告。

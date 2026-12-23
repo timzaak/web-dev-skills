@@ -8,19 +8,13 @@ allowed-tools:
   - Glob
 ---
 
-# 教用户使用 t-tools
+# t-tools 使用向导
 
-交互式使用向导：弄清用户想做什么，讲解对应工作流，并给出应执行的入口命令。只讲解和指路，不执行任何 `t-*` 工作流，不读写目标项目文件，也不代替用户做检查或初始化。
+交互式讲解与命令路由；仅讲解和指路，禁执行任何 `t-*` 阶段、禁读写目标项目文件、禁代做检查或初始化。
 
-## 参数
-
-```text
-/t-how [主题或问题]
-```
-
-主题可省略。省略时先展示主链路和常见场景，用 AskUserQuestion 让用户选择（选项来自场景路由表），或自由描述目标。
-
-输出语言跟随用户输入。
+- 命令：`/t-how [主题或问题]`；主题省略时展示主链路与常见场景，用 `AskUserQuestion` 供选（选项取自场景路由表）或接受自由描述。输出语言跟随用户输入。
+- 阶段定义：`${T_TOOLS_ROOT}/protocols/task-phase-execution.md`（讲解 `--phase <phase>` 取值与启用条件时读 Phases 节，仅展示相关阶段）
+- 架构、模板与多工具接入参考：`${T_TOOLS_ROOT}/human/structure.md`、`${T_TOOLS_ROOT}/templates/index.md`、`${T_TOOLS_ROOT}/human/use-in-other-agents.md`
 
 ## 主链路
 
@@ -30,49 +24,37 @@ t-decision -> t-prd / t-tech-research（无固定顺序，进设计前收敛）
 -> t-web-demo-* -> t-prd-publish -> t-push -> t-release
 ```
 
-`t-prd-check`、`t-design-check`、`t-task-check` 是可选质量检查。阶段启用与顺序从 task-phase-execution 协议读取。
+`t-prd-check`、`t-design-check`、`t-task-check` 为可选质量检查；阶段启用与顺序以 `task-phase-execution.md` 为准。
 
 ## 场景路由
 
-按用户目标匹配下表，讲解时给出命令、关键前置条件和下一步。匹配多个场景时全部列出，让用户确认顺序。
-
-讲解 `--phase <phase>` 可选值或启用条件时，读取 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 的 Phases；只展示与用户场景相关的阶段，参数说明不展开完整枚举。
+按目标匹配下表给出命令、关键前置与下一步；多场景命中时全列供用户确认顺序。
 
 | 用户目标 | 入口命令 | 说明 / 下一步 |
 |---|---|---|
-| 从零做一个新功能 | `/t-tool t-decision <feature>` | 立项门禁；按主要未知项进入 PRD 或技术预研 |
-| 技术可行性、依赖、成本不明 | `/t-tool t-tech-research <feature>` | 结论改变产品语义时重跑 `t-prd` |
-| 写 / 更新 PRD 草稿 | `/t-tool t-prd <feature>` | 只写 `.ai/prd` 候选草稿 |
-| 把已验收需求转正 | `/t-tool t-prd-publish <feature>` | 长期事实合并回 `docs/` |
-| 技术设计 | `/t-tool t-design <feature>` | 主文档 + 真实模块设计，契约来源明确 |
-| 实现 + 测试 | `/t-tool t-super-run <feature> --phase <phase>` | 合并任务规划与执行；`--phase` 必填，每次只执行一个 phase |
-| Web Demo / E2E | `/t-tool t-web-demo-run <file>` 或 `/t-tool t-web-demo-run-all` | 之后 `/t-tool t-web-demo-accept <role>` |
-| 提交推送 | `/t-tool t-review`、`/t-tool t-simplify`，再 `/t-tool t-push` | review 只报告，发现缺陷先修复；push 运行项目实际 CI |
-| 扫描依赖 CVE | `/t-tool t-security-deps [<target>]` | 容器化 Trivy 扫描依赖清单并出修复方案报告；只报告不升级，升级后重跑复核 |
-| 发版 | `/t-tool t-release [版本号]` | semver 不带 `v`，git tag 带 `v`；发布完成后起草英文 release notes，先确认再更新 |
-| 在当前项目内创建或更新 skill | `/t-tool t-skill [名称或能力描述]` | 默认落位当前目录 `.agents/skills/`（可显式指定其他目录）；feature 中已规划的 skill 交付物走 `t-super-run` 对应 phase |
-| 给 t-tools 源仓库新增或修改 skill | `/t-tool t-skill [名称或能力描述]` | 在 `t-tools` 源码工作树内执行时自动按源仓库规范写入 `skills/` |
-| 写项目教程 / 文档 | `/t-tool t-doc [名称]` | 不用于 PRD 和技术设计 |
-| 审计上下文 / 结构漂移 | `/t-tool t-dream [feature]` | 只读；报告可含 PRD 治理建议，不执行写入 |
-| 阶段收口一致性 | `/t-tool t-dream [feature] --phase <phase>` | 检查该交付阶段实现或 Demo 与 PRD / 用户故事的一致性；阶段取值见共享阶段执行协议 |
+| 从零做新功能 | `/t-tool t-decision <feature>` | 立项门禁；按主未知项进 PRD 或技术预研 |
+| 技术可行性/依赖/成本不明 | `/t-tool t-tech-research <feature>` | 改变产品语义时回 `t-prd` 更新 |
+| 写/更新 PRD 草稿 | `/t-tool t-prd <feature>` | 仅写 `.ai/prd` 候选草稿 |
+| 已验收需求转正 | `/t-tool t-prd-publish <feature>` | 长期事实合并回 `docs/` |
+| 技术设计 | `/t-tool t-design <feature>` | 主文档 + 真实模块设计，契约源唯一 |
+| 实现 + 测试 | `/t-tool t-super-run <feature> --phase <phase>` | 合并规划与执行；`--phase` 必填，单次一阶段 |
+| Web Demo / E2E | `/t-tool t-web-demo-run <file>` 或 `/t-tool t-web-demo-run-all` | 后续 `/t-tool t-web-demo-accept <role>` |
+| 提交推送 | `/t-tool t-review`、`/t-tool t-simplify` → `/t-tool t-push` | review 只报告，缺陷先修；push 跑项目实际 CI |
+| 扫描依赖 CVE | `/t-tool t-security-deps [<target>]` | 容器化 Trivy 扫描并出修复方案；只报告不升级，升级后复跑 |
+| 发版 | `/t-tool t-release [版本号]` | semver 不带 `v`，git tag 带 `v`；发布后起草英文 release notes，先确认再更新 |
+| 当前项目建/改 skill | `/t-tool t-skill [名称或能力描述]` | 默认落位 `.agents/skills/`（可另指定）；已规划 skill 交付物走 `t-super-run` |
+| t-tools 源仓库建/改 skill | `/t-tool t-skill [名称或能力描述]` | 源码工作树内自动按源规范写 `skills/` |
+| 写项目教程/文档 | `/t-tool t-doc [名称]` | 不用于 PRD 与技术设计 |
+| 审计上下文/结构漂移 | `/t-tool t-dream [feature]` | 只读；报告可含 PRD 治理建议，不执行写入 |
+| 阶段收口一致性 | `/t-tool t-dream [feature] --phase <phase>` | 核对指定阶段实现/Demo 与 PRD/故事一致性 |
 | Figma 还原 | `/t-tool t-figma-assets` → `/t-tool t-figma-impl` | 素材未就绪可先 impl，交付前补 assets 并绑定 |
-| 已有项目工作流接入 | `/t-tool t-init [--web-demo]` | 记录真实运行入口，写入极简项目映射配置（`.agents/t-tools.json` 声明项目 `supported_phases`、映射 guides/protocols 与本地覆写/追加，`.agents/t-tools-source.json` 记录本机源路径，不复制正文、不写入项目级 dispatcher），可选建立 Web Demo |
-| 拉取现成领域角色、实践或工程模板 | `python scripts/export-template.py list`，再显式 export | 读取 `${T_TOOLS_ROOT}/templates/index.md`，区分通用主链路与固定版本的独立领域模板；本向导只讲解 |
-| 把真实项目里验证过的改进回灌到领域模板 | `/t-tool t-harvest <项目路径>...` | 只读采集项目证据，产出候选，经用户确认后写入 `templates/project-profiles/<id>/files` 并导出验证 |
+| 已有项目接入 | `/t-tool t-init [--web-demo]` | 记真实运行入口，写 `.agents/t-tools.json`（声明 `supported_phases`、映射与覆写/追加）与 `.agents/t-tools-source.json`（不复制正文、不写项目级 dispatcher），可选建 Web Demo |
+| 拉取领域角色/工程模板 | `python scripts/export-template.py list` 后显式 export | 读 `templates/index.md` 区分通用主链路与独立领域模板；本向导只讲解 |
+| 项目改进回灌领域模板 | `/t-tool t-harvest <项目路径>...` | 只读采证→提案→用户确认→写 `templates/project-profiles/<id>/files` 并导出验证 |
 
-表外还有 `t-html-show` 等辅助命令：用 Glob 列出 `${T_TOOLS_ROOT}/skills/`，读对应 `SKILL.md` 开头确认职责后再讲解。
+表外辅助命令（如 `t-html-show`）：用 Glob 列出 `${T_TOOLS_ROOT}/skills/`，读对应 `SKILL.md` 开头确认职责后讲解。
 
-## 讲解方式
+## 讲解与失败处理
 
-- 先给最短可用路径（1-3 条命令），再按需展开阶段细节；不要一次性铺开全部工作流。
-- 涉及前置条件时（`docs/`、`.ai/` 目录，context7 MCP，Figma MCP，`--device` 等），随命令一起说明，但不要代替用户检查或创建。
-- 用户想理解整体设计思路（skill、subagent、protocol 如何协同）时，读取 `${T_TOOLS_ROOT}/human/structure.md` 再讲解。
-- 用户需要原生产领域或 Java 后端模板时读取 `${T_TOOLS_ROOT}/templates/index.md`；不把模板中旧命令或 phase 当作当前通用主链路已注册能力。
-- 用户要完整命令示例时，指向仓库 README 的“快速上手”章节。
-- 用户问某个工具里怎么用时，说明所有工具统一以 `/t-tool <skill-name>` 触发，接入方式见 `${T_TOOLS_ROOT}/human/use-in-other-agents.md`。
-
-## 失败处理
-
-- 匹配不到场景：列出场景路由表的目标列让用户选择，或请用户换个说法描述目标。
-- 用户问的命令不存在：用 Glob 列出实际可用的 skill，纠正命令名。
-- 用户要求直接开工：说明本 skill 只负责讲解，给出应执行的命令，由用户显式触发。
+- **讲解策略**：先给最短路径（1–3 条命令），按需展开细节；随命令说明前置条件（`docs/`、`.ai/`、context7/Figma MCP、`--device` 等）但不代查代建。架构协同读 `human/structure.md`；领域/Java 后端模板读 `templates/index.md`（不将模板旧命令/phase 混作通用主链路）；完整示例指向仓库 README「快速上手」；多工具统一以 `/t-tool <skill-name>` 触发，接入见 `human/use-in-other-agents.md`。
+- **匹配失败**：列路由表目标列供选或请用户重述；命令不存在时 Glob 列出实际可用 skill 纠正；用户要求直接开工时重申只讲解并给出待执行命令由其触发。

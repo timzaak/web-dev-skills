@@ -15,64 +15,44 @@ allowed-tools:
 
 # 任务规划质量检查
 
-运行时边界：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`（判断产物写入位置或脚本入口与插件默认冲突时读）
-需求来源边界：`${T_TOOLS_ROOT}/protocols/requirement-source-contract.md`（区分草稿与已发布需求来源或处理两者冲突时读）
-决策连续性和用户决策暴露：`${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md`（提问、更新决策账本或处理决策暴露门禁时读）
-评分、严重度、agent 评审边界、报告结构与硬门禁：`${T_TOOLS_ROOT}/protocols/task-check-rubric.md`（评分或生成分级结论前读）
+评估 `.ai/task/[feature]/` 的 `phase -> slot -> item` 可执行性与一致性，按当前阶段调度专业只读 subagent 并按 rubric 输出 100 分量化结果与 P0/P1/P2 清单。可选检查（非 `/t-run` 强制前置），但运行即严格按 rubric 给出准入风险。
 
-评估任务文档可执行性与一致性，验证 `phase -> slot -> item` 结构，输出 100 分量化结果和 P0/P1/P2 修复清单。必须按当前阶段调度对应 sub agent 做专业校验，再由主流程按 rubric 聚合结论。本检查为可选，不作为 `/t-run` 的硬性前置；但一旦运行，报告必须严格按 rubric 给出准入风险。
+## 共享契约路由
 
-## 使用方式
+- 运行时与需求边界：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`、`${T_TOOLS_ROOT}/protocols/requirement-source-contract.md`
+- 决策连续性：`${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md`
+- 评分、严重度、Schema/Execution 检查、上下文预算、澄清门禁与报告结构（SSOT）：`${T_TOOLS_ROOT}/protocols/task-check-rubric.md`
+- 阶段顺序、角色映射与状态结构：`${T_TOOLS_ROOT}/protocols/task-phase-execution.md`、`${T_TOOLS_ROOT}/protocols/task-state-contract.md`
+- subagent 派发：`${T_TOOLS_ROOT}/protocols/subagent-dispatch.md`
 
-```bash
-/t-task-check [feature] [--phase <phase>]
-```
+## 用法与输入范围
 
-| 参数 | 说明 |
-|---|---|
-| `[feature]` | 功能名（必填） |
-| `--phase <phase>` | 指定阶段检查；未指定时检查 `.state.json` 当前阶段 |
+`/t-task-check [feature] [--phase <phase>]`（`[feature]` 必填；`--phase` 缺省检查 `.state.json` 当前阶段）。
 
-## 输入范围
-
-- 设计文档：`.ai/design/[feature].md`
-- 决策账本：`.ai/decision-log/[feature].md`（存在时必须读取）
-- 需求来源：`.ai/user-stories/**/*.md`、`docs/user-stories/**/*.md`、`.ai/prd/**/*.md`、`docs/prd/**/*.md`、`.ai/tech-research/**/*.md`（按设计文档引用读取）
-- 状态文件：`.ai/task/[feature]/.state.json`
-- 阶段目录：`.ai/task/[feature]/[phase]/` 下的 `index.md`、已规划 slot 的 manifest 和 item 文件；slot 按 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 的 Slot Order 校验
-
-## Schema 校验
-
-`.state.json` 的 schema 要求统一参考 `${T_TOOLS_ROOT}/protocols/task-check-rubric.md` 的 Schema Checks 和 `${T_TOOLS_ROOT}/protocols/task-state-contract.md`。任一项缺失或非法即返回 `TASK_SCHEMA_INVALID`。item 缺少 `Goal/Work/Files/Validation/Handoff` 五章节时返回结构问题并提示重新运行 `/t-task [feature] --phase [phase]`。
+检查输入：`.ai/design/[feature].md`、`.ai/decision-log/[feature].md`（存在必读）、设计引用的需求/预研来源（`.ai/user-stories/**/*.md`、`docs/user-stories/**/*.md`、`.ai/prd/**/*.md`、`docs/prd/**/*.md`、`.ai/tech-research/**/*.md`）、`.ai/task/[feature]/.state.json` 与 `.ai/task/[feature]/[phase]/`（`index.md`、按 `Slot Order` 校验的已规划 slot manifest 与 item）。
 
 ## 执行流程
 
-1. 校验设计文档存在；读取 task-phase-execution 的 Phases 和 `.state.json`，验证 schema、阶段支持值与适用性。若指定 `--phase`，仅检查该阶段（必须存在于 active phases）；否则检查当前阶段。
-2. 读取阶段目录下的 `index.md`、slot manifest，并按 rubric 的 Context Budget Rules 建立轻量 item 表（先状态/索引/manifest 和关键字段抽取，仅在有疑点或需补证时读 item 全文，大型 phase 先用 `Grep` 定位）。
-3. 对当前 phase 全部 Markdown 运行 `python ${T_TOOLS_ROOT}/scripts/check-decision-closure.py <all-phase-markdown-paths>`，并核对 `index.md` 的 Decision Trace 覆盖相关 Active Decision。
-4. 按 rubric 的 Execution Checks 和 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 校验 item 结构、拆分阈值、Slot Item Count Limits、测试集中执行与测试执行闭环。补充严重度规则：
-   - 存在测试资产时核对 Expected Test Manifest 与项目真实定向命令；Web Demo 可用插件 check-test-runner-coverage.py 辅助静态检查。无法解析、漏选或零用例不算通过。没有 test slot 时核对阶段 index 的原因和 dev 验证。
-5. 核对设计文档与任务文档的一致性；纯技术方案任务可只追溯设计文档中的技术预研来源，不得因缺少 PRD/用户故事扣 P0。任务引用 `.ai/user-stories` 时确认其为 draft 候选来源且路径存在；不得要求先发布到 `docs/user-stories` 才能进入 `/t-run`。
-6. 通过 Agent 按 `${T_TOOLS_ROOT}/protocols/subagent-dispatch.md` 调度当前阶段已规划角色做只读专业校验，角色从 task-phase-execution 的 Role Mapping 获取；只传本角色相关的摘要与路径。subagent 上下文按 rubric 的 Context Budget Rules 裁剪：
-   - dev agent 默认只接收 dev item 与直接影响实现的跨 slot 摘要
-   - test agent 默认只接收 test item、相关 dev `Handoff/Files` 摘要和集中定向测试执行闭环约束
-   - accept agent 默认只接收 accept item、顺序中相关 runner/dev `Handoff` 摘要和验收闭环约束
-7. 聚合 agent 结果并按 rubric 复核：同类问题合并，P0/P1 补齐任务文档证据和真源证据；`needs_user_answer` 按 rubric 的 Clarification Gate 处理（先查 Decision Log，未解决时 `AskUserQuestion` 阻塞提问，回答前不得给出可进入 `/t-run` 的结论）。
-8. 按 rubric 生成评分与问题清单，执行报告一致性自检，写入报告 `.ai/quality/task-check-[feature]-[YYYYMMDD-HHMMSS].md`。
-9. 输出下一步建议：通过或风险可接受时进入 `/t-run [feature] --phase [phase]`；修复后可重新运行 `/t-task-check [feature] --phase [phase]`。
+1. **Schema 与阶段校验**：核对设计存在；读 `Phases` 与 `.state.json`，按 `task-check-rubric.md` 的 `Schema Checks` 与 `task-state-contract.md` 校验（任一缺失/非法报 `TASK_SCHEMA_INVALID`），校验 `--phase` 属 `supported_phases` 且在 `active_phases` 内。item 缺 `Goal/Work/Files/Validation/Handoff` 五章报结构问题并提示重跑 `/t-task [feature] --phase [phase]`。
+2. **轻量扫描**：读 `index.md`、manifest，按 rubric `Context Budget Rules` 建轻量 item 表（大型 phase 先 `Grep` 定位，仅疑点/补证时读 item 全文）。
+3. **决策闭合**：运行 `python ${T_TOOLS_ROOT}/scripts/check-decision-closure.py <all-phase-markdown-paths>`，核对 `index.md` 的 Decision Trace 覆盖相关 Active Decision。
+4. **执行与一致性核验**：按 rubric `Execution Checks` 与 `task-phase-execution.md` 检查结构、拆分阈值、上限、测试集中执行与验证闭环（有测试资产核 `Expected Test Manifest` 与真实定向命令，Web Demo 可辅以 `check-test-runner-coverage.py`，无法解析/漏选/零用例不通过；无 test slot 核 `index` 原因与 dev 验证）。纯技术方案可仅追溯技术预研（不因缺 PRD/故事扣 P0）；引用 `.ai/user-stories` 确认草稿路径存在即可，不要求先发布至 `docs/user-stories`。
+5. **专业只读 subagent 校验**：按 `subagent-dispatch.md` 与 `Role Mapping` 派发本阶段已规划角色，按 `Context Budget Rules` 裁剪输入：`dev` 仅收 dev item 与直接影响实现的跨 slot 摘要；`test` 仅收 test item、相关 dev `Handoff/Files` 摘要与集中定向测试约束；`accept` 仅收 accept item、顺序相关 runner/dev `Handoff` 摘要与验收约束。
+6. **聚合、澄清与报告**：按 rubric 合并同类项，补齐 P0/P1 任务与真源双证据；`needs_user_answer` 走 `Clarification Gate`（查账本 -> `AskUserQuestion` 阻塞提问，答前禁放行 `/t-run`）。生成评分与清单并执行报告一致性自检，写 `.ai/quality/task-check-[feature]-[YYYYMMDD-HHMMSS].md`。
+7. **下一步**：通过或风险可接受进入 `/t-run [feature] --phase [phase]`；修复后重跑 `/t-task-check [feature] --phase [phase]`。
 
 ## 错误处理
 
 | 错误码 | 触发条件 | 用户可见提示 | 恢复动作 |
-|---|---|---|---|
-| `DESIGN_DOC_MISSING` | 设计文档不存在 | 未找到设计文档 | 先运行 `/t-design [feature]` |
+| --- | --- | --- | --- |
+| `DESIGN_DOC_MISSING` | 设计文档缺失 | 未找到设计文档 | 先运行 `/t-design [feature]` |
 | `STATE_FILE_MISSING` | 任务目录或 `.state.json` 缺失 | 状态文件不存在 | 运行 `/t-task [feature] --phase implementation` 重建 |
-| `STATE_JSON_INVALID` | `.state.json` 格式错误 | 状态文件解析失败 | 修复 JSON 后重试；或重建任务目录 |
-| `TASK_SCHEMA_INVALID` | 缺少 `phase/phases/tasks/status/manifest/items` 字段 | 任务状态结构不完整 | 运行 `/t-task [feature] --phase [phase]` 重建 |
-| `PHASE_INVALID` | `--phase` 不是 supported phase | 非法阶段 | 按 task-phase-execution 的 Phases 提示可选阶段后重试 |
-| `PHASE_NOT_ACTIVE` | `--phase` 不在当前任务 active phases 中 | 当前项目未启用该阶段 | 使用 `.state.json.phases` 中存在的阶段，或重新运行 `/t-task` 生成该阶段 |
-| `PHASE_DIR_MISSING` | 阶段目录不存在 | 找不到阶段目录 | 运行 `/t-task [feature] --phase [phase]` 生成 |
-| `ITEM_SEQUENCE_INVALID` | manifest 未覆盖全部 item、包含重复 item，或 item 表格无法确定从上到下的执行顺序 | 子任务执行顺序非法 | 修复或重新生成该阶段 |
-| `REPORT_INCONSISTENT` | 报告中的严重度、总分、准入结论或问题数量互相冲突 | 报告自检失败 | 重新聚合证据并重生成报告 |
+| `STATE_JSON_INVALID` | `.state.json` 解析失败 | 状态文件解析失败 | 修复 JSON 重试或重建任务目录 |
+| `TASK_SCHEMA_INVALID` | 缺 `phase/phases/tasks/status/manifest/items` 字段 | 任务状态结构不完整 | 运行 `/t-task [feature] --phase [phase]` 重建 |
+| `PHASE_INVALID` | `--phase` 非 `supported_phases` | 非法阶段 | 按 `Phases` 提示可选阶段后重试 |
+| `PHASE_NOT_ACTIVE` | `--phase` 不在 `active_phases` | 当前项目未启用该阶段 | 选用 `.state.json.phases` 已有阶段或重跑 `/t-task` |
+| `PHASE_DIR_MISSING` | 阶段目录缺失 | 找不到阶段目录 | 运行 `/t-task [feature] --phase [phase]` 生成 |
+| `ITEM_SEQUENCE_INVALID` | manifest 覆盖不全、含重复或顺序不可定 | 子任务执行顺序非法 | 修复或重新生成该阶段 |
+| `REPORT_INCONSISTENT` | 严重度、总分、准入结论或问题数矛盾 | 报告自检失败 | 重新聚合证据并重生成报告 |
 
-信息提示（不阻断）：`PHASE_NOT_CURRENT`（指定阶段非当前阶段时提示后继续）；`PHASE_CHECK_AGENT_SET`（展示本次实际调用的 agent 集合）。
+非阻断信息提示：`PHASE_NOT_CURRENT`（指定阶段非当前阶段，提示后继续）；`PHASE_CHECK_AGENT_SET`（展示实际调用的 agent 集合）。

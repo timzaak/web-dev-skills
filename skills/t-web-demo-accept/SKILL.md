@@ -7,15 +7,7 @@ allowed-tools: [Read, Glob, Grep, Bash, Write, Agent]
 
 # Web Demo 验收
 
-## 范围与目标
-
-按文件路径、目标项目实际角色目录或 `all` 解析 `demo/e2e/**/*.e2e.ts`；留空等同 `all`。批量排除 fixture/helper/template 与 `verification/`，项目的独立运行模式和目录边界以真实 fixture 与任务为准，不按固定生产领域目录推断范围。显式初始化 verification 文件提示使用初始化验证入口，不作为故事验收。没有匹配故事文件时报告无可验收目标，不返回通过。
-
-## 编排
-
-1. 读取 `${T_TOOLS_ROOT}/protocols/acceptance-contract.md`，取得公共输入、报告、结构化输出和批量结论规则。按 `${T_TOOLS_ROOT}/protocols/requirement-source-contract.md` 的 Story Traceability 解析真实故事来源、US ID 与本轮必要场景，不要求先发布草稿。
-2. 按 `${T_TOOLS_ROOT}/protocols/subagent-dispatch.md` 读取并注入 `${T_TOOLS_ROOT}/agents/web-demo-accept.md` 全文，逐文件串行派发独立 accept subagent。传入目标、feature/设计、故事映射、dev/test 原始证据入口、验证责任表和上游待验证场景；只加载当前文件相关上下文。
-3. 由 agent 按领域 guide 核查真实类型检查入口、整文件运行与质量门禁，复用有效证据，仅补缺失/失效验证。入口不另抄命令或清单。
-4. 按公共协议验证返回和报告；拒绝时记录责任与缺口，不修改源码或自动转入修复。中断时先确认旧 agent 已结束，核对已落盘结果再重派，避免重复运行。
-
-批量模式对有效拒绝继续处理后续文件，并按公共协议写汇总报告、合并问题与待承接场景；派发失败或无效返回单独记为验收未完成，批次不能通过。单文件入口返回该 agent 的结构化结论和报告路径，不改写结论。
+- **范围解析**：按文件路径、目标项目实际角色目录或 `all`（留空等同 `all`）解析 `demo/e2e/**/*.e2e.ts`。批量排除 fixture/helper/template 与 `verification/`（独立运行模式与目录边界以项目真实 fixture/任务为准，不按固定领域目录推断）；显式初始化 `verification/` 文件提示走初始化验证入口，不作故事验收；无匹配故事文件报无可验收目标，禁返回通过。
+- **契约与故事追溯**：读 `${T_TOOLS_ROOT}/protocols/acceptance-contract.md` 取公共输入、报告、结构化输出与批量结论规则；按 `${T_TOOLS_ROOT}/protocols/requirement-source-contract.md` 的 `Story Traceability` 解析真实故事来源、US ID 与本轮必要场景（不要求先发布草稿）。
+- **串行派发与只读核查**：按 `${T_TOOLS_ROOT}/protocols/subagent-dispatch.md` 读并注入 `${T_TOOLS_ROOT}/agents/web-demo-accept.md` 全文，逐文件串行派发独立只读 accept subagent，仅传入当前文件相关的目标、feature/设计、故事映射、dev/test 原始证据入口、验证责任表与上游待验证场景。由 agent 按领域 guide 核查真实类型检查入口、整文件运行与门禁，复用有效证据并仅补缺失/失效验证（入口不另抄命令或清单）。
+- **校验、恢复与输出**：按公共协议校验返回与报告；拒绝记责任与缺口，禁改源码或自动修复；中断先确认旧 agent 已结束并核对已落盘结果再重派。批量对有效拒绝继续后续文件并写汇总报告合并问题与待承接场景（派发失败或无效返回记验收未完成，批次不得通过）；单文件原样返回该 agent 的结构化结论与报告路径，禁改写。

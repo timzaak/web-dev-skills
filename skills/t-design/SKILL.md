@@ -17,27 +17,25 @@ allowed-tools:
 
 # 技术设计
 
-将真实需求与项目约束收敛为 `.ai/design/<feature>.md`、必要的模块设计和 `.ai/design/<feature>/.state.json`，不预设语言、框架或交付端。
+基于已确认需求与项目真实约束生成 `.ai/design/<feature>.md`、必要分模块文档与 `.ai/design/<feature>/.state.json`；不预设语言、框架或交付端。
 
 ## 输入与门禁
 
-- feature 为单个目录名，拒绝路径分隔符、`.`、`..`；参数缺失时提示 `/t-design <feature>`。
-- 先读 `${T_TOOLS_ROOT}/protocols/runtime-boundaries.md` 与 `${T_TOOLS_ROOT}/protocols/requirement-source-contract.md`，从索引定位相关 `.ai/prd/`、`docs/prd/`、draft/published 用户故事和技术预研。按 feature 搜索草稿，不能因索引未收录而遗漏；草稿与基线并存必须核对差异及授权关系。
-- 读取 `.ai/decision/<feature>.md`、`.ai/decision-log/<feature>.md`（存在时）；提问与决策闭合遵循 `${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md`，复用已确认决定，不采用 Superseded Decision。
-- 只有不改变业务逻辑、产品规则、用户流程或验收目标的纯技术方案，才可仅依赖 `.ai/tech-research/<feature>.md`；明确记录不涉及业务变动的边界。
-- 影响范围、公共契约、权限、兼容、测试策略或形成项目新约束的工程偏好的缺口未解决时，通过 AskUserQuestion 暴露，回答前不得写成假设后继续。`t-prd-check` 是可选检查。
+- `<feature>` 为单个目录名，拒绝路径分隔符、`.`、`..`；缺失时提示 `/t-design <feature>`。
+- 入口前置读 `${T_TOOLS_ROOT}/protocols/runtime-boundaries.md` 与 `${T_TOOLS_ROOT}/protocols/requirement-source-contract.md`；从索引及按 feature 搜索定位 `.ai/prd/`、`docs/prd/`、draft/published 用户故事与技术预研（禁因索引未收录遗漏草稿），草稿与基线并存须核对差异及授权关系。
+- 存在 `.ai/decision/<feature>.md`、`.ai/decision-log/<feature>.md` 时必读；提问与闭合遵循 `${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md`，复用已确认决定，禁采 `Superseded` 决策。
+- 仅不改变业务逻辑、产品规则、用户流程或验收目标的纯技术方案，可仅以 `.ai/tech-research/<feature>.md` 为需求来源，并明示无业务变动边界。
+- 范围、公共契约、权限、兼容、测试策略或引入项目新约束的工程偏好存在缺口时，经 `AskUserQuestion` 裁决，回答前禁写成假设继续。`t-prd-check` 为可选前置。
 
-## 流程
+## 执行流程
 
-1. 读取目标项目 AGENTS.md、相关代码、配置、项目规范与已有验证入口；只分析当前范围。需要核实第三方库/框架 API、版本兼容性或协议规范时，按需调用 Context7（优先）与 WebSearch 查证，不凭记忆假设。项目事实或需求冲突先解决，不套用预设技术栈。
-2. 按真实责任边界确定模块 ID 与设计路径，在主文档 §4.2 声明；小项目可用 `main` 路径在主文档内设计。跨模块契约在 §4.3 指明唯一来源；生产者先设计，消费者只引用，不复制定义。需要新模块或新目录时给出命名依据。
-3. 写状态前读取 `${T_TOOLS_ROOT}/protocols/design-contract.md` 的 Design State 节；首次写 in_progress。已有文件先检查用户授权，保留用户修改；恢复时重读来源，只重做失效模块，不能覆盖原状态后当新任务执行。
-4. 对独立模块读取 `${T_TOOLS_ROOT}/agents/project-design.md`，按 `${T_TOOLS_ROOT}/protocols/subagent-dispatch.md` 注入角色并调度，传入需求/决策、模块相关事实、契约源、输出路径和 `${T_TOOLS_ROOT}/protocols/design-contract.md`。小项目主会话按同一角色约束完成主文档。partial/failed 或 needs_user_answer 未清空时不进入合并，无法恢复时写 failed。
-5. 使用 `${T_TOOLS_ROOT}/skills/t-design/template.md` 合并主文档，覆盖完整 Decision Trace、需求覆盖矩阵、模块导航、契约摘要、测试与文件影响。模块文件必须有 `## 8. 文件影响范围`，主文档逐行汇总。测试责任按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md`，命令来自项目实际入口。
-6. 对全部实际设计文件运行 `python ${T_TOOLS_ROOT}/scripts/check-decision-closure.py <实际文档路径列表>`，处理命中项；再运行 `python ${T_TOOLS_ROOT}/scripts/check-design.py .ai/design/<feature>.md`。全部通过且适用模块均成功，才写 complete。高风险设计额外用无原会话背景的只读角色检查实现入口、契约源、失败路径与测试证据。
+1. **项目事实调查**：读目标项目 `AGENTS.md`、相关代码/配置/规范与现有验证入口（仅限当前范围）；核实第三方库 API、版本兼容或协议规范时按需调用 Context7（优先）与 WebSearch。事实或需求冲突先解，不套预设技术栈。
+2. **模块与契约划分**：按真实责任边界定模块 ID 与路径并写于主文档 `§4.2`（小项目可用 `main`）；新模块/目录须给命名依据。跨模块契约于 `§4.3` 指定唯一来源，生产者先设计、消费者仅引用不复制。
+3. **状态管理**：读 `${T_TOOLS_ROOT}/protocols/design-contract.md`（Design State 节），首次写 `in_progress`；已有文件先核用户授权并保留修改；恢复时重读来源仅重做失效模块，禁覆盖原状态重开。
+4. **模块设计派发**：独立模块按 `${T_TOOLS_ROOT}/protocols/subagent-dispatch.md` 注入 `${T_TOOLS_ROOT}/agents/project-design.md` 派发（传需求/决策、模块事实、契约源、输出路径与 `design-contract.md`）；小项目主会话按同角色完成。`partial`/`failed` 或 `needs_user_answer` 未清零禁入合并，不可恢复写 `failed`。
+5. **主文档合并**：用 `${T_TOOLS_ROOT}/skills/t-design/template.md` 合并主文档（Decision Trace、覆盖矩阵、模块导航、契约摘要、测试与文件影响）。独立模块必含 `## 8. 文件影响范围`，主文档逐行汇总；测试责任遵循 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md`，命令取自项目真实入口。
+6. **校验与收口**：对全量实际设计文件依次跑 `python ${T_TOOLS_ROOT}/scripts/check-decision-closure.py <实际文档路径列表>`（处置全部命中）与 `python ${T_TOOLS_ROOT}/scripts/check-design.py .ai/design/<feature>.md`；全通过且适用模块均成功方写 `complete`。高风险设计追加无原会话背景的只读复核（实现入口、契约源、失败路径、测试证据）。
 
 ## 输出与恢复
 
-报告文档与状态路径、适用模块、已复用或新增的 DEC/Q、验证结果、剩余风险。推荐复杂设计先做可选 `/t-design-check <feature>`；否则进入 `/t-super-run <feature> --phase <phase>`，phase 从 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 获取。
-
-状态损坏、来源不足、路径不存在或写入失败时停止并报告具体原因；保留中间产物，同一命令恢复。结构校验只证明可消费结构，不能替代实现后的 accept。
+报告文档/状态路径、适用模块、复用/新增 `DEC`/`Q`、验证结果与剩余风险。复杂设计建议先跑可选 `/t-design-check <feature>`，否则进 `/t-super-run <feature> --phase <phase>`（`<phase>` 见 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md`）。遇状态损坏、来源不足、路径缺失或写入失败时停止并报因，保留中间产物供同命令恢复；结构校验不替代实现后 accept。

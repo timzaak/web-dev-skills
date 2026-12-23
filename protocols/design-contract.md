@@ -1,6 +1,6 @@
 # Design Contract
 
-`project-design` 返回：
+`project-design` 结构化返回契约：
 
 ```json
 {
@@ -22,15 +22,11 @@
 }
 ```
 
-success 要求文档落盘、无 needs_user_answer 且 self_check 全通过；partial/failed 不进入合并。failed 增加 task_completion.error。change_scope 语义见 `${T_TOOLS_ROOT}/protocols/agent-task-output-contract.md`。
-
-needs_user_answer 条目与处理规则遵循 `${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md` 的 Agent Decision Gap。
-
-contract_summary / contract_dependencies 每项含 id、source（项目内唯一契约路径与章节）、description。生产者声明契约，消费者引用相同 id 和 source；接口、消息、文件格式等具体结构由项目规范确定，不预设 HTTP。skill 汇总时核对唯一来源与消费一致性；无跨模块契约时两数组为空并写明不适用原因。
+- **准入与状态**：`success` 须同时满足文档落盘、`needs_user_answer` 为空且 `self_check` 全通过；`partial`/`failed` 禁止进入合并；`failed` 补充 `task_completion.error`。`change_scope` 语义遵循 `${T_TOOLS_ROOT}/protocols/agent-task-output-contract.md`。
+- **决策缺口**：`needs_user_answer` 条目结构与处理遵循 `${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md` 的 Agent Decision Gap。
+- **跨模块契约**：`contract_summary`（生产者声明）与 `contract_dependencies`（消费者引用）每项含 `{id, source (项目内唯一契约路径与章节), description}`；消费者须匹配生产者 `id`/`source`。具体结构依项目规范确定（不预设 HTTP）。skill 汇总时校验唯一来源与消费一致性；无跨模块契约时两数组为空并明示不适用原因。
 
 ## Design State（`.ai/design/<feature>/.state.json`）
-
-`.ai/design/<feature>/.state.json`：
 
 ```json
 {
@@ -41,8 +37,6 @@ contract_summary / contract_dependencies 每项含 id、source（项目内唯一
 }
 ```
 
-保留 stacks 字段名作为结构契约，值改为目标项目真实模块 ID，与主文档 §4.2 完全一致；ID 为稳定 kebab-case，拒绝路径分隔符、点路径和重复值。分模块路径在 §4.2 显式声明，允许同一主文档覆盖小型项目（路径写 `main`）。独立模块文档位于 `.ai/design/<feature>/<module>.md`。
-
-开始生成前写 in_progress；每个模块成功后更新 completed_stacks；无法恢复时写 failed 与 failed_stack。只有全部适用模块、主文档、决策闭合和结构校验通过才写 complete；complete 要求 completed_stacks 与 applicable_stacks 集合相等、failed_stack=null。
-
-下游遇到缺失、损坏、非 complete 或集合不一致的状态必须停止并提示恢复 `/t-design <feature>`。重复执行复用有效产物，只重做受影响模块；旧领域状态不自动迁移，保留后重新规划。
+- **命名与落盘**：保留 `stacks` 键名作为结构契约，取值为目标项目真实模块 ID，与主文档 `§4.2` 严格一致；须为稳定 kebab-case，拒绝路径分隔符、点路径与重复值。分模块路径于 `§4.2` 显式声明，小型项目允许主文档覆盖（路径记 `main`）；独立模块文档路径为 `.ai/design/<feature>/<module>.md`。
+- **状态跃迁与不变量**：生成前写 `in_progress` → 单模块成功后追加 `completed_stacks` → 不可恢复时写 `failed` 与 `failed_stack` → 全部适用模块、主文档、决策闭合与结构校验均通过后方写 `complete`（不变量：`completed_stacks == applicable_stacks` 集合相等且 `failed_stack == null`）。
+- **下游门禁与恢复**：下游遇缺失、损坏、非 `complete` 或集合不一致时必须停止并提示恢复 `/t-design <feature>`。重跑幂等复用有效产物，仅重做受影响模块；旧领域状态不自动迁移，保留后重新规划。

@@ -1,29 +1,29 @@
 # Release Notes Contract
 
-t-release 在发布完成门禁通过后（GitHub Release 已创建）按本契约起草该版本的 release notes 并更新其内容。语言固定英文。发布门槛（草稿经用户确认后才执行 `gh release edit`）由 t-release 收口流程负责，本契约不重复。
+`t-release` 在发布完成门禁通过（GitHub Release 已创建）后按本契约起草英文 release notes。人工确认门槛（用户确认后方执行 `gh release edit`）由 `t-release` 收口流程负责。
 
 ## Input
 
-- 变更来源为上一个 release tag 到本次 tag 的 commit 区间；release commit 本身（`chore: bump version to <版本>`）不呈现。
-- 无上一 tag（首次发布）时，区间覆盖全部 commit。
-- GitHub 自动生成 notes 中的 Full Changelog 对比链接保留在草稿末行。
+- 变更区间：上一 release tag 至本次 tag 的 commit 集合；排除 release commit（`chore: bump version to <版本>`）。
+- 首次发布（无上一 tag）：覆盖全部 commit。
+- 末行保留 GitHub 自动生成 notes 中的 Full Changelog 对比链接。
 
 ## Structure
 
-按下列顺序组织，无内容的节整体省略，不留空标题：
+按固定顺序组织；无内容的节整节省略，禁止留空标题：
 
-1. 开头一段（无标题）1–3 句总结本版本主线，从用户视角说明这版最重要的变化。
-2. `## Breaking Changes`：仅当区间内存在破坏性变更；说明影响面和必做的迁移动作。
-3. `## Features`：核心 feature 点。每条为加粗名称加 1–2 句用户视角收益，同主题 commit 合并为一条；主推 3–6 条，不为凑数稀释。
-4. `## Fixes & Improvements`：仅列用户可感的修复与改进，同样写收益不写实现。
-5. 末行 `**Full Changelog**: <compare url>`。
+1. 无标题导语：1–3 句用户视角版本主线。
+2. `## Breaking Changes`：仅存在破坏性变更时出现；写明影响面与必做迁移动作。
+3. `## Features`：加粗名称 + 1–2 句用户收益，同主题 commit 合并；主推 3–6 条，不凑数稀释。
+4. `## Fixes & Improvements`：仅列用户可感的修复与改进，陈述收益而非实现。
+5. 末行：`**Full Changelog**: <compare url>`。
 
 ## Filtering
 
-- feat / perf 必须呈现；fix 选择性呈现，仅用户可感的进入；refactor / chore / docs / test / build / ci 不呈现，除非造成用户可感的行为变化。
-- 不复述 commit 原文，不罗列文件名、模块名或内部实现细节；每条都从使用者得到什么出发。
+- `feat` / `perf` 必呈；`fix` 仅用户可感项进入；`refactor` / `chore` / `docs` / `test` / `build` / `ci` 默认不呈现，除非造成用户可感行为变化。
+- 禁止复述 commit 原文或罗列文件名、模块名与内部实现细节；全部条目以用户获得的变化为视角。
 
 ## Downstream
 
-- 消费方式：t-release 将草稿写入 `log/release-notes-v<版本号>.md`，经用户确认后执行 `gh release edit v<版本号> --notes-file log/release-notes-v<版本号>.md` 更新 GitHub Release。
-- 成功条件与覆盖更新行为以 t-release 收口流程为准；草稿文件保留供事后核对，不写入其他位置。
+- 草稿写入 `log/release-notes-v<版本号>.md`，经用户确认后执行 `gh release edit v<版本号> --notes-file log/release-notes-v<版本号>.md`。
+- 成功判定与覆盖更新行为以 `t-release` 收口流程为准；草稿保留供事后核对，不写入其他路径。

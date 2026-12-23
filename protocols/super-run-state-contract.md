@@ -1,34 +1,25 @@
 # Super Run State And Execution Contract
 
-dev/test 由主会话按角色规范执行，accept 派发只读 subagent，用 `.state.json` 恢复执行。
-
-super-run 状态与 `${T_TOOLS_ROOT}/protocols/task-state-contract.md` 相互独立，不得互相迁移、覆盖或推导。
+`dev`/`test` 由主会话按角色规范执行，`accept` 派发只读 subagent，以 `.state.json` 为恢复 SSOT。本状态与 `${T_TOOLS_ROOT}/protocols/task-state-contract.md` 完全隔离，严禁互相迁移、覆盖或推导。
 
 ## Runtime Artifacts
 
 ```text
 .ai/super-run/<feature>/
-├── .state.json
-└── <phase>.md
+├── .state.json   # 状态唯一事实源
+└── <phase>.md    # 目标级阶段计划（不生成 slot manifest、item 目录或 item 文件）
 ```
 
-- `.state.json` 是 super-run 状态的唯一事实源。
-- `<phase>.md` 是当前 phase 的目标级计划，不生成 slot manifest、item 目录或 item 文件。
-- 只创建本次显式请求且适用的 phase 对应的计划文件。
+仅创建本次显式请求且适用 phase 对应的 `<phase>.md`。
 
 ## Supported Phases And Tasks
 
-解析或校验 phase 时读取 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 的 Phases，取得 `supported_phases`、阶段分类和 `active_phases` 启用规则；规划 task 时读取该协议的 Slot Order、Design Inputs 和 Role Mapping。共用设计或角色的 phase 仍各自维护独立计划与状态。
-
-按 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 判断是否需要测试角色编写测试用例、fixture/helper 或专项验证脚本。仅运行现有测试、编译、类型检查或构建时，phase 计划和 state 都不包含 test task；phase 计划记录原因、dev 中至少一项可执行验证及后续 Demo 计划（适用时）。accept 按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md` 独立复核有效执行证据和行为验证承接；阶段结束报告尚未完成的业务验收，最终承接阶段核对全部必要场景。dev 发现需要上述测试编写工作时，在 accept 前更新计划和 state，插入 test task。
-
-`--phase` 必填，每次调用只执行显式请求的一个 phase。`active_phases` 只包含按上述启用规则激活的 phase，用于校验请求 phase 的适用性并报告剩余工作。执行规则：
-
-1. 首次规划时从设计与需求来源识别 `active_phases`；请求的 phase 不在其中时终止，不得为满足命令而编造交付范围。
-2. 已有状态且请求 phase 为 `completed | skipped` 时先按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md` 核对证据适用性；仍有效则报告结果和待承接验证，不重新执行、不选择其他 phase。相关输入已变化时只重新打开受影响 task 及其验收。
-3. 请求 phase 完成后结束本次调用，报告剩余未完成 phase；剩余 phase 由用户再次显式请求启动。
-
-`phases` 只包含已规划的 active phase，不预生成其他阶段的计划。`current_phase` 指向本次执行的请求 phase；该 phase 聚合为 `completed | skipped` 后写为 `null`，不自动进入下一个 phase。
+- 解析/校验 phase 时读 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 的 `Phases`（取 `supported_phases`、阶段分类与 `active_phases` 启用规则）；规划 task 时读其 `Slot Order`、`Design Inputs`、`Role Mapping`。共用设计或角色的 phase 仍各自维护独立计划与状态。
+- **Test 任务判定**：按 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 判断是否需测试角色编写测试用例、fixture/helper 或专项验证脚本。仅运行现有测试/编译/类型检查/构建时，计划与 state 均不含 `test` task（计划记录原因、dev 至少一项可执行验证及适用 Demo 计划）；dev 发现确需测试编写时在 accept 前更新计划和 state 插入 `test`。accept 按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md` 独立复核有效证据与行为承接；阶段结束报告未完成业务验收，最终承接阶段核对全部必要场景。
+- **单次单阶段约束**：`--phase` 必填，单次调用仅执行请求的单个 phase；`phases` 仅含已规划 active phase，不预生成其他阶段。`current_phase` 指向本次请求 phase，聚合为 `completed | skipped` 后置 `null`，不自动推进下一阶段：
+  1. 首次规划从设计与需求来源识别 `active_phases`；请求 phase 不在其中则终止，严禁编造交付范围。
+  2. 请求 phase 已为 `completed | skipped` 时，先按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md` 核对证据适用性；有效则报告结果与待承接验证（不重跑、不切其他 phase）；输入变化时仅重开受影响 task 及其验收。
+  3. 请求 phase 完成后停止调用并报告剩余未完成 phase，由用户再次显式 `--phase` 启动。
 
 ## State Shape
 
@@ -41,6 +32,7 @@ super-run 状态与 `${T_TOOLS_ROOT}/protocols/task-state-contract.md` 相互独
     "implementation": {
       "status": "pending",
       "plan": ".ai/super-run/sample-feature/implementation.md",
+      "validation_revision": 0,
       "tasks": {
         "dev": {
           "status": "completed",
@@ -76,119 +68,78 @@ super-run 状态与 `${T_TOOLS_ROOT}/protocols/task-state-contract.md` 相互独
 }
 ```
 
-Task 必填字段：
+| 字段 | 约束与不变量 |
+| --- | --- |
+| `feature` | 必填非空字符串，必须与请求目录一致 |
+| `current_phase` | 请求中的 active phase 或 `null`（聚合为 `completed`/`skipped` 后置 `null`） |
+| `active_phases` | 非空无重复的 supported phase 字符串列表 |
+| `phases.<phase>` | 仅含 `active_phases` 已规划成员；含非空 `plan`、合法 `status`、`tasks`（必含 `dev`/`accept`，非 Demo 可含 `test`）、`validation_revision`（初始缺省 `0`，非负整数，禁布尔） |
+| `tasks.<task>` | 必填 `status`、非空字符串 `agent_spec`、字符串列表 `references`/`evidence`；失败/阻塞增 `last_error`；`failures_without_progress`（初始缺省 `0`，非负整数禁布尔）及失败签名/证据持久化于当前 task，仅实质进展后清零 |
+| `sources` | `sources.design` 必含 `main` 与非空 `documents` 列表；`requirements`/`decisions`/`research` 为列表 |
 
-- `status`
-- `agent_spec`
-- `references`
-- `evidence`
-
-失败或阻塞时增加 `last_error`。无进展重试计数 `failures_without_progress` 持久化在当前 task 中，首次使用缺省为 0；失败签名与证据也写入该 task，实质进展后才能清零。`.state.json` 不记录时间类元数据。
-
-只接受上述 `phase -> tasks` 结构。发现版本化 item/slots 状态或损坏 JSON 时停止并保留原目录，不自动转换或按旧 dev/test 完成状态推定目标已完成；恢复方案需先由用户确认。
-
-校验时 `feature` 必须与请求目录一致；`active_phases` 是非空、无重复的 supported phase 字符串列表，`phases` 只包含其已规划成员。每个已规划 phase 必须有非空 `plan`、合法 `status` 和包含 dev/accept（非 Demo 可额外含 test）的 `tasks`；task 的 agent_spec 为非空字符串，references/evidence 为字符串列表，计数为非负整数且不接受布尔值。`sources.design` 必须包含 main 和非空 documents 列表，requirements/decisions/research 为列表。phase 状态必须与 task 聚合一致，accept 不可单独 skipped。非法字段必须返回具体错误，不把结构非法视为新 phase 或已完成。
-
-completed/skipped task 的 evidence 不可为空，分别指向完成或不适用依据；字段非空不代表证据有效，执行时仍按 verification-evidence-contract 复核。
+- **严格校验不变量**：不记录任何时间类元数据；仅接受上述 `phase -> tasks` 结构，遇旧版 item/slots 结构或损坏 JSON 立即停止并保留原目录（不自动转换，不凭旧状态推定已完成，恢复方案需用户确认）。`completed`/`skipped` 的 `evidence` 不可为空（分别指向完成或不适用依据），但非空不等于有效，执行时仍须按验证证据协议复核。`phase.status` 须与 task 聚合一致，`accept` 不可单独 `skipped`。任意非法字段返回具体错误，不得视作新 phase 或已完成。
 
 ## Design Source Gate
 
-首次规划运行：
+首次规划、恢复及每个 task 开始前运行：
 
 ```bash
 python "${T_TOOLS_ROOT}/scripts/check-design.py" ".ai/design/<feature>.md" --require-complete --json
 ```
 
-- 校验失败：停止，不执行 task。
-- 首次规划：把 `design_documents` 写入 `sources.design`。
-
-恢复及每个 task 开始前，重新运行同一命令，检查设计生成状态仍为 `complete`、适用的设计文档存在，并核对 `design_documents` 与 `sources.design.documents` 一致。文档集合变化时重读设计覆盖矩阵、Operation ID、文件影响和 Decision Trace；更新 phase 计划，重新打开受影响的已规划 task，再写入新列表。无法确定影响范围时停止并请求用户裁决。用户说明设计文档被修改，或阶段计划与当前设计内容明显不一致时，按同一来源变化流程处理。本轮已合法删除的 DELETE 目标不能因此阻塞恢复；已执行的操作按工作区和有效证据核对，不能把历史操作一律当作尚未执行。PRD、Decision、测试、配置或环境变化另按 verification-evidence-contract 判断证据失效。
+- 校验失败或设计未 `complete` -> 停止，不执行 task。首次规划将 `design_documents` 写入 `sources.design`。
+- **来源漂移处理**：恢复/task 前核对 `design_documents` 与 `sources.design.documents` 一致（用户声明设计修改或计划与设计明显不符亦同）。集合变化时重读设计覆盖矩阵、Operation ID、文件影响与 Decision Trace，更新 phase 计划、重开受影响 task 后再写新列表；无法确定影响范围时停止请用户裁决。合法已删 `DELETE` 目标不阻塞恢复，已执行操作按工作区与有效证据核对。PRD/Decision/测试/配置/环境变化另按 `verification-evidence-contract` 判失效。
 
 ## Status Rules
 
-状态只允许：
-
-- `pending`：尚未执行。
-- `in_progress`：已开始且尚未得到完成证据。
-- `failed`：当前尝试失败，但可由执行闭环继续修复。
-- `blocked`：需要用户决策、权限、外部系统变化或其他当前无法自行解决的条件。
-- `completed`：交付物与当前 task 的验证均完成。
-- `skipped`：已有证据证明已规划的 task 或 phase 不适用。
-
-执行 task 前先写 `in_progress`。成功后写 `completed`、删除旧 `last_error`，并追加文件、命令、报告或日志证据；失败后先写 `failed` 和 `last_error`，再决定自动修复或转为 `blocked`。状态写入失败时重试一次，仍失败则停止，避免继续产生无法恢复的修改。
-
-按 `dev -> test（适用时）-> accept` 选择首个未完成 task；前序 `blocked` 先核对解除条件，未解除则停止，不能越过。每次状态变化后聚合 phase：任一 blocked → blocked；否则任一 failed → failed；否则任一 in_progress → in_progress；否则任一 pending → pending；全部 skipped → skipped；其余 completed/skipped → completed。accept 不可单独 skipped 绕过门禁，仅整个 phase 有不适用依据且全部 task skipped 时允许。
-
-按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md` 发现完成证据失效时，将受影响的 completed task 及对应 accept 置为 pending，失效的已完成下游验证同步重新打开，记录原因并重新聚合 phase；无关 task 保持原状态。仅更新恢复入口，不执行未请求的 phase。缺失证据同样需要补验；skipped 复核不适用依据。
-
-每个 phase 的 `validation_revision` 初始缺省为 0，必须为非负整数。因输入变化、缺失/失效证据或验收拒绝而重新打开已完成/跳过的 task 时，在同一次状态写入中将对应 phase 的 revision 加一；同一轮失效一次即可，不在例行重试、in_progress 恢复或状态聚合时递增。修复并重新验收后保留新 revision，不归零；即使计划和报告路径复用也能区分不同验收轮次。
-
-恢复 `in_progress` task 时，先检查工作区、已有交付物和验证证据，再从未满足的完成条件继续；不得把中断状态直接视为成功，也不得无条件重复可能产生副作用的动作。
+- **状态枚举**：`pending`（未执行）、`in_progress`（已开始未获完成证据）、`failed`（可自动修复的尝试失败）、`blocked`（需用户决策/权限/外部条件）、`completed`（交付物与本 task 验证均完成）、`skipped`（有证据证明不适用）。
+- **状态写入与持久化**：执行前先写 `in_progress`；成功后写 `completed`、清除旧 `last_error` 并追加证据；失败先写 `failed` + `last_error` 再决定修复或转 `blocked`。写入失败重试一次，仍败即停。
+- **调度与聚合优先级**：按 `dev -> test（适用时）-> accept` 取首个未完成 task；前序 `blocked` 未解除则停止，不可越过。状态变更后立即聚合 phase：`blocked` > `failed` > `in_progress` > `pending` >（全部 `skipped` -> `skipped`）> `completed`。`accept` 不可单独 `skipped`，仅整 phase 具不适用依据且全 task `skipped` 时允许。
+- **证据失效与单调递增版本号**：按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md` 发现证据缺失或失效时，将受影响 `completed` task、对应 `accept` 及失效下游验证重开为 `pending`，记录原因并重新聚合（无关 task 不变，不执行未请求 phase；`skipped` 复核不适用依据）。因输入变化、缺失/失效证据或验收拒绝重开已完成/跳过 task 时，同一次写入将对应 phase 的 `validation_revision` 加 1（同轮失效仅加一次；例行重试、`in_progress` 恢复或状态聚合不递增；修复重验后保留新值不归零）。
+- **中断恢复**：恢复 `in_progress` task 时先核对工作区、已有交付物与证据，从未满足完成条件继续；严禁将中断视作成功或无条件重复有副作用动作。
 
 ## Phase Plan Contract
 
-`<phase>.md` 只包含：
+`<phase>.md` 仅包含：phase 目标/范围/完成条件与恢复进度；`Source Trace`（实际读取的设计、PRD、用户故事、Decision Brief/Log、技术预研与项目事实）；`Decision Trace`（影响本 phase 的 Active Decision 及落点）；task 表（`task | goal | agent spec | related documents | deliverable | validation`）；验证责任表及上游待验证场景（按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md`，无行为验证时记适用性依据）；必要恢复说明与上游 handoff。
 
-- phase 目标、范围和完成条件，以及恢复所需的状态、证据与进度记录。
-- Source Trace：本轮实际读取的设计文件、PRD、用户故事、Decision Brief、Decision Log、技术预研和项目事实。
-- Decision Trace：影响当前 phase 的 Active Decision 及应用位置。
-- task 表：`task | goal | agent spec | related documents | deliverable | validation`。
-- 验证责任表及上游待验证场景（字段和交接规则按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md`）；无行为验证时记录适用性依据。
-- 必要的恢复说明和上游 handoff。
-
-每个 task 固定为一个目标级责任闭环，不继续拆 item。`related documents` 必须包含 task-phase-execution 的 Design Inputs 指定的设计输入、下方 Phase Resources 命中的资源，以及 agent Read Order 中实际需要的文件；必须写出具体路径，不得只写“按需阅读相关指南”。
-
-计划采用 outcome-first 结构：明确当前层级、完成条件、约束、工具/证据入口和停止规则，不预先规定可从仓库事实判断的逐步操作。阶段切换时记录简短 handoff；例行工具调用不写成长篇过程日志。
-
-已有计划恢复执行时重新读取上游来源。若来源变化影响未执行 task，更新计划与状态；若变化使已完成工作失效，重新打开受影响 task 及其已规划的下游 task，并在计划中记录原因。
+- 每个 task 为单一目标级闭环，不再拆 item；`related documents` 须写出具体路径（覆盖 `Design Inputs`、`Phase Resources` 命中项及 agent Read Order 实需文件），禁止写“按需阅读相关指南”。
+- 采用 outcome-first 结构（层级、完成条件、约束、证据入口、停止规则），不预写可从仓库判断的逐步操作；例行调用不写长篇过程日志。
+- 恢复时重读上游来源：影响未执行 task 则更新计划与状态；使已完成工作失效则重开受影响 task 及已规划下游 task 并记录原因。
 
 ## Phase Resources
 
-规划当前 task 时按下表将命中的专项资源写入 `related documents`；执行该 task 前读取，不加载其他阶段的资源。诊断规范用于将失败归因到测试资产或生产端，再由主会话切换对应 dev 规范修复，具体执行边界见 Test And Acceptance Loop。
+规划时将命中资源写入 `related documents`，执行该 task 前读取（不跨阶段预载）。诊断规范用于将失败归因至测试资产或生产端，再由主会话切换对应 dev 规范修复（见 `Test And Acceptance Loop`）：
 
 | 条件 | 必需资源 |
 | --- | --- |
-| web-demo/dev | `${T_TOOLS_ROOT}/agents/web-demo-diagnose.md` |
+| `web-demo/dev` | `${T_TOOLS_ROOT}/agents/web-demo-diagnose.md` |
 
-浏览器现场工具仅用于观察；需要刷新项目环境时由主会话在任务授权范围内按项目入口完成。
+浏览器现场工具仅用于观察；刷新项目环境须由主会话在授权范围内按项目入口执行。
 
 ## Role Loading And Accept Dispatch
 
-`/t-super-run` 不为 dev/test 调用 `Agent` 或其他 subagent 调度工具；accept task 按 `${T_TOOLS_ROOT}/protocols/subagent-dispatch.md` 派发只读 accept subagent。每个 dev/test task 开始前，主会话必须：
-
-1. 读取 `agent_spec` 全文，把它作为当前 task 的角色边界。
-2. 按 agent 规范的 Read Order 读取计划列出的关联文档。
-3. 只加载当前 task 所需的 feature 上下文，不预读后续角色的全部 guide。
-4. 完成 task 后把状态、证据、剩余风险和 handoff 写入运行时产物，再切换角色。
-
-对 dev/test，agent 规范是主会话执行指南，不适用 `subagent-dispatch.md` 的 prompt 注入步骤。
-
-accept task 到达执行位时，主会话按 `subagent-dispatch.md` 派发 `agent_spec` 对应的只读 accept agent：
-
-1. 读取 accept agent 规范全文并按该协议注入为 `# Agent Role:`，追加最小上下文：设计主文档与当前 phase 分端设计、相关模块的唯一契约源、改动范围与上游 handoff、dev/test 的证据入口、当前验证责任表及上游待验证场景，并提供 `${T_TOOLS_ROOT}/protocols/acceptance-contract.md`。
-2. 写入 `in_progress` 后串行派发，一次只派发一个 accept subagent。
-3. 按 `${T_TOOLS_ROOT}/protocols/acceptance-contract.md` 校验结构化返回和本轮报告，公共只读/派生物边界按该协议；subagent 不读写 `.state.json`。主会话只消费有效结论，不代出、改写或降级：
-   - 公共协议定义的两个通过结论：写 `completed`，把报告路径追加进 `evidence`。
-   - `REJECTED`：按证据重新打开 dev 或 test，accept 重置为 `pending`；修复、重测后重新派发验收。
-4. 环境/设备/用户裁决缺口先按 Failure Rules 记录阻塞与解除条件，不空转重派。派发失败或 subagent 未产出报告与有效结论时，accept 写 `failed` 与 `last_error` 后重新派发；连续三次没有有效结论转 `blocked`。
-5. 恢复到 `in_progress` 的 accept task 时，先确认旧 subagent 已结束；仍运行则等待，不能并行派发第二个 accept。旧调用已中断且无法取得有效结果时重新派发，不得把中断当作通过。
+- **dev/test（主会话执行）**：不调用 `Agent` 等 subagent 工具，不适用 `subagent-dispatch.md` prompt 注入。每 task 开始前主会话必做：1. 读取 `agent_spec` 全文作当前角色边界；2. 按 Read Order 读取关联文档；3. 仅加载本 task 所需上下文；4. 完成后写入状态、证据、剩余风险与 handoff 再切换角色。
+- **accept（独立只读 subagent）**：到达执行位时按 `${T_TOOLS_ROOT}/protocols/subagent-dispatch.md` 串行派发（一次仅一个）：
+  1. 读 `agent_spec` 全文注入为 `# Agent Role:`，追加最小上下文：设计主文档与分端设计、模块唯一契约源、改动范围与上游 handoff、dev/test 证据入口、验证责任表与上游待验证场景，以及 `${T_TOOLS_ROOT}/protocols/acceptance-contract.md`。
+  2. 先写 `in_progress` 再派发；subagent 遵循公共只读边界，不读写 `.state.json`。
+  3. 主会话按 `acceptance-contract.md` 校验返回与本轮报告，不代出、改写或降级：两个通过结论 -> `completed` 并追加报告路径至 `evidence`；`REJECTED` -> 按证据重开 `dev` 或 `test` 且 `accept` 重置 `pending`，修复重测后重派。
+  4. 缺环境/设备/用户裁决按 `Failure Rules` 记 `blocked` 与解除条件，不空转重派。派发失败或未产出有效报告/结论 -> `accept` 写 `failed` + `last_error` 后重派，连续 3 次无有效结论转 `blocked`。
+  5. 恢复 `in_progress` 的 `accept` 时先确认旧 subagent 已结束（仍在运行则等待，禁止并发派第二个）；已中断且无有效结果则重派，禁视作通过。
 
 ## Test And Acceptance Loop
 
-- `backend`/`frontend`/`implementation` 的 `test` 按 `project-test` 规范完成测试资产与定向执行，命令来自目标项目真实入口。
-
-- 测试发现生产代码缺陷时，在同一个 test task 中记录失败证据，主会话切换到对应 dev agent 规范修复，再切回测试执行边界重新执行受影响测试；测试角色本身不接管生产修复，不得弱化断言、权限预期或业务规则。修复影响已完成的验证或其他 phase 时，按证据失效规则重开并报告恢复入口，不自动执行其他 phase。
-- web-demo/dev 同时承担 Playwright 资产维护和定向执行，不新增独立 test task。失败时读取 `web-demo-diagnose` 规范分类，再切换对应 dev 规范修复并补跑底层定向测试。
-- accept 由只读 accept subagent 执行（见 Role Loading And Accept Dispatch），必须保持该 agent 规范的只读验收边界；允许写验收报告，不得直接修改生产代码或测试来制造通过结果。
-- accept 拒绝时由主会话按证据重新打开 dev 或已规划的 test，并把 accept 重置为 `pending`。修复、重测后重新派发验收，直到通过或进入 `blocked`。
+- 实现阶段 `test` 按 `project-test` 规范完成测试资产与定向执行（命令取自目标项目真实入口）。发现生产缺陷时，在当前 `test` task 记录失败证据，主会话切 dev 规范修复后再切回测试边界重跑受影响测试；测试角色不接管生产修复，严禁弱化断言、权限预期或业务规则。修复影响已有验证或其他 phase 时按证据失效规则重开并报告恢复入口，不自动跑其他 phase。
+- `web-demo/dev` 统一承担 Playwright 资产维护与定向执行（无独立 `test` task）；失败时读 `web-demo-diagnose` 归因，再切对应 dev 规范修复并补跑底层定向测试。
+- `accept` 由只读 subagent 执行，允许写验收报告，禁止改生产代码或测试伪造通过；拒绝后重开 `dev` 或已规划 `test`、重置 `accept=pending`，循环至通过或 `blocked`。
 
 ## Failure Rules
 
-- `--phase` 缺失：终止并提示 `--phase <phase>` 用法；非法或不适用时按 task-phase-execution 的 Phases 规则提示可选阶段。
-- 设计文档缺失：终止并提示先运行 `/t-design <feature>`。
-- 设计状态未完成或 `check-design.py` 失败：终止并提示恢复 `/t-design <feature>`。
-- 状态 JSON 损坏或结构非法：停止并报告具体字段，不覆盖原文件。
-- 需求来源或 Active Decision 冲突：写入 `blocked`，按 `${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md` 处理。
-- 验证命令不存在：先从目标项目配置和脚本查明真实入口；无法查明时标记 `blocked`，不得编造命令。
-- accept 缺少必要环境、设备、账号、工具或用户裁决时：保留拒绝报告和证据，将 accept/phase 写 `blocked` 并列出解除条件；不重开无缺陷的 dev/test，不用重新派发代替解除阻塞。
-- 自动修复连续三次得到相同失败且没有新证据：保留失败证据并转为 `blocked`，不要用无界重试掩盖阻塞。计数跨恢复保留；重派 accept 或切换角色不清零，没有实际修复或新增诊断证据不能重置计数。
+| 条件 | 处置 |
+| --- | --- |
+| `--phase` 缺失 / 非法 / 不适用 | 终止并提示 `--phase <phase>` 用法或按 `task-phase-execution` 的 `Phases` 列出可选阶段 |
+| 设计缺失 / 未完成 / `check-design.py` 失败 | 终止并提示运行或恢复 `/t-design <feature>` |
+| `.state.json` 损坏或结构非法 | 停止并报告具体非法字段，禁止覆盖原文件 |
+| 需求来源或 Active Decision 冲突 | 写 `blocked`，按 `${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md` 处理 |
+| 验证命令不存在 | 从项目配置与脚本查明真实入口；无入口则写 `blocked`，禁止编造 |
+| `accept` 缺环境/设备/账号/工具/用户裁决 | 保留拒绝报告与证据，`accept`/phase 写 `blocked` 并列解除条件；不重开无缺陷 `dev`/`test`，不以重派代解阻 |
+| 自动修复连续 3 次相同失败且无新证据 | 保留失败证据转 `blocked`（熔断计数跨恢复保留；重派 `accept` 或切换角色不清零，无实际修复或新诊断证据不重置） |

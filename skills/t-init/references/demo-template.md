@@ -1,6 +1,6 @@
 # Web Demo 测试包模板
 
-仅在 t-init --web-demo 时读取。保留项目已有配置并按真实环境适配，不复制业务登录、数据库、应用构建或启动默认值。使用前从项目说明取得 URL、身份与数据 fixture；未确认的缺口不写成默认实现。
+仅在 `t-init --web-demo` 时读取。按项目真实环境适配并保留已有配置，禁止写入默认业务登录、数据库、构建、端口或启动值；URL、身份与数据 fixture 取自项目文档，未确认缺口标明不默认实现。
 
 ## demo/package.json
 
@@ -17,7 +17,7 @@
 }
 ```
 
-依赖由当前项目锁文件与兼容版本确定：@playwright/test、typescript、ESLint 及适用 TypeScript parser、playwright-unified-logger。不在模板固定版本；生成时写入真实依赖并安装锁定。日志 fixture 的导入/API 以 `playwright-unified-logger` 包实际导出为准。
+依赖按项目锁文件与兼容版本安装锁定：`@playwright/test`、`typescript`、ESLint + 适用 TS parser、`playwright-unified-logger`（模板不固定版本，日志 fixture 导入以包实际 exports 为准）。
 
 ## demo/playwright.config.ts
 
@@ -35,7 +35,7 @@ export default defineConfig({
 })
 ```
 
-不写默认端口；真实故事运行前验证 DEMO_BASE_URL，项目已有 URL 配置时复用。由项目自行管理环境或 fixture 时 runner 使用 --no-auto-env。
+无默认端口；真实故事前校验 `DEMO_BASE_URL` 或复用项目 URL 配置。外部管理环境/fixture 时 runner 传 `--no-auto-env`。
 
 ## demo/tsconfig.json
 
@@ -53,7 +53,7 @@ export default defineConfig({
 }
 ```
 
-ESLint 使用项目兼容的配置并覆盖 demo/e2e/；.gitignore 仅忽略本包 node_modules、test-results、playwright-report 等生成物，不覆盖现有规则。
+ESLint 复用项目兼容配置并覆盖 `demo/e2e/`；`.gitignore` 仅增补忽略 `node_modules`、`test-results`、`playwright-report`，不覆盖既有规则。
 
 ## demo/e2e/smoke.e2e.ts
 
@@ -66,8 +66,8 @@ test('browser and logger smoke', async ({ page }) => {
 })
 ```
 
-smoke 仅验证浏览器与日志通路；导入路径先核对包实际 exports。实际故事、认证、数据准备与清理按项目需求另行设计，由 web-demo 阶段交付并 accept，不在初始化虚构。
+仅验证浏览器与日志通路（先核对包 exports）；真实故事、认证与数据准备/清理由 `web-demo` 阶段交付并 accept，初始化不虚构。
 
-## 完成检查
+## 完成门禁
 
-安装与锁文件、lint、type-check、独立 smoke 全通过；runner 生成独立 run 日志且截图/trace 设置可用；scripts/index.md 记录 URL、身份、环境与数据隔离方式。未配置的真实故事能力标明缺口。
+安装与锁文件、`lint`、`type-check`、独立 smoke 全通过；runner 生成独立 run 日志且截图/trace 可用；`scripts/index.md` 记录 URL、身份、环境与数据隔离，未配置的真实故事能力标注缺口。

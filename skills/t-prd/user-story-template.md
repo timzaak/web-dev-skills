@@ -1,7 +1,6 @@
 # [角色名称] 用户故事
 
-> 角色定义以目标项目中的 `docs/user-stories/_roles.md` 为准。
-> 本模板用于 `.ai/user-stories/` draft 用户故事；发布前不得直接写入 `docs/user-stories/`。
+> 角色定义以目标项目 `docs/user-stories/_roles.md` 为准；仅用于 `.ai/user-stories/` 草稿，发布前禁写 `docs/user-stories/`。
 
 ## 用户故事
 
@@ -16,7 +15,7 @@
 
 **【验收标准】**
 
-> 验收标准只描述用户动作与可见结果，不写 API 路径、数据表、字段变更、技术实现步骤。
+> 仅写用户动作与可见结果，禁写 API 路径、数据表、字段变更或技术实现步骤。
 
 **场景 1：[主成功场景]**
 ```gherkin

@@ -1,37 +1,31 @@
 # Decision Continuity Contract
 
-本协议定义 feature 在 Decision、PRD、Tech Research、Design、Task 之间的决策持久化、用户决策暴露和下游消费规则。
+定义 feature 跨越 Decision、PRD、Tech Research、Design、Task 的决策持久化、不确定项暴露与下游追溯契约。
 
 ## Runtime Artifact
 
-- 决策账本：`.ai/decision-log/<feature>.md`
-- Decision Brief 仍负责立项、Scope Direction 和初始 D0/D1 决策。
-- 决策账本以人的决策为主，只保存用户已确认决策、重要的跨阶段 AI 决策以及已解决或延期的问题。
-- PRD、Tech Research、Design 和 Task 保留自身领域事实；账本只保存足以避免重复提问和追踪覆盖关系的决策摘要，不复制整份上游文档。
-
-旧 feature 没有决策账本时，从已有产物中的用户已确认决策初始化。历史 AI 决策也必须符合下述入账条件；事实、Open Questions、假设和风险不得当作决策迁入。
-
-决策账本是单轮流程产物，生命周期止于 `t-prd-publish`：发布时把仍然有效的 D0/D1 决策内化为正式 PRD 的产品语义，正式文档不携带 DEC/Q ID，D2 决策留在其所属产物；随后移除账本。同 feature 后续轮次按上文初始化规则从已发布产物重建账本。
+- **决策账本**：`.ai/decision-log/<feature>.md`（单轮流程产物）；Decision Brief 仍负责立项、Scope Direction 与初始 D0/D1。
+- **内容边界**：以人类决策为主，仅保存用户已确认决策、符合入账条件的跨阶段 AI 决策及已解决/延期问题；PRD/Tech Research/Design/Task 保留各自领域事实，账本仅存防复问与覆写追踪摘要，不复制上游全文。
+- **冷启动初始化**：旧 feature 缺失账本时，从已有产物中的用户已确认决策初始化（历史 AI 决策须满足 Entry Gate）；事实、Open Questions、假设与风险禁止当作决策迁入。
+- **生命周期终止**：止于 `t-prd-publish`——发布时将有效 D0/D1 内化为正式 PRD 产品语义（正式文档不带 `DEC`/`Q` ID），D2 留在所属技术产物，随后移除账本；同 feature 后续轮次从已发布产物重建账本。
 
 ## Entry Gate
 
-- 用户确认的 D0/D1 决策必须入账；用户回答后同步更新对应 DEC/Q。
-- AI 的 D2 决策默认留在所属产物。只有影响多个后续阶段、反转代价高或解决架构级分歧时才入账，并在 `Rationale` 和 `Affects` 中说明原因与影响。
-- 如果决策改变产品语义、风险接受、显著成本或兼容承诺，必须由用户确认，不属于 AI 自主决策。
-- 可查明的事实和命名、局部实现、一般测试组织等日常取舍不入账。
+- 用户确认的 D0/D1 必须入账；用户回答后同步更新对应 `DEC`/`Q`。
+- AI 的 D2 默认留于所属产物；仅在影响多下游阶段、反转代价高或解决架构级分歧时入账，并在 `Rationale` 与 `Affects` 说明原因与影响面。
+- 改变产品语义、风险接受、显著成本或兼容承诺的决策必须由用户确认，不属于 AI 自主授权。
+- 可查明事实及命名、局部实现、一般测试组织等日常取舍不入账。
 
 ## Confirmation Evidence
 
-产品选择的确认依据仅限：用户明确要求或接受、可追溯的有效用户决策、适用且本轮未改变的正式 PRD / user story 基线。引用具体来源，已有依据不重复问。
+产品选择的有效确认依据仅限三类（须引用具体来源，已有依据不重复提问）：用户明确要求或接受、可追溯的有效用户决策、适用且本轮未变的正式 PRD / user story 基线。
 
-草稿和预研中的产品结论须追溯上述依据；代码和外部资料只能证明事实。合理推断、惯例、AI 推荐或用户未反对均不算确认。缺少依据的当前产品选择归为 `needs_user_answer`；事实调查和 D2 工程取舍仍按原分类处理。
+草稿与预研中的产品结论须追溯上述依据；代码与外部资料仅能证明事实。合理推断、行业惯例、AI 推荐或用户未反对均不构成确认。缺失依据的当前产品选择归为 `needs_user_answer`；事实调查与 D2 工程取舍按原类处理。
 
 ## Stable IDs
 
-- 决策 ID：`DEC-<feature>-NNN`
-- 问题 ID：`Q-<feature>-NNN`
-- ID 一经被下游引用不得复用或改名。
-- 已确认决策发生变化时创建新 DEC，并用 `Supersedes` 指向旧 DEC；旧记录保留并标记 `Superseded`。
+- 决策 ID：`DEC-<feature>-NNN`；问题 ID：`Q-<feature>-NNN`。一经下游引用禁止复用或改名。
+- 已确认决策变更时新建 `DEC`，以 `Supersedes` 指向旧 `DEC`；旧记录保留并标 `Superseded`。
 
 ## Required Structure
 
@@ -62,92 +56,72 @@
 |---|---|---|---|
 ```
 
-`Topic` 使用稳定、可检索的语义键，例如 `retention.failed-payment`、`scope.mobile-client`。同一语义问题即使措辞不同也复用同一 Topic。
+`Topic` 使用稳定可检索语义键（如 `retention.failed-payment`、`scope.mobile-client`）；同语义问题不同措辞须复用同一 `Topic`。
 
 ## Decision Exposure Gate
 
-任何阶段在写入或交付产物前，必须先把不确定项分成以下四类：
+任一阶段在写入或交付产物前，须将所有不确定项归入以下四类并执行对应动作：
 
-| 类型 | 判定 | 必须动作 |
-|---|---|---|
-| `fact_lookup` | 可从仓库、既有文档或外部权威来源查明 | 先调查，不询问用户，不写成待确认 |
-| `agent_decision` | D2 工程取舍，且不改变需由用户确认的边界 | agent 明确选择并记录在所属产物；符合 Entry Gate 时才回写账本 |
-| `needs_user_answer` | 影响目标、范围、业务规则、权限/安全边界、显著成本、兼容性、用户流程、验收目标或风险接受 | 先查账本；未解决时立即使用 `AskUserQuestion`，回答前停止写入或交付 |
-| `verification_action` | 当前方向已确定，只缺不需要用户选择的外部证据 | 记录验证对象、负责人、完成条件和失败影响，不写成待确认决策 |
+| 类型 | 判定边界 | 强制动作 |
+| --- | --- | --- |
+| `fact_lookup` | 可由仓库、既有文档或外部权威来源查明 | 先调查，不问用户，不写待确认 |
+| `agent_decision` | D2 工程取舍，不触碰用户确认边界 | 自主决策并记于所属产物；过 Entry Gate 才回写账本 |
+| `needs_user_answer` | 影响目标、范围、业务规则、权限/安全边界、显著成本、兼容性、用户流程、验收目标或风险接受 | 先查账本；未解则立即 `AskUserQuestion`，回答前停止写入或交付 |
+| `verification_action` | 方向已定，仅缺非决策类外部证据 | 记录验证对象、责任人、完成条件与失败影响，不写待确认决策 |
 
-完成态不变量：
-
-- PRD、Tech Research、Design 和 Task 中 `needs_user_answer` 必须为 `0`。
-- `Deferred Questions` 只允许保存确实不影响当前产物、已指定 owner stage 和最迟解决阶段的问题。
-- 写入延期问题前必须在本轮响应中明确告知用户；`User Informed` 只能在告知后写 `yes`。
-- 到达 `Must Resolve Before` 对应阶段时，延期问题自动变为 `needs_user_answer`。
-- 不能因为文档状态是 `Draft` 就把用户决策静默写入正文。
+**完成态不变量**：PRD、Tech Research、Design、Task 中 `needs_user_answer=0`；`Deferred Questions` 仅容许非阻塞当前产物且已指定 `Owner Stage` 与 `Must Resolve Before` 的问题，写入前须在本轮响应明确告知用户后方可将 `User Informed` 置 `yes`；抵达 `Must Resolve Before` 阶段时自动升级为 `needs_user_answer`；禁止借 `Draft` 状态静默写入未确认用户决策。
 
 ## Before Asking
 
-环境无 `AskUserQuestion` 时，用可用提问工具或对话等待用户回答；空响应、超时和未回复均不算确认。
+无 `AskUserQuestion` 工具时通过可用提问工具或对话等待回复；空响应、超时、未回复均不视为确认。发起提问前强制执行：
 
-任何 `AskUserQuestion` 前必须：
-
-1. 读取 `.ai/decision-log/<feature>.md`、相关 Decision Brief 和当前上游产物。
-2. 按 Topic 检查 Active Decisions、Resolved Questions 和 Deferred Questions。
-3. 已解决时直接采用，不重复询问。
-4. 只有出现新冲突证据或满足原决定的重开条件时才重新提问；问题中必须引用旧 DEC、冲突证据和被阻塞动作。
-5. 用户回答后，先写入或更新 Decision Log，再更新拥有该事实的 PRD、Tech Research 或 Design。
+1. 读取 `.ai/decision-log/<feature>.md`、关联 Decision Brief 与当前上游产物。
+2. 按 `Topic` 检索 `Active Decisions`、`Resolved Questions`、`Deferred Questions`。
+3. 已解决项直接复用，禁止重复提问。
+4. 仅当出现新冲突证据或触发原决定 `Reopen When` 时才重问，问题须附旧 `DEC`、冲突证据与被阻塞动作。
+5. 获取回答后，先更新 Decision Log，再更新承载该事实的 PRD、Tech Research 或 Design。
 
 ## PRD Clarification Gate
 
-`/t-prd` 写入 PRD / draft user story 前、`/t-prd-check` 评分前执行：
+`/t-prd` 写 PRD / draft user story 前、`/t-prd-check` 评分前强制执行：
 
-- 按本轮变化检查：问题与角色价值、范围与优先级、主流程、业务规则与权限、关键异常、成功与验收目标。
-- 临时 `PRD Grill Snapshot` 记录问题陈述、成功信号、事实，以及逐 Topic 的产品选择、结论、确认依据或缺口；不适用项注明理由。Snapshot 不持久化，检查阶段从源文档重建。
-- 缺少产品裁决就主动问，无需用户额外邀请；一次一个问题，给推荐答案。模糊回答继续追问，回答引入变化时重查相关项。
-- 所有适用项有确认依据、主流程和关键异常可验收、`needs_user_answer=0` 才能写入；包含范围、排除范围（或明确暂无排除项）和至少一条成功信号均须有依据。非当前问题才可按前述规则延期。
-- 首次提问或零提问写入前，简述依据和缺口。已明确的内容不重复问，不设最低提问数量；恢复时先读账本重建 Snapshot。
+- **六域核查**：按本轮变更检查问题与角色价值、范围与优先级、主流程、业务规则与权限、关键异常、成功与验收目标。
+- **临时快照**：构建内存态 `PRD Grill Snapshot`（不持久化，检查阶段从源文档重建），记录问题陈述、成功信号、事实及逐 `Topic` 的产品选择、结论、确认依据或缺口（不适用须注理由）。
+- **追问协议**：缺失产品裁决主动发起提问（无需用户额外邀请），单次一问并给推荐项；模糊回答继续追问，回答引入变更时重查关联项。
+- **准入门禁**：全部适用项具确认依据、主流程与关键异常可验收、`needs_user_answer=0`，且包含范围、排除范围（或明示暂无排除项）与 ≥1 条成功信号均有据方可写入；非当前问题仅按前述规则延期。
+- **沟通与恢复**：首问或零问写入前简述依据与缺口；已明确项不复问且不设最低提问数；恢复时先读账本重建 Snapshot。
 
 ## Artifact Trace
 
 ### PRD 内容与追踪
 
-PRD 草稿与正式 PRD 均须把当前有效的产品决策转写为对应章节中的需求内容：范围选择写入范围界定，权限、状态和异常规则写入业务规则，用户流程写入功能需求或交互约束，成功条件写入验收目标。带产品语义的 Resolved Question 同样处理；D2 工程取舍留在所属技术产物。
+草稿与正式 PRD 均须将有效产品决策及带产品语义的 `Resolved Question` 内化为对应正文（范围→范围界定，权限/状态/异常→业务规则，用户流程→功能需求/交互约束，成功条件→验收目标；D2 留技术产物）。
 
-- PRD 应独立表达完整的当前产品要求，不能依赖读者查账本才能理解。不得以“已确认决策”或 Decision Log 章节、账本表格、问答记录、DEC/Q ID、替代历史或账本路径承载需求；必要的产品理由直接写在相关规则旁。
-- 例如，“DEC-...：用户选择仅管理员可导出”应写成业务规则“仅管理员可导出数据”，并在验收目标中覆盖其他角色被拒绝的场景。
-- PRD 的追踪关系保存在 Decision Log 的 `PRD Trace` 章节，使用下表逐项记录影响 PRD 的 Active Decision；`Artifact Location` 指向 PRD 文件及章节。PRD 更新或决策替代后同步更新映射，不在 PRD 中重复保存。
-- 更新旧 PRD 时，先将仍有效的结论融入正文、将追踪关系迁回账本，再移除决策章节和记录元数据；不得只删除章节而丢失需求。账本缺失时按初始化规则重建；已发布 PRD 不因账本已移除而要求补写追踪表或 ID。
-- 发布时先核对正文已覆盖所有有效产品结论，再按生命周期规则移除账本。下游阶段从账本读取 DEC ID，从 PRD 读取产品语义。
+- **正文独立性**：PRD 须独立完整表达当前产品要求，禁止以“已确认决策”/Decision Log 章节、账本表、问答记录、`DEC`/`Q` ID、替代历史或账本路径承载需求；必要产品理由紧邻规则书写。
+- **账本映射**：PRD 追踪关系存于 Decision Log 的 `PRD Trace` 章节（结构见下表，`Artifact Location` 指向 PRD 文件与章节），PRD 更新或决策替代后同步刷新，不在 PRD 重复保存。
+- **存量迁移与发布**：更新旧 PRD 时先将有效结论融入正文、将追踪迁回账本再删决策章节（禁止删节丢需求；缺账本按初始化规则重建；已发布 PRD 不因账本已移除而要求补表或 ID）。发布前核对正文已覆盖全部有效产品结论再移除账本；下游从账本读 `DEC` ID，从 PRD 读产品语义。
 
 ### 追踪表
 
-Tech Research、Design 和 Task 在自身文档或现有决策章节中提供下表；PRD 使用上述账本中的 `PRD Trace`：
+Tech Research、Design、Task 于自身文档或既有决策章节提供下表；PRD 使用账本中的 `PRD Trace`：
 
 | Decision ID | Applied / Not Applicable / Superseded | Artifact Location | Notes |
 |---|---|---|---|
 
-- 所有对当前阶段有影响的 Active Decision 必须逐项标记。
-- `Not Applicable` 必须说明原因。
-- 不得引用 Superseded Decision 作为当前依据。
-- 新增的 D0/D1 用户决策必须回写账本；D2 只有符合 Entry Gate 时才回写，其余留在所属产物。
+受当前阶段影响的 Active Decision 须逐项登记；`Not Applicable` 必填原因；禁止引用 `Superseded` 决策作当前依据。新增 D0/D1 必回写账本，D2 仅通过 Entry Gate 时回写，其余留于所属产物。
 
 ## Closure Scan
 
-生成阶段在交付 PRD、Tech Research 或 Design 前，必须运行：
+交付 PRD、Tech Research 或 Design 前强制执行确定性扫描：
 
 ```bash
 python ${T_TOOLS_ROOT}/scripts/check-decision-closure.py <artifact-path>
 ```
 
-扫描结果只是候选未决表达，不代替语义分类：
-
-- 命中用户决策 → 标记 `needs_user_answer`，提问并停止。
-- 命中 agent 授权范围内的 D2 → 作出决定并记录在所属产物；通过 Entry Gate 时才同步至 Decision Log。
-- 命中事实缺口 → 调查。
-- 命中外部验证 → 改写为明确验证动作。
-- 只有重新扫描通过后才可交付产物。
-- 零命中不等于已确认；仍须核验新增或变更的产品选择的依据，包括直接写成确定句的结论。
+扫描仅输出候选未决表达，须经语义分类处置：用户决策→标 `needs_user_answer` 提问并停止；授权 D2→决策并落盘（过 Entry Gate 同步账本）；事实缺口→调查；外部验证→改写为明确验证动作。须重扫通过方可交付；零命中不等价已确认，仍须核验新增或变更产品选择（含确定句）的确认依据。
 
 ## Agent Decision Gap
 
-角色返回的 needs_user_answer 每项统一包含 question、evidence、decision_point、blocked_action。角色只报告缺口，由 skill 查账本、按 Decision Exposure Gate 分类并提问，不自行推进状态或选择未确认的项目规则。
+角色返回的 `needs_user_answer` 条目统一包含 `{question, evidence, decision_point, blocked_action}`。角色仅暴露缺口，由 skill 查账本、按 Decision Exposure Gate 分类并提问，禁止角色自行推进状态或擅定未确认规则。
 
-字段位置由输出契约规定：执行结果位于 task_completion，设计结果位于 design_result；slot 规划结果使用顶层字段。非空时不能将依赖该答案的产物当作成功；无关工作可以继续收集事实。
+字段位置由输出契约绑定：执行结果置于 `task_completion`，设计结果置于 `design_result`，slot 规划置于顶层。数组非空时禁止将依赖该答案的产物判为成功；无关工作可继续收集事实。

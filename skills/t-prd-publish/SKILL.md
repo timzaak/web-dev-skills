@@ -15,123 +15,62 @@ allowed-tools:
 
 # PRD 发布总结与正式文档修正
 
-运行时边界：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`（判断产物写入位置或脚本入口与插件默认冲突时读）
-需求来源边界：`${T_TOOLS_ROOT}/protocols/requirement-source-contract.md`（区分草稿与已发布需求来源或处理两者冲突时读）
-决策连续性和用户决策暴露：`${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md`（提问、更新决策账本、内化 PRD 内容或处理决策暴露门禁时读）
-一致性检查契约：`${T_TOOLS_ROOT}/protocols/prd-code-consistency.md`（构造一致性检查上下文、分级候选问题或验证 subagent 输出时读）
-Subagent 派发：`${T_TOOLS_ROOT}/protocols/subagent-dispatch.md`（派发一致性检查 subagent 时读）
+在实现、测试与 Demo 验收完成后，核对草稿与交付事实（含只读一致性检查），经用户确认发布摘要后以**当前长期产品语义覆写**修正 `docs/prd/<domain>/<feature>.md` 与 `docs/user-stories/**/*.md`（缺正式文档时新建），清理 `.ai/` 草稿并将有效决策内化后移除决策账本。
 
-若草稿、正式 PRD、用户故事或规范之间冲突，以明确澄清为继续条件：停止、说明冲突并等待决策。
+- 运行时边界：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`
+- 需求来源与故事追溯：`${T_TOOLS_ROOT}/protocols/requirement-source-contract.md`
+- 决策连续性与 Artifact Trace：`${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md`
+- 草稿-实现一致性契约：`${T_TOOLS_ROOT}/protocols/prd-code-consistency.md`
+- 验证证据核对：`${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md`
+- Subagent 派发：`${T_TOOLS_ROOT}/protocols/subagent-dispatch.md`
+- 写作规范：`${T_TOOLS_ROOT}/guides/product/prd.md`、`${T_TOOLS_ROOT}/guides/product/user-story.md`
 
-## 目标
+草稿、正式文档、用户故事或规范冲突时停止、说明冲突并等待裁决。
 
-在实现、测试和 Demo 验收完成后，基于 `.ai/prd/<domain>/<feature>.md` 草稿、`.ai/user-stories/<domain>/<feature>.md` draft 用户故事、现有正式 PRD / 用户故事和实现后证据，先总结"草稿提出了什么、最终交付了什么、现有正式文档缺什么或哪里过期"，经用户确认发布摘要后修正增补 `docs/prd/<domain>/<feature>.md` 和 `docs/user-stories/**/*.md`。没有正式 PRD 或合适用户故事文件时才创建。完成后删除对应草稿，并把 `.ai/decision-log/<feature>.md` 中仍然有效的决策内化进正式 PRD 后移除该账本。
+## 核心门禁与边界
 
-正式 PRD 是项目的长期记忆：只沉淀仍成立的长期产品语义，以当前语义覆写过期内容，不让实现细节和过程叙事随发布累积。
+- **阶段前置**：固定在实现、测试与 Demo 验收之后执行；缺少验收完成证据即停止（上游“本阶段通过、业务验收待完成”不作完成证据）。
+- **只写文档不改代码**：范围仅限正式 PRD、正式用户故事、`docs/prd/00-index.md`、草稿清理与账本移除，严禁修改交付代码。
+- **长期语义覆写**：正式 PRD 仅沉淀仍成立的产品语义，以当前语义覆写过期段落（非追加）；删除或降级且具参考价值的实现细节下沉至 `.ai/design/<feature>.md`（若存在），不静默丢弃；严禁写入端点路径、schema、表名/字段名、代码类型/常量、错误码、事件枚举清单或实施进度（一致性“修正文档”结论须改写为能力/规则/边界表述）。
+- **边界与体积门禁**：写入正式 PRD 后运行 `python ${T_TOOLS_ROOT}/scripts/check-prd-boundary.py <prd-path>`；`hard` 发现必须改写并重扫通过；合并后超 300 行（`--max-lines` 可调）为软门禁，须在发布摘要给压缩/拆分方案并由用户裁决。
 
-输出文件：
-- `docs/prd/<domain>/<feature>.md`
-- 可能更新：`docs/prd/00-index.md`、`docs/user-stories/**/*.md`
-- 清理：`.ai/prd` 与 `.ai/user-stories` 草稿、`.ai/decision-log/<feature>.md`（如存在）
+## 输入契约
 
-## 核心约束
+必读（缺失草稿立即失败并提示 `/t-prd [feature]`）：`.ai/prd/<domain>/<feature>.md`、已交付实现（按 `prd-code-consistency.md` 定位）及上述协议与指南。存在时必读：`.ai/user-stories/<domain>/<feature>.md`、`docs/prd/<domain>/<feature>.md`、`docs/prd/00-index.md`、草稿引用的 `docs/user-stories/**/*.md`、`.ai/design/<feature>.md`、`.ai/decision-log/<feature>.md`、`.ai/task/<feature>/.state.json`（仅作实现背景参考）。
 
-- 固定在实现、测试和 Demo 验收完成之后运行；缺少完成证据时停止。
-- 发布摘要确认前，按 `${T_TOOLS_ROOT}/protocols/prd-code-consistency.md` 派发只读 subagent 核对草稿与已交付实现的一致性；主线程负责派发、验证与裁决，检查不修改交付代码。
-- 正式 PRD 只承载长期产品语义。端点明细、schema、建表、代码类型和实施进度状态留在设计、任务或实现证据中；一致性检查"修正文档"结论写入时必须改写为能力、规则或边界表述，不得把端点路径、表名、字段名、代码常量名、错误码或事件枚举清单原文写入。
-- 合并语义是覆写不是追加：以当前产品语义为准重写过期段落，不因内容历史上存在而保留。发布摘要必须给出删除预算——本轮删除或降级什么、实现细节下沉到哪里；被移除且仍有参考价值的内容下沉到 `.ai/design/<feature>.md`（如存在），不静默丢弃。
-- 写入正式 PRD 后运行 `python ${T_TOOLS_ROOT}/scripts/check-prd-boundary.py <prd-path>`：hard 级发现必须改写后重扫通过；单文档超过 300 行（`--max-lines` 可调）属软门禁，在发布摘要中给出压缩或拆分建议并由用户裁决。
-- 发布范围限定为正式 PRD、正式用户故事、PRD 索引、草稿清理和决策账本内化移除；不修改交付代码。故事追溯按 `${T_TOOLS_ROOT}/protocols/requirement-source-contract.md` 的 Story Traceability。
-- 决策内容的内化和旧决策章节迁移按决策连续性协议的 Artifact Trace 执行；发布前利用账本 PRD Trace 核对正文覆盖，发布后核验正式 PRD 可独立表达产品要求。
+## 执行流程
 
-## Input Contract
+### 1. 参数校验与草稿定位
 
-必须读取：
-- `.ai/prd/<domain>/<feature>.md` — 待发布 PRD 草稿
-- `.ai/user-stories/<domain>/<feature>.md` — 待发布 draft 用户故事（如存在）
-- `docs/prd/<domain>/<feature>.md` — 已发布正式 PRD（如存在）
-- `docs/prd/00-index.md` — 正式 PRD 索引（如存在）
-- `docs/user-stories/**/*.md` — 草稿引用的用户故事
-- `.ai/design/<feature>.md` — 相关技术设计（如存在）
-- `.ai/decision-log/<feature>.md` — 跨阶段决策账本（存在时必须读取）
-- `.ai/task/<feature>/.state.json` — 可选实现阶段背景材料（如存在）
-- 本轮交付实现 — 一致性检查的核对对象，按 `${T_TOOLS_ROOT}/protocols/prd-code-consistency.md` 的实现事实定位检索
-- `${T_TOOLS_ROOT}/guides/product/prd.md`
-- `${T_TOOLS_ROOT}/guides/product/user-story.md`
-- `${T_TOOLS_ROOT}/protocols/requirement-source-contract.md`
-- `${T_TOOLS_ROOT}/protocols/prd-code-consistency.md`
+校验 `[feature]` 非空且仅含英文、数字、空格、下划线、连字符；在 `.ai/prd/**/*.md` 按文件名精确匹配（跨多个 domain 匹配时停止交用户选择），锁定目标路径 `docs/prd/<domain>/<feature>.md`。
 
-如果找不到草稿，立即失败并提示先执行 `/t-prd [feature]`。
+### 2. 发布前核查、一致性检查与摘要确认
 
-## 工作流程
+1. **文档与决策核查**：核验草稿章节完整性与内容边界、draft story 的 INVEST/GWT 与引用有效性、与已发布基线/验收证据的对齐度；确认有效 D0/D1 Active Decision 与带产品语义的 Resolved Question 将内化正文（D2 留技术产物，Superseded 排除）；账本发布即删，所有剩余 Deferred Question（尤以 `Must Resolve Before=t-prd-publish` 及更早者）须先解决或经用户确认关闭；规划覆写方案、删除预算与下沉去向、索引更新及体积预估（是否超 300 行）；按 `verification-evidence-contract.md` 核对验证责任表与原始证据。
+2. **草稿-实现只读一致性检查**（须在摘要确认前完成）：
+   - 主线程据设计、`.state.json` 与验收证据确定交付端及实现检索路径（无法定位任何实现即停止并列出检索路径）。
+   - 按 `subagent-dispatch.md` 派发只读 `Agent(subagent_type="general_agent")`（内置 agent，跳过角色注入；多交付端按端并行，单 subagent 仅负责一端），注入草稿 PRD/故事路径、现有正式 PRD 路径、该端检索路径、`prd-code-consistency.md` 规则与候选输出字段及只读约束。subagent 失败或输出不合契约时由主线程按同契约执行并在摘要注明。
+   - 主线程复核 P0/P1 候选的描述与代码证据，剔除无据项并去重，无法核实归入“未能确认”。
+   - 处置：`修正实现` 类已验证 P0 → 停止发布并输出修复建议（属需求变更则按 `decision-continuity-contract.md` 裁决改草稿后重入）；`修正文档` → 列入摘要并改写为产品语义；`产品确认` → 按决策协议暴露裁决。
+3. **摘要确认**：存在 P0 或缺完成证据时停止并给修复建议。通过后向用户展示发布摘要并用 `AskUserQuestion` 确认：草稿→目标路径、变更类型（`revise | append | create-if-missing`）、与正式文档关键差异、对齐与一致性结论（P0/P1/P2 及未能确认项）、待内化有效决策、待写产品事实与用户故事（角色/场景/验收）及引用变化、删除预算与下沉去向、合并行数与超限压缩/拆分建议、索引计划、阻塞风险或“无”。未获确认即结束本轮发布。
 
-### 1. 校验参数与定位草稿
+### 3. 写入正式文档与清理
 
-- 检查 `[feature]` 非空且符合文件名规则（英文、数字、空格、下划线、连字符）
-- 在 `.ai/prd/**/*.md` 中按文件名精确匹配 `[feature]`；多个 domain 匹配时停止并让用户选择
-- 目标路径固定为 `docs/prd/<domain>/<feature>.md`
+1. 按已确认方案修正/增补 `docs/prd/<domain>/<feature>.md`、`docs/user-stories/**/*.md`（保留角色引用、INVEST 与 GWT）及 `docs/prd/00-index.md`（若存在），解决全部 `修正文档` 差异；目标正式 PRD 不存在时新建。
+2. 运行 `python ${T_TOOLS_ROOT}/scripts/check-prd-boundary.py docs/prd/<domain>/<feature>.md`：`hard` 发现（端点/DDL/代码块/`.ai/` 路径）改写并重扫至通过（无法改写交用户裁决）；`review` 发现逐条判定（确属问题改写，误报在收尾说明）。
+3. **删除前追溯门禁**：按 `requirement-source-contract.md` 核对本轮测试的稳定 US ID 可在正式故事唯一定位、已有正式路径引用有效（仅写 US ID 的测试不要求补路径）；映射缺失保留草稿并报收尾未完成，验收语义变化须先重验。
+4. 清理 `.ai/prd/<domain>/<feature>.md`、`.ai/user-stories/<domain>/<feature>.md`（及空目录），并在有效 D0/D1 已内化且无未决/未关闭 Deferred Question 后删除 `.ai/decision-log/<feature>.md`。
 
-### 2. 发布前检查与发布摘要确认
+### 4. 发布后验证与收尾输出
 
-读取草稿、正式 PRD、索引、相关用户故事、设计和验收报告（`.ai/task/<feature>/.state.json` 如存在，仅用于理解实现阶段背景；发布判断以 PRD 草稿、正式文档、设计、质量报告、Demo 验收和交付证据为准）。检查并形成结论：
-
-- 草稿核心章节完整性、PRD 内容边界符合性；draft 用户故事的 INVEST、GWT 和内容边界
-- 草稿引用的用户故事是否存在；草稿、draft 用户故事、正式 PRD / 用户故事和实现后证据的一致性与已说明差异
-- 仍然有效的 D0/D1 Active Decision 及带产品语义的 Resolved Question 是否已内化为正式 PRD 的产品事实；D2 决策是否留在设计与任务产物；Superseded Decision 不得发布为当前事实
-- 是否存在 `Must Resolve Before=t-prd-publish` 或更早但尚未解决的 Deferred Question；存在时先完成用户裁决。账本在发布时移除，因此任何剩余 Deferred Question（无论最迟解决阶段）都必须先解决或经用户确认关闭，不得随账本一起丢失
-- 现有正式 PRD / 用户故事中缺失、过期、冲突或应删除降级的内容：以当前产品语义为准形成覆写方案和删除预算，明确草稿与 draft 用户故事中哪些写入、删去、降级或仅作摘要说明，被移除实现细节的下沉去向；索引是否需要新增或更新条目
-- 是否已有实现和适用测试/Demo 的验收完成证据；按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md` 核对验证责任表与原始证据，所有必要场景已收口，不能把上游"本阶段通过、业务验收待完成"当作发布完成证据
-- 体积预估：现有正式 PRD 与草稿合并后是否超过 300 行；超过时在摘要中给出压缩或拆分建议
-
-#### 草稿与交付实现一致性检查
-
-发布摘要确认前，派发只读 subagent 核对草稿与已交付实现：
-
-- 主线程依据设计、`.ai/task/<feature>/.state.json`（如存在）和验收证据确定本轮交付端与各端实现检索路径；无法定位任何交付实现时停止发布并列出检索路径。
-- 按 `${T_TOOLS_ROOT}/protocols/subagent-dispatch.md` 以 `Agent(subagent_type="general_agent")` 派发（内置 agent，跳过角色注入）；跨多个交付端时按端并行派发，每个 subagent 只负责一个交付端。
-- 派发上下文必须包含：草稿 PRD 路径、draft 用户故事路径、现有正式 PRD 路径（如存在）、该交付端实现检索路径、`${T_TOOLS_ROOT}/protocols/prd-code-consistency.md` 的提取/定位/分级规则与候选问题输出字段、只读约束（不修改代码和文档）。
-- subagent 返回后由主线程验证：重读 P0/P1 候选问题的描述位置与实现证据，剔除证据不足或无法定位的条目并合并重复；无法核实的移入"未能确认"。
-- 差异分级与修复方向按该契约执行，并按以下方式收口：
-  - 修复方向为"修正实现"的已验证 P0 → 停止发布并输出修复建议；确属需求变更的，按决策连续性协议完成裁决并更新草稿后重入发布。
-  - 修复方向为"修正文档"的差异 → 列入发布摘要，按核心约束改写为产品语义后在本轮写入。
-  - 修复方向为"产品确认"的差异 → 按决策连续性协议暴露给用户裁决，不得静默写入。
-
-发现 P0 问题或缺少完成证据时停止发布并输出修复建议。
-
-通过后先向用户展示发布摘要并用 `AskUserQuestion` 请求确认：草稿路径与目标路径、修正增补类型（revise / append / create-if-missing）、与现有正式 PRD / 用户故事的关键差异、草稿与实现后证据的对齐结论（含一致性检查的 P0/P1/P2 结论与未能确认项）、待内化进正式 PRD 的有效决策要点、将写入的长期产品事实与用户故事的角色/场景/验收标准、用户故事引用变化、删除预算（本轮删除或降级的内容及去向）、体积结论（合并后行数与压缩/拆分建议，如超限）、索引更新计划、阻塞风险或"无"。未获得确认则结束本轮发布。
-
-### 3. 写入正式文档
-
-用户确认后：
-- 按已确认的覆写方案修正/增补 `docs/prd/<domain>/<feature>.md` 和 `docs/user-stories/**/*.md`：以当前产品能力、业务规则或验收目标表述，删除或改写过期内容，不使用实施进度或过程叙事措辞；一致性检查中修复方向为"修正文档"的差异必须在本步解决；新增或合并 draft story 时保持角色引用、INVEST 和 GWT 验收标准
-- 目标正式 PRD 不存在时才创建；如索引存在，更新 `docs/prd/00-index.md` 对应条目（遵循目标项目现有索引文件）
-- 写入后立即运行 `python ${T_TOOLS_ROOT}/scripts/check-prd-boundary.py docs/prd/<domain>/<feature>.md`：hard 级发现（端点、DDL、代码块、`.ai/` 路径）改写后重扫直至通过；review 级发现逐条判断，确属问题的改写，误报的在收尾输出中说明
-- 删除草稿前核对本轮测试的稳定 US ID 可在正式故事唯一定位、已有正式路径引用有效；不要求仅有 US ID 的测试补路径。映射缺失则保留草稿并报告收尾未完成，修正后重入；验收语义变化先重新验收。
-- 删除 `.ai/prd/<domain>/<feature>.md` 和 `.ai/user-stories/<domain>/<feature>.md`（如存在）；对应空目录可一并删除
-- 删除 `.ai/decision-log/<feature>.md`（如存在）；删除前提是其仍然有效的 D0/D1 决策已内化到正式 PRD，且无未解决或未经用户确认关闭的 Deferred Question
-
-### 4. 发布后验证
-
-- 重新检查正式 PRD 可读且路径正确；边界扫描以通过状态收尾
-- 确认本轮测试故事映射在正式来源可解析，记录来源迁移；US ID 合并时保留可追溯关系
-- 确认对应 `.ai/prd` 草稿已不存在；`.ai/user-stories` 草稿已不存在或本轮本就不存在
-- 确认 `.ai/decision-log/<feature>.md` 已不存在或本轮本就不存在
-
-## 收尾输出
-
-完成后明确说明：修正增补类型、正式 PRD 路径与行数、正式用户故事更新路径（如有）、一致性检查结论（P0/P1/P2 统计与未能确认项，如存在）、边界扫描结论（hard/review 发现及处理）、删除预算执行情况（已删除或降级的内容及下沉去向）、已删除的草稿路径、已内化的决策要点与已移除的决策账本路径（如存在）、是否更新索引、发布后建议命令（可进入 `/t-release [version]`）。
+核验正式 PRD 可读且边界扫描通过、本轮测试故事映射在正式来源可解析（US ID 合并保留追溯关系）、对应草稿与决策账本均已删除。收尾报告：修正类型、正式 PRD 路径与行数、正式用户故事更新路径、一致性检查统计与未能确认项、边界扫描结果、删除预算执行与下沉去向、已删草稿与已内化决策/已移账本、索引更新状态，以及建议后续命令 `/t-release [version]`。
 
 ## 失败处理
 
-- 草稿不存在 → 提示先执行 `/t-prd [feature]`；多个草稿匹配 → 停止并要求用户指定 feature/domain
-- 草稿或 draft 用户故事存在 P0 问题 → 停止并列出必须修复项
-- 一致性检查修复方向为"修正实现"的已验证 P0 → 停止发布，输出修复建议；确属需求变更的按决策连续性协议改草稿后重入
-- 一致性检查 subagent 调用失败或输出结构不合格 → 主线程按 `${T_TOOLS_ROOT}/protocols/prd-code-consistency.md` 自行完成检查，并在发布摘要中注明由主线程执行
-- 无法定位本轮交付实现 → 停止发布，列出交付端判断依据与已尝试的检索路径
-- 边界扫描存在 hard 级发现 → 改写为产品语义后重扫；无法改写的暴露给用户裁决，不得带病收尾
-- 合并后超过 300 行且用户未在摘要中确认压缩/拆分方案 → 先完成裁决再写入
-- 存在未解决或未经用户确认关闭的 Deferred Question → 先完成裁决或关闭，再执行发布
-- 缺少实现、测试或 Demo 验收完成证据 → 停止并提示先完成对应阶段
-- 用户未确认发布 → 结束本轮发布
-- 写入失败 → 报告路径和错误，保留草稿
-- 正式 PRD 或用户故事写入成功但草稿或决策账本删除失败 → 报告为收尾失败，要求用户手动处理该草稿或账本
+| 失败情形 | 动作 |
+| --- | --- |
+| 草稿缺失 / 多 domain 匹配 | 提示 `/t-prd [feature]` / 停止并让用户指定 feature 与 domain |
+| 草稿或故事 P0 / `修正实现` 已验证 P0 / 缺验收证据 | 停止发布并列出修复项或缺失阶段（需求变更先改草稿后重入） |
+| 无法定位交付实现 | 停止并列出交付端判断依据与已检索路径 |
+| 边界扫描 `hard` / 超 300 行未确认 / 存在未决 Deferred Question | 改写重扫或暴露用户裁决，禁止带病收尾 |
+| 用户未确认 / 写入失败 / 写入成功但删除草稿或账本失败 | 结束发布 / 保留草稿并报错 / 报告收尾失败请手动清理残留 |

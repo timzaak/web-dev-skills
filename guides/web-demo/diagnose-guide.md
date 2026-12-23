@@ -1,9 +1,7 @@
 # Web Demo 失败诊断
 
-诊断前读取 `${T_TOOLS_ROOT}/protocols/diagnostic-report-contract.md`，分类与报告结构只在该协议维护。
+诊断前必读 `${T_TOOLS_ROOT}/protocols/diagnostic-report-contract.md`（主分类、严重级别与报告骨架唯一契约源）；本指南仅定流程、证据优先级与产出时机。
 
-从真实失败 run 的 playwright-output.log 开始，关联截图/trace、统一日志、失败用例和目标项目实现；项目服务日志位置从 scripts/index.md 取得。缺少运行证据时降低置信度，不能凭历史经验判生产缺陷。
-
-区分测试资产、项目实现、身份/数据与环境失败。报告明确失败事实、根因证据、最小修复入口和定向回归；不修改任何代码，也不自行推进流程或调用修复角色。
-
-报告落 `.ai/diagnose/`，骨架见 `${T_TOOLS_ROOT}/protocols/diagnostic-report-contract.md`。编排层按 `${T_TOOLS_ROOT}/protocols/demo-run-repair-contract.md` 分发修复与补测。
+- **取证优先级**：真实失败 run 的 `playwright-output.log` → 同 run 失败截图/trace → 统一日志 → 失败用例与目标项目源码；服务日志路径从目标项目 `scripts/index.md` 获取。证据缺失时主动下调 `confidence`，严禁凭历史经验推定生产缺陷。
+- **只读归因**：区分测试资产、项目实现、身份/数据与环境四类根因，明确失败事实、根因证据、最小修复入口与定向回归命令。严禁修改任何代码、自行推进流程或直接派发修复角色。
+- **产出与交接**：报告落盘 `.ai/diagnose/`（骨架见 `${T_TOOLS_ROOT}/protocols/diagnostic-report-contract.md`）；由编排层按 `${T_TOOLS_ROOT}/protocols/demo-run-repair-contract.md` 调度修复与补测闭环。

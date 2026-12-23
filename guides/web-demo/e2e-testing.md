@@ -1,56 +1,28 @@
 # Demo E2E 测试指南
 
-用于 Demo 开发与功能验证的主入口。
+适用于新增/修改 `demo/e2e/**/*.e2e.ts`、修复 Demo 测试资产及执行单文件/最小回归验证。
 
-## 适用范围
+## 核心工程规则
 
-- 新增或修改 `demo/e2e/**/*.e2e.ts`
-- 修复 Demo 测试代码问题
-- 运行单文件或最小回归验证
+- **路径与数据**：完整用户故事主路径优先经 Demo/E2E 覆盖；业务数据经 UI 流程或 Demo seed 准备，禁在测试内走业务旁路。
+- **定位器**：优先 `data-testid`、可访问性语义 role 与稳定文本，禁脆弱 CSS（完整优先级与 POM 见 `${T_TOOLS_ROOT}/guides/web-demo/authoring.md`）。
+- **状态收敛断言**：`sonner`/toast/Snackbar 仅作辅助反馈，严禁作主判断条件或唯一验收依据；主断言须验证可稳定观察的持久结果（业务状态、列表/详情数据、页面状态、URL、禁用态或常驻错误区）。
+- **目录与清理**：目录结构遵循目标项目 `demo/e2e/{fixtures,helpers,pages,selectors.ts,*.e2e.ts}` 实际布局（不套用旧项目角色目录模板）；运行与清理统一调用项目脚本与 fixture。
 
-## 核心规则
+## 标准执行入口
 
-- 完整用户故事主路径优先用 Demo / E2E 覆盖。
-- 业务数据优先通过 UI 创建或通过 Demo seed 预置，不在测试文件里走业务旁路。
-- 选择器优先 `data-testid`、语义 role、稳定文本，不依赖脆弱 CSS。
-- `sonner`、toast、Snackbar 等自动消失提示只能作为辅助反馈断言，不得作为主判断条件或唯一验收依据。
-- 关键验收断言必须落在可稳定观察的结果上，例如持久业务状态、列表/详情数据、页面状态、URL、禁用态或不会自动消失的错误区域。
-- 运行和清理优先使用项目脚本与统一 fixture。
-
-## 当前目录事实
-
-```text
-demo/e2e/
-├── fixtures/
-├── helpers/
-├── pages/
-├── selectors.ts
-└── *.e2e.ts
-```
-
-角色目录和文件组织以当前 `demo/e2e/` 实际结构为准，不再把旧项目目录命名当默认模板。
-
-## 标准命令
-
-项目环境 hook 或外部/fixture 模式按共享修复契约；后者命令追加 --no-auto-env。启停与清理只调用项目声明的真实入口。
+环境模式（项目本地 hook vs fixture/外部环境）遵循 `${T_TOOLS_ROOT}/protocols/demo-run-repair-contract.md`，后者追加 `--no-auto-env`；启停与清理仅调用项目声明的真实入口：
 
 ```powershell
 uv run scripts/web-demo-test-runner.py demo/e2e/[test-file].e2e.ts
 uv run scripts/web-demo-test-runner.py demo/e2e/[test-file].e2e.ts --log-level verbose
-uv run scripts/web-demo-run-all.py discover   # 批量入口由 /t-tool t-web-demo-run-all 主会话驱动；脚本只辅助发现、进度写盘和汇总
+uv run scripts/web-demo-run-all.py discover   # 批量编排由 /t-tool t-web-demo-run-all 主会话驱动；脚本仅负责发现、断点写盘与汇总
 ```
 
-## 自检
+## 交付自检与索引
 
-- [ ] 测试覆盖真实用户路径
-- [ ] 未使用历史模板中的旧路由示例
-- [ ] 选择器可维护
-- [ ] 关键验收断言不依赖自动消失的 toast/sonner 提示
-- [ ] 已完成最小验证运行
+- [ ] 覆盖真实用户路径，未残留历史模板旧路由
+- [ ] 定位器可维护，主断言不依赖自动消失 toast/sonner
+- [ ] 已完成最小回归验证并留存有效证据
 
-## 参考
-
-- 选择器与 POM：[`authoring.md`](${T_TOOLS_ROOT}/guides/web-demo/authoring.md)
-- 维护与修复：[`maintenance.md`](${T_TOOLS_ROOT}/guides/web-demo/maintenance.md)
-- 失败诊断：[`diagnose-guide.md`](${T_TOOLS_ROOT}/guides/web-demo/diagnose-guide.md)
-- 验收门禁：[`quality.md`](${T_TOOLS_ROOT}/guides/web-demo/quality.md)
+参考：[`authoring.md`](${T_TOOLS_ROOT}/guides/web-demo/authoring.md) · [`maintenance.md`](${T_TOOLS_ROOT}/guides/web-demo/maintenance.md) · [`diagnose-guide.md`](${T_TOOLS_ROOT}/guides/web-demo/diagnose-guide.md) · [`quality.md`](${T_TOOLS_ROOT}/guides/web-demo/quality.md)

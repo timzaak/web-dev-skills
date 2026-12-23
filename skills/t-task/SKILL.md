@@ -15,134 +15,55 @@ allowed-tools:
 
 # 任务规划生成
 
-运行时边界：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`（判断产物写入位置或项目事实与插件默认冲突时读）
-需求来源边界：`${T_TOOLS_ROOT}/protocols/requirement-source-contract.md`（区分草稿与已发布需求来源时读）
-决策连续性和用户决策暴露：`${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md`（提问、更新决策账本或处理决策暴露门禁时读）
-设计生成状态：`${T_TOOLS_ROOT}/protocols/design-contract.md` 的 Design State 节（校验设计 `.state.json` 时读）
+将 `.ai/design/[feature].md` 转化为 `.ai/task/[feature]/` 下的 `phase -> slot -> item` 串行执行计划与 `.state.json`。设计、guide 或 protocol 冲突即停并说明。
 
-任务拆分必须服务于边界清楚、验证闭环明确的执行；如果设计文档、guide 或 protocol 冲突，停止并说明冲突。
+## 共享契约路由
 
-影响规划方向的缺口（任务拆分、交付范围、权限/安全边界、数据模型、兼容性策略、验收标准、测试闭环）先按 Topic 查 Decision Log；仍未解决时用 `AskUserQuestion` 获取答案，回答前不得生成或更新任务。回答后先更新 Decision Log 和设计文档。slot item 数量超过 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 的默认上限时，同样必须由用户授权后才能写入。
+- 运行时与需求边界：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`、`${T_TOOLS_ROOT}/protocols/requirement-source-contract.md`
+- 决策连续性与暴露门禁：`${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md`
+- 设计状态：`${T_TOOLS_ROOT}/protocols/design-contract.md`（`Design State`）
+- 阶段/顺序/拆分/上限/测试集中/角色映射：`${T_TOOLS_ROOT}/protocols/task-phase-execution.md`（参数/规划前读 `Phases`、`Slot Order`、`Design Inputs`、`Role Mapping`、`Slot Item Count Limits`）
+- 状态与验证证据：`${T_TOOLS_ROOT}/protocols/task-state-contract.md`、`${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md`
+- subagent 派发：`${T_TOOLS_ROOT}/protocols/subagent-dispatch.md`
 
-规划测试与验收时读取 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md`，将受影响行为的验证入口、关键断言和承接位置写入现有设计测试章节/阶段计划；交付收尾按同一协议核对证据和待验证项。
+## 参数与输入/输出契约
 
-## 目标
-
-- 从 `.ai/design/[feature].md` 生成 `.ai/task/[feature]/` 任务目录和 `.state.json`。
-- 固定使用 `phase -> slot -> item` 模型；生成串行执行的 item 文件，而不是把 manifest 当执行输入。
-
-## 参数
-
-| 参数 | 说明 |
-|---|---|
-| `[feature]` | 功能名（必填） |
-| `--phase <phase>` | 指定阶段生成；未指定时默认选择第一个 active phase |
-
-## Input Contract
-
-上游输入（来自 `/t-design` 产出）：
-- `.ai/design/[feature].md` — 设计主文档（必须存在）
-  - 必须包含：目标、范围、交付端范围、跨端契约摘要、测试与验收汇总、文件影响范围全量汇总
-  - 应包含：现有实现分析概览、用户故事/PRD/技术预研引用、Decision Trace
-  - 纯技术方案设计可只包含技术预研引用，但必须声明不涉及业务逻辑、产品规则、用户可见流程或验收目标变动
-- 主文档 §4.2 声明的实际分模块文档。生成当前 phase 时按 Design Inputs 读取，不猜文件名。
-- `.ai/design/[feature]/.state.json` — 必须存在且为 `complete`，否则停止并提示恢复 `/t-design [feature]`
-- `.ai/decision-log/[feature].md` — 跨阶段决策账本（存在时必须读取；本阶段不得采用 Superseded Decision）
-
-可选输入：
-- `.ai/task/[feature]/.state.json` — 已有任务状态（增量生成时）
-- `docs/prd/**/*.md`、`.ai/user-stories/**/*.md`、`docs/user-stories/**/*.md`、`.ai/tech-research/**/*.md` — 需求来源
-- `${T_TOOLS_ROOT}/guides/` — 开发规范
-
-解析参数和规划阶段前读取 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 的 Phases 与 Slot Order，校验支持值、active phases 和 slot 顺序；非法或不适用时按协议提示可选阶段，未启用的 phase 不参与生成。
-
-## Output Contract
-
-下游产出：
-- `.ai/task/[feature]/.state.json` — 任务状态文件，包含 phase/slot/item 层级状态
-- `.ai/task/[feature]/<phase>/index.md` — 阶段总览，包含当前 phase 的 Decision Trace
-- `.ai/task/[feature]/<phase>/<slot>.md` — Slot manifest（导航与执行顺序）
-- `.ai/task/[feature]/<phase>/<slot>/<ITEM-ID>-*.md` — 可执行的 item 文件
-
-状态结构、item 字段、slot 顺序、测试集中执行统一参考：
-
-- `${T_TOOLS_ROOT}/protocols/task-state-contract.md`
-- `${T_TOOLS_ROOT}/protocols/task-phase-execution.md`
+| 类别 | 项 | 约束 |
+| --- | --- | --- |
+| 参数 | `[feature]` / `--phase <phase>` | `[feature]` 必填；`--phase` 缺省选首个 active phase，非法或不适用按 `Phases` 提示，未启用 phase 不生成 |
+| 必读上游 | `.ai/design/[feature].md` + §4.2 分模块文档 | 主文档须含目标、范围、交付端范围、跨端契约摘要、测试与验收汇总、文件影响全量汇总（应含现有实现概览、需求/预研引用、Decision Trace；纯技术方案可仅引技术预研，须声明不涉及业务/规则/流程/验收变动）；分模块按 `Design Inputs` 读取，禁猜文件名 |
+| 必读上游 | `.ai/design/[feature]/.state.json` | 必须存在且为 `complete`，否则停止并提示恢复 `/t-design [feature]` |
+| 必读上游 | `.ai/decision-log/[feature].md` | 存在必读；禁采 `Superseded Decision` |
+| 可选上游 | `.ai/task/[feature]/.state.json`、需求/预研文档、`${T_TOOLS_ROOT}/guides/` | 增量状态、按需引用的 `docs/prd/**/*.md` / `.ai/user-stories/**/*.md` / `docs/user-stories/**/*.md` / `.ai/tech-research/**/*.md` 与开发规范 |
+| 下游产出 | `.ai/task/[feature]/.state.json` | 含 phase/slot/item 状态，新生成未执行 item 写 `generated`（禁提前置 `pending`） |
+| 下游产出 | `<phase>/index.md` | 阶段总览、`Decision ID \| Status \| Task/Item Location \| Notes` 追踪表；无 test slot 时说明测试选择与 dev 验证 |
+| 下游产出 | `<phase>/<slot>.md` | Slot manifest：目标边界、`id \| title \| agent \| file` 执行顺序表、上下游摘要（不含完整实现步骤） |
+| 下游产出 | `<phase>/<slot>/<ITEM-ID>-*.md` | 可执行 item，符合 `task-phase-execution.md` 的 `Item Contract` |
 
 ## 生成流程
 
-- 校验 `.ai/design/[feature].md` 存在。读取 Decision Log，核对设计的 Decision Trace，并把 `Must Resolve Before=t-task` 的 Deferred Question 升级为 `needs_user_answer`。
-- 解析 `[feature]` 和 `--phase`；按 task-phase-execution 检测 active phases，未传 `--phase` 时选择第一个 active phase。
-- 按 task-phase-execution 的 Design Inputs 提取当前 phase 的设计文档最小相关上下文：主文档包含目标范围、交付端范围、跨端契约、测试汇总和文件影响范围。未命中相关章节时记录警告，不得编造设计事实。
-- 按 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 判断是否规划 test slot。仅运行现有测试或编译、类型检查、构建时，阶段计划只生成 dev 与 accept；index 说明测试选择和适用的后续 Demo 计划，dev item 的 Validation 至少包含一项可执行验证。需要测试角色编写测试用例、fixture/helper 或专项验证脚本时才规划 test slot。
-- 调度 slot agent 前，先要求其识别当前 slot 的责任闭环（业务能力、接口能力、页面主流程、组件族、测试资产闭环或验收闭环）；技术层、文件类型和实现步骤只作为拆分的辅助线索。
-- 按当前阶段 slot 串行调度相应 agent（映射见下表），每次调度按 `${T_TOOLS_ROOT}/protocols/subagent-dispatch.md` 通过 `Agent` tool 启动。prompt 保持精简：阶段设计摘要、上游 handoff、验证责任表及 verification-evidence-contract 路径、目标 guide/protocol 路径、责任闭环识别要求、输出字段要求、`needs_user_answer` 规则；不得复制 guide、protocol 或 agent 文档中的长篇规则。
-- slot agent 返回后按"Agent Output Contract"执行写入前硬校验；校验失败时终止当前 slot，不写入成功状态，要求重新生成该 slot。硬校验通过后写入当前 slot manifest 和 item 文件，再继续调用下游 slot。
-- 当前阶段已规划的 slot 齐备后生成 `<phase>/index.md`，用 `Decision ID | Status | Task/Item Location | Notes` 表追踪影响当前 phase 的 Active Decision；没有 test slot 时在 index 中说明测试选择和 dev 验证。
-- 收集当前 phase 的 `index.md`、slot manifest 和 item Markdown，运行 `python ${T_TOOLS_ROOT}/scripts/check-decision-closure.py <all-phase-markdown-paths>`；命中项按 Decision Exposure Gate 处理，重新扫描通过前不得交付任务计划。
-- 写入或更新 `.state.json`：当前 phase 新生成且尚未执行的 item 写为 `generated`，再按 task-state-contract 聚合 slot 和 phase；不得在 `/t-task` 中提前改为 `pending`。
-- 返回下一步建议：复杂或高风险任务先运行 `/t-task-check [feature] --phase [phase]`；简单任务可直接运行 `/t-run [feature] --phase [phase]`。
-
-## Agent 调度映射
-
-规划 slot 时读取 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 的 Role Mapping，按当前 phase 与 slot 选择 `subagent_type`；不得按名称猜测角色。
-
-## Slot Manifest 契约
-
-每个 slot manifest 必须包含：
-- slot 目标和边界
-- item 表格：`id | title | agent | file`；表格从上到下即 `/t-run` 执行顺序
-- 必要的上游输入和下游 handoff 摘要
-
-manifest 不得包含完整实现步骤；完整步骤必须写入 item 文件。
-
-## 任务文档风格
-
-任务文档面向 `/t-run` 执行，不承载教程或指南复述：
-
-- 只写当前 feature、phase、slot、item 的可执行事实。
-- 引用 guide、protocol、agent 文档路径，不复制其中的长篇规则。
-- `Work` 写具体动作，不写通用工程原则；`Validation` 写目标项目真实命令、脚本或验收证据，不写抽象测试建议。
-- item 应写明失败边界：失败时定位到哪类问题、由哪个 agent/slot 继续处理。
-- `Handoff` 只保留给顺序中后续 slot/agent 必需的信息；没有交接内容时写 `None`。
-- 受具体决定约束的 item 在 `Goal` 或 `Handoff` 引用稳定 DEC ID，不复制整条决策历史。
-
-## Agent Output Contract
-
-slot agent 输出必须至少包含：
-- `slot`: `dev|test|accept`
-- `manifest_target_file`
-- `manifest_content`
-- `items`: 按执行顺序排列的 item 对象列表，每个 item 包含 `id/file/agent/content`
-- `self_check`: 必填字段、执行顺序、责任闭环拆分、过度拆分、阶段执行规则和 P0/P1 风险自检结果
-
-主流程在每个 slot 返回后执行写入前硬校验（失败则终止该 slot）：
-
-- `slot` 与被调度 agent 匹配；item 必填字段齐备、ID 唯一；manifest 按返回的 items 顺序覆盖全部 items，表格顺序与 `items` 列表一致，且 manifest、item 文件路径和 `.state.json` 计划一致
-- 符合 task-phase-execution 的最小 item 结构、拆分阈值、Slot Item Count Limits、测试集中执行规则
-- `self_check` 存在且未声明未解决 P0/P1；slot agent 已说明 item 的责任闭环
-- 存在把技术层、文件类型或实现步骤当成唯一拆分依据、重复验证命令或不可独立验收的过度拆分时拒绝写入
-- item 数量超限且无用户授权证据时拒绝写入
-- 先写入当前 slot manifest 和 item 文件，再继续调用下游 slot；当前阶段 slot 齐备后再生成 `index.md`；文档写入与 `.state.json` 更新保持同轮完成
+1. **前置与决策门禁**：校验设计主文档与 `.state.json == complete`；读 Decision Log 核对 Decision Trace，将 `Must Resolve Before=t-task` 的 Deferred Question 升级为 `needs_user_answer`。凡影响拆分、范围、权限/安全、数据模型、兼容性、验收标准、测试闭环的缺口先按 Topic 查账本，未解则 `AskUserQuestion`（答前禁生成/更新，答后先更新账本与设计）。
+2. **阶段与设计裁剪**：解析 `[feature]` 与 `--phase`，检测 `active_phases` 并按 `Design Inputs` 提取当前 phase 最小相关设计上下文（未命中章节记警告，禁编造）；按 `Slot Order` 与 `verification-evidence-contract.md` 判定是否规划 `test` slot（仅跑现有测试/编译/类型检查/构建不建 test slot，dev `Validation` 至少一项可执行验证；需测试角色编写用例/fixture/helper/专项脚本才建）。
+3. **串行派发 slot agent**：按 `Slot Order` 与 `Role Mapping`（禁猜角色名）逐 slot 按 `subagent-dispatch.md` 通过 `Agent` 派发。prompt 精简：阶段设计摘要、上游 handoff、验证责任表与 `verification-evidence-contract.md` 路径、目标 guide/protocol 路径、责任闭环识别要求（业务/接口/页面主流程/组件族/测试资产/验收闭环，技术层/文件类型/步骤仅为辅助线索）、输出契约与 `needs_user_answer` 规则（禁复制长篇规范）。
+4. **写入前硬校验与落盘**：每个 slot 返回后校验下列门禁，任一不通过即终止该 slot、不写成功状态并要求重生成或合并：
+   - 输出字段齐备：`slot`（`dev|test|accept` 匹配被调 agent）、`manifest_target_file`、`manifest_content`、`items[]`（有序，每项含 `id/file/agent/content`）、`self_check`（必填字段/顺序/责任闭环/过度拆分/阶段规则且无未解 P0/P1）。
+   - ID 唯一；manifest 表格按 `items` 顺序精确覆盖全部 items，且路径与 `.state.json` 一致；符合 `Item Contract`、拆分阈值、`Slot Item Count Limits`（超限无用户授权拒写）与 `Test Execution Consolidation`；拒收仅按技术层/文件类型/步骤过度拆分、重复验证或不可独立验收的 item。
+   - 文档风格：仅写当前交付可执行事实，引用 guide/protocol/agent 路径不复述长篇规则；`Work` 写具体动作、`Validation` 写真实命令/证据、标明失败边界与责任归属、`Handoff` 无交接写 `None`、受决策约束项在 `Goal`/`Handoff` 引稳定 DEC ID。
+   - 校验通过后立即落盘当前 slot manifest 与 item 文件，再调用下游 slot。
+5. **汇总、闭合扫描与状态写入**：已规划 slot 齐备后生成 `<phase>/index.md`；对本 phase 全部 Markdown（`index.md`、manifest、items）运行 `python ${T_TOOLS_ROOT}/scripts/check-decision-closure.py <all-phase-markdown-paths>`，命中项按 `Decision Exposure Gate` 处理，重扫通过前禁交付。同轮写回 `.state.json`（新 item 置 `generated` 并按 `task-state-contract.md` 聚合）。
+6. **下一步路由**：复杂/高风险推荐 `/t-task-check [feature] --phase [phase]`；简单任务直接 `/t-run [feature] --phase [phase]`。
 
 ## 禁止事项
 
-- 生成或依赖 `agents` 根字段
-- 把 `dev.md`、`test.md`、`accept.md` 当作 `/t-run` 的直接执行输入
-- 当前阶段 slot 并行生成；slot 必须按固定顺序串行
-- 未写入上游 manifest 和 item 文件就调用下游 slot agent
-- 在任务文档中复制 guide/protocol/subagent 的长篇指南，或写与当前交付无关的通用实现建议、培训内容、风格偏好
+- 生成或依赖 `agents` 根字段；将 `dev.md`/`test.md`/`accept.md` 当 `/t-run` 直接执行输入。
+- 并行生成当前阶段 slot，或未落盘上游 manifest/item 即调用下游 slot agent。
+- 在任务文档中复制 guide/protocol/subagent 长篇规则，或写无关通用建议、培训内容与风格偏好。
 
 ## 失败处理
 
-- 设计文档不存在：提示先运行 `/t-design [feature]`
-- slot agent 返回结构不合格（必填字段缺失、manifest 顺序不一致、`self_check` 缺失、覆盖不完整、类型非法、明显过度拆分或超限无授权）：拒绝写入成功状态，要求重新生成或合并该 slot
-- slot agent 生成失败：终止本次任务生成，不写入该 slot 的成功状态，并返回失败 agent 与失败原因
-- slot agent 返回 `needs_user_answer`：按决策纪律提问，回答前不写入该 slot；回答后先同步设计/规划依据，再重新生成该 slot
-
-## 示例
-
-```bash
-/t-task <feature> --phase implementation   # 生成通用实现阶段任务
-/t-task <feature>                   # 未指定 phase 时选择第一个 active phase
-```
+| 故障 | 处置 |
+| --- | --- |
+| 设计文档缺失或状态非 `complete` | 终止，提示先运行或恢复 `/t-design [feature]` |
+| slot 输出结构不合格 / 过度拆分 / 超限无授权 | 拒绝写入成功状态，要求重新生成或合并该 slot |
+| slot agent 生成失败 | 终止本次生成，不写该 slot 成功状态，返回失败 agent 与原因 |
+| slot agent 返回 `needs_user_answer` | 按决策纪律提问，答前禁写该 slot；答后先同步设计/规划依据再重生成 |
