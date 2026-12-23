@@ -4,7 +4,7 @@
   "category": "game",
   "description": "Phaser 4 + Vite + TypeScript browser game frontend template on the current generic runtime: tech-stack baseline, game PRD, testable design, testing guide, tiered acceptance gates and the t-init game domain (from main)",
   "upstream_branch": "main",
-  "upstream_revision": "65843a7f63c6eb72b11426aac3b79017e1bf1508",
+  "upstream_revision": "0f2ef94ff0b1acd8874b06d3aeb95ccafaca9eff",
   "source_paths": [
     ".claude-plugin/plugin.json",
     "guides/game/audio-assets.md",
