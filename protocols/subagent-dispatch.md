@@ -2,7 +2,7 @@
 
 ## Dispatch
 
-调用 `Agent` 工具前执行固定注入序列：
+`Agent` 指当前运行时的子代理派发机制，`subagent_type` 表示工作流角色，无需运行时提供同名工具或类型参数。派发前执行固定注入序列：
 
 1. 确定 `subagent_type`。
 2. Read `${T_TOOLS_ROOT}/agents/` 下与 `subagent_type` 同名的 `.md` 文件全文。
@@ -10,7 +10,7 @@
 4. 追加本次任务最小上下文后调用 `Agent`。
 
 - **缺失门禁**：角色文件缺失时立即停止，返回 `agent "<subagent_type>" 未注册`。禁止仅传路径由子 agent 自行读取（非 Claude 运行时不保证源仓库可读）。
-- **内置豁免**：无角色文件的内置通用 agent（如 `general-purpose`、`general_agent`）跳过注入。
+- **内置豁免**：无角色文件的内置通用 agent 跳过注入。`/t-design` 的只读事实调查同样豁免运行时内置探索类型，任务约束与返回内容见 `${T_TOOLS_ROOT}/protocols/design-contract.md` 的 Design Exploration；模块设计无论使用哪种子代理，均须完整注入 `project-design`。
 
 ## Reuse
 
