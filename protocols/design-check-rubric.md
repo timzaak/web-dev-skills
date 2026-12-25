@@ -17,7 +17,7 @@
 
 ## Clarification Gate
 
-范围、业务规则、权限、公共契约、数据、兼容、验收或测试策略缺口，先按 `${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md` 查账本；仍需用户裁决时由 skill 提问，回答前禁止降级为假设或风险继续推进。`needs_user_answer` 不计缺陷分，未归零禁止进入执行。
+按 `${T_TOOLS_ROOT}/protocols/design-contract.md` 的 Design Challenge 从实际文档反查隐含假设与遗漏分支。仍需用户裁决时由 skill 按 `${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md` 的 Decision Interview 澄清，回答前禁止降级为假设或风险继续推进。`needs_user_answer` 不计缺陷分，未归零禁止进入执行。
 
 ## Detailed Checks
 

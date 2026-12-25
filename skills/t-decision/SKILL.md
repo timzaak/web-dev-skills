@@ -39,11 +39,11 @@ allowed-tools:
 - **证据与具体性**：真实行为、付费、业务阻塞与替代摩擦成本强于“感兴趣/有人觉得有用”；目标用户必须具体到「角色 + 场景 + 可观察后果」；遇“体验更好/更智能/更完整”等模糊词须追问至具体场景、指标或后果。
 - **判断姿态与减法默认**：对每个关键回答明确表态（支持继续 / 削弱继续 / 需更多证据），先找最小可验证价值；禁止空洞附和（“听起来不错”“可以有很多方向”“建议考虑”“后面 PRD 再细化”）。
 - **Scope 显式裁决**：可给推荐，最终 scope 由用户决定；任何扩/缩 scope、暂缓或拒绝须显式记录，禁止静默变更。高影响、不可逆或改变承诺的取舍必须问用户。
-- **AskUserQuestion 规范**：单次仅问 1 个决策，按 brief 结构给出「决策目标 + 选错代价 + 2–3 选项（含收益/代价/风险）+ 推荐项与理由」。多项 scope 选择须逐项提问，未接受项记入 `Possible Expansions` 或 `Not in Scope`。无 `AskUserQuestion` 工具时以同等结构对话提问并停等回复。
+- **范围裁决**：按 `decision-continuity-contract.md` 的 Decision Interview 分轮澄清，说明决策目标、选错代价与 2–3 个选项的收益和风险。多项 scope 逐项确认，明确排除或暂缓的项记入 `Not in Scope` 或 `Possible Expansions`。
 
 ## 六问诘问（必跑门禁）
 
-写 Verdict 前六问逐项须有结论或显式跳过理由；上下文已覆盖项直接引用不复问；单次一问，仅追问影响 Verdict、Scope 或成功标准的问题。用户要求跳过时最多再问 1–2 个最高影响问题，简报须明示证据弱点与未完成项。
+写 Verdict 前六问逐项须有结论或显式跳过理由；上下文已覆盖项直接引用不复问；仅追问影响 Verdict、Scope 或成功标准的问题。用户要求跳过时最多再问 1–2 个最高影响问题，简报须明示证据弱点与未完成项。
 
 | # | 诘问 | 判定与门禁要求 |
 |---|---|---|
@@ -77,7 +77,7 @@ allowed-tools:
 2. 读取上下文，识别已有 PRD、用户故事、决策、技术预研与冲突。
 3. 跑完六问主线，按需选用场景深化透镜，执行前提挑战。
 4. 生成候选选项（含至少 `Minimal` + `Recommended`），确认 scope 变更与关键 D0 决策。
-5. 为 Product Decisions 分配稳定 `DEC` ID、为 Open Questions 分配稳定 `Q` ID（遵循 `decision-continuity-contract.md`）。
+5. 为 Product Decisions 复用或分配稳定 `DEC` ID、为 Open Questions 复用或分配稳定 `Q` ID（遵循 `decision-continuity-contract.md`）。
 6. 按模板写入 `.ai/decision/<feature>.md`，同步创建/更新 `.ai/decision-log/<feature>.md`（Open Questions 禁止进入 Active Decisions）。
 
 ## 收尾与质量门禁

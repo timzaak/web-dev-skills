@@ -28,6 +28,7 @@
 - 同一 feature 并存时：`.ai/prd` / `.ai/user-stories` 表示本轮候选变更意图，`docs/prd` / `docs/user-stories` 表示已发布基线。
 - `/t-tech-research` 在 PRD 草稿后运行时，必读相关 `.ai/prd`、`.ai/user-stories` 与 published baseline 作为产品边界；技术结论不得静默改写产品语义。若预研结论改变范围、业务规则、用户流程或验收目标，必须先通过 `/t-prd` 更新候选 PRD / user story，进入 `/t-design` 前不得保留未解释冲突。
 - 设计、任务、实现、测试、Demo 与检查阶段引用 draft user story 时必须保留原来源路径，不得改写为已发布事实。
+- 预研中因缺必要事实尚未收敛的结论不得作为下游依据；依赖该结论的分支须等 `/t-tech-research` 补证并更新后再继续。
 - 纯技术方案可仅引用 `.ai/tech-research/**/*.md`，但须声明不改变业务逻辑、产品规则、用户可见流程或验收目标。
 - Draft 与 published 在目标、范围、角色、权限、业务状态或验收目标上存在未解释冲突时，停止并报告冲突，禁止自动合并或折中。
 

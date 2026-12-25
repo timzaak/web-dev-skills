@@ -171,10 +171,10 @@
 
 评分前按 `${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md` 执行：
 
-1. 读取账本（如存在）与需求来源，按 PRD Clarification Gate 重建覆盖与确认依据（已发布正式基线不因账本已移除而重确认）。
+1. 读取账本（如存在）与需求来源，按 PRD Clarification Gate 重建依赖与确认依据，复核已选分支的遗漏和已排除分支的残留要求（已发布正式基线不因账本已移除而重确认）。
 2. 运行 `python ${T_TOOLS_ROOT}/scripts/check-decision-closure.py <prd-path>`。
 3. 将缺口分类为 `fact_lookup` / `agent_decision` / `needs_user_answer` / `verification_action`。
-4. `needs_user_answer > 0` 时立即 `AskUserQuestion`，回答前禁止评分或放行；答复入账后先由 `/t-prd` 更新 PRD，再重扫重检。
+4. `needs_user_answer > 0` 时按 Decision Interview 分轮澄清，回答前禁止评分或放行；答复入账后先由 `/t-prd` 更新 PRD，再重扫重检。
 
 **完成态不变量**：`needs_user_answer=0`；PRD Clarification Gate 通过；有效决策已按 Artifact Trace 融入正文且追踪留账本（不要求 PRD 含决策章节或 DEC/Q ID）；账本存在时受影响 Active Decision 均映射于 `PRD Trace` 且正文不采 `Superseded` 决策（账本已移除时按正式产品语义核验）；不含“待确认”“需确认”“待定”“TBD”“需要用户决定”“后续确认”“暂定”等未决表达。
 

@@ -61,7 +61,7 @@ allowed-tools:
 
 1. **域判定与基线检查**：按输入表读取上游产物与同名/相关 PRD（无独立需求文档亦不得跳过）；推断 `<domain>`，无法推断则 `AskUserQuestion` 一次；按路径表选定 `create / draft-from-published / update`。
 2. **信息抽取与依据核验**：汇总账本（抵达本阶段最迟解决点的 Deferred Question 须在写 PRD 前解决）、Decision Brief 与 Tech Research；按 Confirmation Evidence 核对产品选择依据（交付端等技术事实先查预研或代码，不默认提问）；新建 user story 须覆盖用户价值、主验收场景与优先级（`P0/P1/P2`）。
-3. **澄清门禁**：执行 `decision-continuity-contract.md` 的 PRD Clarification Gate（建立 Snapshot、补问、入账），直至 `needs_user_answer=0` 且确认依据完备。
+3. **澄清门禁**：执行 `decision-continuity-contract.md` 的 PRD Clarification Gate（建立 Snapshot，按 Decision Interview 分轮澄清并刷新覆盖），直至 `needs_user_answer=0` 且确认依据完备。
 4. **User Story 补齐与关联**：读取 `guides/product/prd.md`、`user-story.md` 及现有故事索引；已有覆盖直接引用，缺少量场景按 `user-story-template.md`（GWT）写入/追加 `.ai/user-stories/<domain>/<feature>.md`；提取既有 PRD 交叉引用与能力边界。补齐后仍不足：影响产品语义/范围/角色/状态/验收目标则回退步骤 3 停止写入；语义已确认仅缺独立文件则作为追踪覆盖补齐（禁标待用户确认）。
 5. **生成草稿与闭合扫描**：按选定路径写入 `.ai/prd/<domain>/[feature].md`（不适用章节保留并标“不适用”），按 `decision-continuity-contract.md` 的 Artifact Trace 将有效决策融入正文并在账本维护 `PRD Trace`（迁移存量决策章节）。写入后执行：
    ```bash

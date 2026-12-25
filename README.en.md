@@ -33,6 +33,8 @@ Users explicitly invoke commands. Use `/t-tool t-how` for routing. From an exist
 
 Use t-tech-research first when feasibility, dependencies or costs are the main unknown, and converge with PRD before design. Only purely technical changes that do not alter business behavior, product rules, user flows or acceptance goals may proceed directly from research to design.
 
+From the initial decision through design, the AI checks facts first and groups independent questions into rounds. Reply by number. Follow-ups cover only choices that still apply and remain unresolved.
+
 `t-prd-check`, `t-design-check` and `t-task-check` remain optional, risk-based checks. They do not replace post-implementation acceptance.
 
 ## Phases and project constraints

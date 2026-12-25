@@ -71,6 +71,8 @@ No argument → run `ls <CLONE_PATH>/skills/` to list available sub-skills, then
 /t-tool t-super-run user-management --phase implementation
 ```
 
+从立项到设计，AI 先查事实，再按依赖分轮提问。可按编号回答或明确接受全部推荐。工具不支持多题时可拆批，没有提问工具时直接在对话中回答。
+
 不带参数运行 `/t-tool` 会列出本仓库 `skills/` 下所有可用子 skill。
 
 ## 项目级映射配置
