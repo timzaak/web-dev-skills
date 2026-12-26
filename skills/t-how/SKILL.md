@@ -34,7 +34,7 @@ t-decision -> t-prd / t-tech-research（无固定顺序，进设计前收敛）
 |---|---|---|
 | 从零做新功能 | `/t-tool t-decision <feature>` | 立项门禁；按主未知项进 PRD 或技术预研 |
 | 技术可行性/依赖/成本不明 | `/t-tool t-tech-research <feature>` | 改变产品语义时回 `t-prd` 更新 |
-| 写/更新 PRD 草稿 | `/t-tool t-prd <feature>` | 仅写 `.ai/prd` 候选草稿 |
+| 写/更新 PRD 草稿 | `/t-tool t-prd <feature>` | 仅写 `.ai/prd` 候选草稿；含体验需求补齐与独立体验复核 |
 | 已验收需求转正 | `/t-tool t-prd-publish <feature>` | 长期事实合并回 `docs/` |
 | 技术设计 | `/t-tool t-design <feature>` | 主文档 + 真实模块设计，契约源唯一 |
 | 实现 + 测试 | `/t-tool t-super-run <feature> --phase <phase>` | 合并规划与执行；`--phase` 必填，单次一阶段 |

@@ -25,3 +25,4 @@
 | 实现 / 修复 / 测试 agent | `${T_TOOLS_ROOT}/protocols/agent-task-output-contract.md` |
 | 验收 agent | `${T_TOOLS_ROOT}/protocols/agent-task-output-contract.md` + `${T_TOOLS_ROOT}/protocols/acceptance-contract.md` 验收扩展（派发前须注入本轮范围、实际证据入口、验证责任表与上游承接场景） |
 | `project-design` | `${T_TOOLS_ROOT}/protocols/design-contract.md` |
+| `prd-ux-reviewer` | `${T_TOOLS_ROOT}/protocols/prd-ux-review-contract.md` |

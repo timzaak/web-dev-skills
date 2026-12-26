@@ -35,6 +35,8 @@ Use t-tech-research first when feasibility, dependencies or costs are the main u
 
 From the initial decision through design, the AI checks facts first and groups independent questions into rounds. Reply by number. Follow-ups cover only choices that still apply and remain unresolved.
 
+`t-prd` completes requirements to a testable level of experience detail (entry points, feedback, error recovery, accessibility baseline). Before delivery an independent read-only subagent reviews the draft for experience gaps: missing expressions are completed by `t-prd` from the review's proposed edits, while experience choices that trade off scope or flow are left to you.
+
 `t-prd-check`, `t-design-check` and `t-task-check` remain optional, risk-based checks. They do not replace post-implementation acceptance.
 
 ## Phases and project constraints
