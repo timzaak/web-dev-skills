@@ -59,7 +59,7 @@ tools:
 - 只修改 `*_scenarios.rs`、测试 helper、模块注册等测试拥有的文件。
 - validation 只要求 `cd backend && cargo check --tests` 或建议 runner 命令。
 - completion criteria 不得要求目标测试全部通过。
-- 需要真正执行目标测试时，交给 runner item 按 `${CLAUDE_PLUGIN_ROOT}/protocols/backend-test-execution.md` 执行，runner 命令统一写成 `uv run scripts/backend-test.py -- [filter]`。
+- 需要真正执行目标测试时，交给 runner item 按 `${CLAUDE_PLUGIN_ROOT}/protocols/backend-test-execution.md` 执行，runner 命令统一写成 `uv run scripts/backend-test.py [-- <filter>]`。
 
 ## Planning Contract
 

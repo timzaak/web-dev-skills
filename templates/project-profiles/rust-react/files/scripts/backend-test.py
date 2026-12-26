@@ -251,6 +251,8 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         nargs=argparse.REMAINDER,
         help="Arguments passed to 'cargo nextest run' after '--'.",
     )
+    if argv == ["--"]:
+        parser.error("Remove '--' for a full run or supply nextest arguments after it.")
     return parser.parse_args(argv)
 
 

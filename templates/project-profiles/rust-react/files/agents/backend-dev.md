@@ -102,7 +102,7 @@ uv run scripts/backend-test.py -- -E 'package(<crate>) and test(<pattern>)'
 ```
 
 - 没有新增/改动单元测试时跳过本步，并在完成报告中说明原因（如改动仅为 DTO/路由注册/字段透传/OpenAPI 注解）。
-- `[filter]` 收敛到本次相关的最小测试范围；不要默认跑全量 `uv run scripts/backend-test.py --`。
+- `[filter]` 收敛到本次相关的最小测试范围；不要默认跑全量 `uv run scripts/backend-test.py`。
 - `<crate>` 必须是 `backend/<dir>/Cargo.toml` 中 `[package] name = "..."` 的实际值（不得假设包名等于目录名）。
 
 **禁止用裸 `cargo test` 或 `cargo nextest run` 直接运行后端测试。** 后端测试统一入口是 `uv run scripts/backend-test.py`：它负责测试容器环境（PostgreSQL/Redis）、必要环境变量注入和测试代码 DDL guard。绕过它会缺失环境与 guard，产生不可靠结果。

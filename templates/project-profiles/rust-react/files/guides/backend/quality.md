@@ -48,7 +48,7 @@ cd backend && cargo check --package <api-package>
 uv run scripts/backend-test.py -- <targeted filter>
 ```
 
-默认定向覆盖本次改动。仅用户明确要求全量，或影响范围无法可靠收敛时，升级全量 `uv run scripts/backend-test.py --`，记录原因且全量结果必须通过；不得用裸 `cargo test/nextest` 绕过项目环境和 DDL guard。
+默认定向覆盖本次改动。仅用户明确要求全量，或影响范围无法可靠收敛时，升级全量 `uv run scripts/backend-test.py`，记录原因且全量结果必须通过；不得用裸 `cargo test/nextest` 绕过项目环境和 DDL guard。
 
 环境启停、健康检查和清理使用目标项目真实入口，不用固定睡眠代替就绪探测。重复代码检查按公共协议限定范围和触发条件，不扫描无关代码或自动安装工具。
 

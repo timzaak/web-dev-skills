@@ -11,7 +11,7 @@
 
 先做最窄、可靠的定向验证；全量测试只作为升级路径，不是默认动作。
 
-runner 不得因为“省事”或“保证覆盖”直接执行全量 `uv run scripts/backend-test.py --`。全量只能在定向命令无法稳定选中预期测试、影响范围无法收敛、或发布/验收门禁明确要求时使用，并必须记录升级原因。
+runner 不得因为“省事”或“保证覆盖”直接执行全量 `uv run scripts/backend-test.py`。全量只能在定向命令无法稳定选中预期测试、影响范围无法收敛、或发布/验收门禁明确要求时使用，并必须记录升级原因。
 
 ## Workflow
 
@@ -19,7 +19,7 @@ runner 不得因为“省事”或“保证覆盖”直接执行全量 `uv run s
 - 读取 runner item 的 `Expected Test Manifest`，建立预期测试函数清单。
 - 运行 `uv run scripts/check-test-runner-coverage.py <feature> --layer backend`，或等价执行 `cargo nextest list`，确认定向命令会选中全部预期测试。
 - 选择最小可靠测试范围。
-- 若 item validation 只有全量 `uv run scripts/backend-test.py --` 且没有升级原因，先修正为定向命令或返回任务规划缺陷；不得直接执行全量。
+- 若 item validation 只有全量 `uv run scripts/backend-test.py` 且没有升级原因，先修正为定向命令或返回任务规划缺陷；不得直接执行全量。
 - 运行定向测试，覆盖当前 runner item 汇总的全部相关 authoring item。
 - 解析失败并记录命令、测试名、文件/行、失败类型和关键消息。
 - 判断所有权：机械性测试问题可修测试；生产代码问题委派 `backend-dev`。
@@ -40,22 +40,22 @@ runner 不得因为“省事”或“保证覆盖”直接执行全量 `uv run s
 后端测试统一使用：
 
 ```bash
-uv run scripts/backend-test.py -- [filter]
+uv run scripts/backend-test.py [-- <filter>]
 ```
 
 常用形态：
 
 ```bash
-uv run scripts/backend-test.py --
+uv run scripts/backend-test.py
 uv run scripts/backend-test.py -- <test_name>
 uv run scripts/backend-test.py -- -E 'package(<crate>)'
 uv run scripts/backend-test.py -- -E 'test(<pattern>)'
 uv run scripts/backend-test.py -- -E 'package(<crate>) and test(<pattern>)'
 ```
 
-runner 命令以覆盖来源和变更范围推导；同一业务场景或 package/module 使用同一个最小可靠命令。全量 `uv run scripts/backend-test.py --` 仅在定向范围不可靠或门禁要求时使用。
+runner 命令以覆盖来源和变更范围推导；同一业务场景或 package/module 使用同一个最小可靠命令。全量 `uv run scripts/backend-test.py` 仅在定向范围不可靠或门禁要求时使用。
 
-`[filter]` 是可选参数；没有 filter 时命令就是 `uv run scripts/backend-test.py --`。
+`<filter>` 是可选参数；全量运行用 `uv run scripts/backend-test.py`。全量命令不得追加 `--`，且必须说明升级原因。传递 nextest 参数时在参数前加 `--`。
 
 ## Coverage Manifest
 

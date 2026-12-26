@@ -7,14 +7,14 @@
 后端测试统一使用目标项目内脚本入口：
 
 ```bash
-uv run scripts/backend-test.py -- [filter]
+uv run scripts/backend-test.py [-- <filter>]
 ```
 
 需要显式复用环境时：
 
 ```bash
 uv run scripts/test-start.py
-uv run scripts/backend-test.py --
+uv run scripts/backend-test.py
 uv run scripts/test-stop.py
 ```
 
@@ -49,7 +49,7 @@ uv run scripts/test-stop.py
 
 ```bash
 # 全量后端测试
-uv run scripts/backend-test.py --
+uv run scripts/backend-test.py
 
 # 按测试名或 pattern 定向执行
 uv run scripts/backend-test.py -- test_scenario
@@ -61,7 +61,7 @@ uv run scripts/backend-test.py -- -R latest
 uv run scripts/backend-test.py -- -E 'package(<crate>) and test(<pattern>)'
 ```
 
-`[filter]` 是传给底层测试运行器的可选参数；没有 filter 时命令就是 `uv run scripts/backend-test.py --`。
+`<filter>` 是传给底层测试运行器的可选参数；没有 filter 时命令就是 `uv run scripts/backend-test.py`。
 
 格式与静态检查收口：
 
