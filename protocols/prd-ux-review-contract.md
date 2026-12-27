@@ -16,7 +16,7 @@
 3. 本轮已确认的体验相关决策（`DEC` ID 与结论）及用户在对话中明确给出的体验要求。
 4. 功能是否含模型生成、推断或自动决策能力。
 5. 模式：`review`（首轮）或 `verify`（裁决落地后的复审，附本轮落笔的裁决与改动位置）。
-6. `${T_TOOLS_ROOT}` 实际路径；运行时不保证子 agent 可读源仓库时，改为内联体验需求基线的「体验维度与落点」「用户故事场景的体验写法」及本契约的 `Review Procedure`、`Classification`、`Output` 全文。
+6. `${T_TOOLS_ROOT}` 实际路径；运行时不保证子 agent 可读源仓库时，改为内联体验需求基线的「体验维度与落点」「可测指标」「用户故事场景的体验写法」及本契约的 `Review Procedure`、`Classification`、`Output` 全文。
 
 ## Review Procedure
 
@@ -45,6 +45,7 @@
 - `P0`：草稿体验语义与 Active Decision、已发布基线或用户明确要求冲突；适用面声明与 PRD 内容矛盾。
 - `P1`：主路径动作无可见结果；用户可触发的失败场景缺恢复路径或数据去向；不可逆或高代价操作无防护策略；模糊表述导致无法验收；PRD 与故事在体验语义上不一致。
 - `P2`：一致性、文案、默认值、可控性、效率类缺口；无障碍底线未声明。
+- **指标定级**：违反体验需求基线「可测指标」表（`UX-M*`）的缺口，severity 不得低于该指标「默认严重度」，触发上述 P0/P1 定性规则时上调；`metric_refs` 必须引用具体指标编号，禁止凭感觉定级。未违反指标的缺口沿用上述定性规则。
 
 `completion` 类无论级别均返回改动；`needs_user_answer` 类中 `P0`/`P1` 全部返回，`P2` 仅在影响验收目标、范围或成本时返回，其余记入 `notes`。
 
@@ -65,6 +66,7 @@
       "id": "UX-001",
       "dimension": "feedback-states",
       "severity": "P0|P1|P2",
+      "metric_refs": ["UX-M2"],
       "location": "<文件路径#章节 | 故事 ID 场景 N>",
       "evidence": "<草稿原文片段；已确认来源的路径与位置（如有）>",
       "problem": "谁在哪一步遇到什么",
@@ -91,6 +93,7 @@
 ```
 
 - **状态映射**：`success` = 复核完成且 `needs_user_answer` 为空（含 `not_applicable`）；`partial` = 复核完成但存在 `needs_user_answer`；`failed` = 输入不可读或核查未完成（`errors` 列明）。
+- **`metric_refs`**：finding 违反体验需求基线「可测指标」表时引用对应指标编号（如 `UX-M2`）；非指标类缺口填 `[]`。
 - **`needs_user_answer`**：前四字段沿用 `${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md` 的 Agent Decision Gap，`decision_point` 用以 `ux.` 开头的稳定语义键；`recommended_change` 须为可直接落笔的成稿文本（只含写入产物的需求文本，不含操作说明），使肯定回答即可落地。
 - **`changes`**：与 `completion` 类 finding 一一对应，`before` 为草稿原文；`verify` 模式下不得出现与落笔裁决无关的新改动。
 - **幂等**：草稿未变时重复派发应返回同一组缺口（相同位置与主题），不新增、不放大；已落笔的 `completion` 改动在 `verify` 中不再出现。
@@ -100,6 +103,7 @@
 - **首轮**（`review`）：逐条核对 `changes` 的 `evidence` 与 PRD Grill Snapshot、账本、已发布基线一致后落笔（`before` 与现文不符时按 `location` 定位改写，依据不成立的条目不落笔并说明，`after` 中残留的 `DEC`/`Q` ID 或未决表达先剔除）；随后重跑 `check-decision-closure.py`。
 - **有裁决项**（`partial`）：按 Decision Interview 一轮提问（每题附 `recommendation`），答复入账（`Topic` 以 `ux.` 开头，如 `ux.export.failure-recovery`）并刷新 `PRD Trace`；按 `recommended_change` 或用户改写内容落笔后以 `verify` 模式重派一次。
 - **停止条件**：`verify` 仍返回 `needs_user_answer` 时停止循环并报告剩余项与原因；`verify` 返回的 `changes` 落笔后仅重跑闭合扫描，不再派发；禁止调用方或复核方自行折中写入。
+- **复核记录**：复核收敛（`verify` 通过或适用面 `not_applicable`）后，调用方将记录落盘 `.ai/quality/prd-ux-review-<feature>-<YYYYMMDD-HHMMSS>.md`：`review_mode`、最终 `status`、findings 逐条（位置、维度、severity、`metric_refs`、处置结果）、`needs_user_answer` 收敛结论。该记录是 `/t-prd-check` UX Review Gate（见 `${T_TOOLS_ROOT}/protocols/prd-check-rubric.md`）与验收侧 UX 门禁（见 `${T_TOOLS_ROOT}/protocols/acceptance-contract.md`）的核验依据；记录缺失时下游按「体验复核未跑」处理。
 - **`review_mode`**：`subagent`（派发成功）| `inline`（降级执行）| `skipped`（适用面 `not_applicable`）| `unexecuted`（未能完成），调用方在收尾如实标注。
 - **降级**：运行时无子 agent 能力或派发失败时，主会话按同角色与本契约执行并在收尾注明 `review_mode: inline`；内联模式缺少独立上下文，须额外逐项核对写作时自行补入的体验行为（状态表现、默认值、防护方式、操作命名）是否均有确认依据，无依据者一律归 `needs_user_answer`。无法完成时保留草稿，以 `review_mode: unexecuted` 如实报告。
 - **门禁**：复核完成且 `needs_user_answer=0` 方可收尾；`notes` 仅转述，不写入产物。

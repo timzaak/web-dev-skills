@@ -123,11 +123,26 @@
 
 草稿与发布基线差异归 [PRD Score — 草稿与发布基线（15）](#prd-score--草稿与发布基线15)；本门禁仅检验 PRD 与 user story 间自洽性。
 
+## UX Review Gate
+
+独立于分数计算的门禁（不参与扣分），评分前核验目标制品的体验复核状态。体验维度不再是 `P2` 引用：复核未跑或 `P0`/`P1` 未清零时量表封顶。
+
+**核验依据**（按优先级取最近一次）：`.ai/quality/prd-ux-review-<feature>-*.md` 复核记录（见 [体验复核契约复核记录](${T_TOOLS_ROOT}/protocols/prd-ux-review-contract.md)）；同会话内 `/t-prd` 收尾输出的体验复核结论。记录缺失或不可读时按「未跑」处理，禁止假设已复核。
+
+**封顶规则**：出现任一情形，`PRD Score` 与 `User Story Score` 均封顶 `70`（打回档）：
+
+- 体验复核未跑（记录缺失、`review_mode: unexecuted`）或功能有用户可见面而适用面声明缺失；
+- 复核 `status=partial`（`needs_user_answer` 未收敛）；
+- 最近一次复核仍存在未处置的 `P0`/`P1` findings（`completion` 改动已全部落笔并经 `verify` 收敛的除外）。
+
+适用面 `not_applicable`（无用户可见面且附声明依据）时本门禁记 `not_applicable`，不封顶。报告须显式输出本门禁结论；封顶时标注原因（`未跑` / `未收敛` / `P0/P1 未清零`，并列明对应 findings 条目）。解除封顶须由 `/t-prd` 重跑体验复核至收敛，再重跑本检查。
+
 ## Final Score
 
 - `PRD Score = 基础章节(40) + 用户故事引用(20) + 分层与禁止内容(25) + 草稿与发布基线(15)`（`0–100`）。
 - `User Story Score = 结构(30) + INVEST(40) + 禁止内容与门禁(30)`（`0–100`）。
 - 一致性门禁：`pass / fail`。无跨制品合并 `Total Score`，报告并列输出两份分数与一致性结论。
+- UX Review Gate 触发封顶时，两份分数按封顶值 `70` 参与评级，并在报告中标注封顶原因；解除原因后按实际得分重评。
 
 ## Severity
 
@@ -153,6 +168,7 @@
 - `PRD Score` 与 `User Story Score` 各自维度分值之和必须等于 `100`；每项扣分须具文件定位。
 - 存在 `confirmed P0` 时对应制品判不通过（PRD P0 → PRD 不通过；User Story P0 → User Story 不通过）；`disputed` 或 `assumption` 不计 P0。
 - Consistency Gate `fail` 时无论分数高低整体判不通过。
+- UX Review Gate 判定「未跑 / 未收敛 / P0/P1 未清零」时，无论原始得分高低，两份分数均以 `70` 为上限输出；不得以 P2「表达改进」名义规避封顶。
 - 存在 `needs_user_answer` 时禁止给出通过结论，须先经 `AskUserQuestion` 解决。
 - `P2` 不阻断结论，仅作修复建议。
 
@@ -180,5 +196,5 @@
 
 ## Output Requirements
 
-- **控制台摘要与报告必填**：`PRD Score` 与 `User Story Score`（总分、等级、分维得分）、一致性门禁结论（`pass`/`fail` 及阻塞项）、P0/P1/P2 统计、质量门禁结果（New-Document Gate、Decision Closure Gate）、PRD 分层检查结果、前 3 个关键问题、报告路径、用户澄清状态（无阻塞澄清 / 已通过 `AskUserQuestion` 解决 / 等待用户回答）、Decision Log 路径与决策闭合扫描结果。
+- **控制台摘要与报告必填**：`PRD Score` 与 `User Story Score`（总分、等级、分维得分）、一致性门禁结论（`pass`/`fail` 及阻塞项）、UX Review Gate 结论（`passed`/`not_applicable`/封顶及原因与条目）、P0/P1/P2 统计、质量门禁结果（New-Document Gate、Decision Closure Gate）、PRD 分层检查结果、前 3 个关键问题、报告路径、用户澄清状态（无阻塞澄清 / 已通过 `AskUserQuestion` 解决 / 等待用户回答）、Decision Log 路径与决策闭合扫描结果。
 - **详细报告补充**：总体评估、质量门禁、PRD 分层检查、各功能按维度表逐项得分、P0/P1/P2 问题清单、优先修复建议。
