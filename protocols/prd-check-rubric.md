@@ -125,17 +125,10 @@
 
 ## UX Review Gate
 
-独立于分数计算的门禁（不参与扣分），评分前核验目标制品的体验复核状态。体验维度不再是 `P2` 引用：复核未跑或 `P0`/`P1` 未清零时量表封顶。
+独立门禁（不参与扣分），评分前核验最近一次 `.ai/quality/prd-ux-review-<feature>-*.md`（见 [体验复核契约](${T_TOOLS_ROOT}/protocols/prd-ux-review-contract.md)）或同会话 `/t-prd` 收尾结论；缺失或不可读按「未跑」处理。
 
-**核验依据**（按优先级取最近一次）：`.ai/quality/prd-ux-review-<feature>-*.md` 复核记录（见 [体验复核契约复核记录](${T_TOOLS_ROOT}/protocols/prd-ux-review-contract.md)）；同会话内 `/t-prd` 收尾输出的体验复核结论。记录缺失或不可读时按「未跑」处理，禁止假设已复核。
-
-**封顶规则**：出现任一情形，`PRD Score` 与 `User Story Score` 均封顶 `70`（打回档）：
-
-- 体验复核未跑（记录缺失、`review_mode: unexecuted`）或功能有用户可见面而适用面声明缺失；
-- 复核 `status=partial`（`needs_user_answer` 未收敛）；
-- 最近一次复核仍存在未处置的 `P0`/`P1` findings（`completion` 改动已全部落笔并经 `verify` 收敛的除外）。
-
-适用面 `not_applicable`（无用户可见面且附声明依据）时本门禁记 `not_applicable`，不封顶。报告须显式输出本门禁结论；封顶时标注原因（`未跑` / `未收敛` / `P0/P1 未清零`，并列明对应 findings 条目）。解除封顶须由 `/t-prd` 重跑体验复核至收敛，再重跑本检查。
+- **封顶 70（打回档）**：复核未跑（含 `unexecuted`）、有用户可见面却缺适用面声明、复核 `status=partial`，或存在未处置 `P0`/`P1` findings（已落笔并经 `verify` 收敛的除外）时，`PRD Score` 与 `User Story Score` 均封顶 `70`。
+- **豁免与解除**：适用面 `not_applicable`（附依据）记 `not_applicable` 不封顶；封顶时报告须标注原因与对应 findings，须由 `/t-prd` 重跑复核至收敛后再重检解除。
 
 ## Final Score
 

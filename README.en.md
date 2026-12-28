@@ -35,9 +35,9 @@ Use t-tech-research first when feasibility, dependencies or costs are the main u
 
 From the initial decision through design, the AI checks facts first and groups independent questions into rounds. Reply by number. Follow-ups cover only choices that still apply and remain unresolved.
 
-`t-prd` completes requirements to a testable level of experience detail (entry points, feedback, error recovery, accessibility baseline). Before delivery an independent read-only subagent reviews the draft for experience gaps: missing expressions are completed by `t-prd` from the review's proposed edits, while experience choices that trade off scope or flow are left to you. The experience baseline carries a measurable metric table (main-path step budget, 7-state matrix, feedback latency, mobile usability, dangerous-operation confirmation, error recovery, empty-state guidance); reviews and acceptance grade findings by metric ID instead of gut feeling.
+`t-prd` completes requirements to a testable level of experience detail (backed by the measurable metrics in [guides/product/ux.md](guides/product/ux.md)). Before delivery an independent read-only subagent reviews the draft for experience gaps: missing expressions are completed from proposed edits, while scope or flow trade-offs are left to you.
 
-`t-prd-check`, `t-design-check` and `t-task-check` remain optional, risk-based checks. They do not replace post-implementation acceptance. `t-prd-check` is coupled with the UX review: if the review has not run or its P0/P1 findings are unresolved, both rubric scores are capped at 70 (send-back band). Post-implementation acceptance includes an independent UX gate: desktop and 375px mobile screenshots, a main-path walkthrough record and per-state matrix evidence are all required — passing e2e assertions alone is not UX acceptance; UX P1 issues (broken main path, dead-end states, unusable mobile) block acceptance.
+`t-prd-check`, `t-design-check` and `t-task-check` remain optional, risk-based checks (`t-prd-check` is coupled with the UX review gate) and do not replace post-implementation acceptance. Post-implementation acceptance includes an independent UX gate for user-visible changes—passing e2e assertions alone is not UX acceptance.
 
 ## Phases and project constraints
 
