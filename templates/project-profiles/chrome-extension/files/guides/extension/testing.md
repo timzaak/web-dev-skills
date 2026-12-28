@@ -2,7 +2,7 @@
 
 真实浏览器/场景验证优先覆盖扩展加载、跨上下文通信和用户路径；仅在这些路径难稳定覆盖重要业务规则或异常边界时新增 Vitest，并说明可观察回归及覆盖缺口。允许不新增局部测试，受影响的现有测试仍需定向验证。先确认项目现有 scripts、fixtures 与依赖版本，再选择受影响范围。
 
-需要用户当前标签页、登录态或已安装扩展的现场验证时，先读 [用户 Chrome 调试](${CLAUDE_PLUGIN_ROOT}/guides/extension/live-browser.md)，采用 Chrome DevTools MCP；本页的临时 profile 负责独立回归，两种证据不得互相冒充。`extension-test` 仍负责 Vitest，现场采集由开发角色或主会话完成。
+需要用户当前标签页、登录态或已安装扩展的现场验证时，先读 [用户 Chrome 调试](live-browser.md)，采用 Chrome DevTools MCP；本页的临时 profile 负责独立回归，两种证据不得互相冒充。`extension-test` 仍负责 Vitest，现场采集由开发角色或主会话完成。
 
 ## Vitest（`extension` 阶段）
 
@@ -11,7 +11,7 @@
 - 测消息 handler 的业务分支、接收端非法输入与权限拒绝、项目存储迁移、错误处理、hooks 和有状态 UI。不要重复验证库自身的 fallback/watch 或静态渲染事实。
 - fakeBrowser 不模拟浏览器进程、真实权限或 worker 生命周期；单测可验证状态恢复函数，实际挂起/重启由浏览器测试提供证据。
 - React 组件用 Testing Library / userEvent；shadow UI 使用共享 render helper，将查询限定在 shadow root，覆盖卸载清理。
-- 需要后端请求隔离时用 MSW 的 Node 测试环境，覆盖 UI 和 handler 调用的客户端；“无需后端”只适用于该隔离测试。通用原则按 [frontend testing](${CLAUDE_PLUGIN_ROOT}/guides/frontend/testing.md) 读取。
+- 需要后端请求隔离时用 MSW 的 Node 测试环境，覆盖 UI 和 handler 调用的客户端；“无需后端”只适用于该隔离测试。通用原则按 [领域任务契约](../../protocols/domain.md) 读取。
 
 配置或 API 不确定时查 [WXT Unit Testing](https://wxt.dev/guide/essentials/unit-testing.html)。
 
@@ -21,11 +21,11 @@
 
 ### 输入与资产
 
-- 已有 WXT 工程缺少 Demo 基础设施时，执行 `/t-tools:t-init`（扩展 Demo 设施场景），见 [初始化流程](${CLAUDE_PLUGIN_ROOT}/skills/t-init/references/extension-demo-init.md)。初始化只验证基础设施与选定入口的实际加载，不替代本阶段的用户故事交付与验收。
+- 已有 WXT 工程缺少 Demo 基础设施时，见 [初始化流程](../../skills/t-init/references/extension-demo-init.md)。初始化只验证基础设施与选定入口的实际加载，不替代本阶段的用户故事交付与验收。
 - 从设计主文档及 `extension.md` 确认用户故事、扩展入口、宿主站点、权限、消息/存储、生命周期、后端依赖与环境模式。未规划用户故事演示时不启用本阶段。
-- 测试资产置于目标项目 `demo/e2e/extension/`，按实际故事分组；fixture、helper 和用例由 `extension-demo-dev` 维护。任务或报告保留 draft 或 published 故事的真实来源路径，不把草稿写成已发布事实；代码注释遵循 `${CLAUDE_PLUGIN_ROOT}/protocols/code-comment-contract.md`，不引用临时工作流路径。
+- 测试资产置于目标项目 `demo/e2e/extension/`，按实际故事分组；fixture、helper 和用例由 `extension-demo-dev` 维护。任务或报告保留 draft 或 published 故事的真实来源路径，不把草稿写成已发布事实；代码注释遵循 `../../protocols/domain.md`，不引用临时工作流路径。
 - 每个用例覆盖可观察的完整路径：加载构建产物、触发 popup/options/content script/background 的实际交互、验证持久结果或明确错误态。按故事风险覆盖权限拒绝、消息失败、状态恢复等分支；不得用 Vitest mock 结果代替浏览器证据。
-- 复用 [Web Demo 测试指南](${CLAUDE_PLUGIN_ROOT}/guides/web-demo/e2e-testing.md) 与 [选择器与 POM 规范](${CLAUDE_PLUGIN_ROOT}/guides/web-demo/authoring.md) 的日志、选择器与报告约定。
+- 按 [领域任务契约](../../protocols/domain.md) 记录浏览器日志与复验结果。
 
 ### Playwright 扩展 fixture
 
@@ -49,5 +49,5 @@ uv run scripts/web-demo-test-runner.py demo/e2e/extension/settings.e2e.ts --no-a
 ```
 
 - 混合项目依赖真实 Web 后端时按设计保留默认环境管理；不要仅因有扩展目录就跳过环境。是否使用 `--no-auto-env` 写入任务 Validation，首次、定向、整文件终验和批次恢复均保留该选择。
-- 单文件诊断修复遵循 [Demo 运行修复契约](${CLAUDE_PLUGIN_ROOT}/protocols/demo-run-repair-contract.md)，其中扩展用例由 `extension-demo-diagnose` 诊断，测试/数据问题交 `extension-demo-dev`，扩展实现问题交 `extension-dev`；extension-demo 的测试编写/定向执行合并或拆分由 [task phase contract](${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md) 决定。
-- `extension-demo-accept` 只读验收故事映射、实际构建、浏览器执行日志、fixture 隔离、关键断言及必要清理；报告、结论及必要现场证据遵循 [扩展验收契约](${CLAUDE_PLUGIN_ROOT}/protocols/extension-acceptance-contract.md) 与 [现场指南](${CLAUDE_PLUGIN_ROOT}/guides/extension/live-browser.md)；独立 fixture 的通过结果不能替代必要现场证据。
+- 单文件诊断修复遵循 [领域任务契约](../../protocols/domain.md)，其中扩展用例由 `extension-demo-diagnose` 诊断，测试/数据问题交 `extension-demo-dev`，扩展实现问题交 `extension-dev`；extension-demo 的测试编写/定向执行合并或拆分由 [领域任务契约](../../protocols/domain.md) 决定。
+- `extension-demo-accept` 只读验收故事映射、实际构建、浏览器执行日志、fixture 隔离、关键断言及必要清理；报告、结论及必要现场证据遵循 [扩展验收契约](../../protocols/extension-acceptance-contract.md) 与 [现场指南](live-browser.md)；独立 fixture 的通过结果不能替代必要现场证据。

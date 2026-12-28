@@ -18,8 +18,8 @@ Backend 主规范。它定义插件级稳定约束；目标项目的真实架构
 相关入口：
 - 测试规则：`./testing.md`
 - backend 规范入口：`./index.md`
-- 完成前验证：`${CLAUDE_PLUGIN_ROOT}/guides/backend/validation.md`
-- 完整验收：`${CLAUDE_PLUGIN_ROOT}/guides/backend/quality.md`
+- 完成前验证：`validation.md`
+- 完整验收：`quality.md`
 
 ## 2. 当前架构事实
 
@@ -109,8 +109,8 @@ mvn test
 
 说明：
 - 上述顺序用于 backend 代码质量收口；优先使用目标项目已有 wrapper。
-- 若项目在 `pom.xml` 中定义了格式化或静态检查插件，按 `${CLAUDE_PLUGIN_ROOT}/guides/backend/validation.md` 升级执行；本插件不要求新增这些依赖。
+- 若项目在 `pom.xml` 中定义了格式化或静态检查插件，按 `validation.md` 升级执行；本插件不要求新增这些依赖。
 - 新增场景测试资产及集中执行属于 backend/test；其他相关验证由 backend-dev 定向执行，backend-accept 核查证据。
 - OpenAPI 导出与前端 API 生成验收属于 backend-accept。
 
-如需更完整门禁、环境启动和 OpenAPI 一致性检查，按 `${CLAUDE_PLUGIN_ROOT}/guides/backend/validation.md` 与 `${CLAUDE_PLUGIN_ROOT}/guides/backend/quality.md` 执行。
+如需更完整门禁、环境启动和 OpenAPI 一致性检查，按 `validation.md` 与 `quality.md` 执行。

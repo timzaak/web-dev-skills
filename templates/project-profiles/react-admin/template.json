@@ -1,0 +1,21 @@
+{
+  "schema_version": 2,
+  "id": "react-admin",
+  "category": "web-admin",
+  "description": "React 页面、表单与表格、权限、API 客户端和交互测试",
+  "source_paths": [
+    "agents/frontend-accept.md",
+    "agents/frontend-design.md",
+    "agents/frontend-dev.md",
+    "agents/frontend-test.md",
+    "guides/frontend/development.md",
+    "guides/frontend/quality.md",
+    "guides/frontend/testid-standards.md",
+    "guides/frontend/testing.md",
+    "skills/t-design/template-frontend.md",
+    "skills/t-init/references/frontend-template.md"
+  ],
+  "shared_paths": [
+    "protocols/domain.md"
+  ]
+}

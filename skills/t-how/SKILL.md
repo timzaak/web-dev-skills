@@ -49,12 +49,12 @@ t-decision -> t-prd / t-tech-research（无固定顺序，进设计前收敛）
 | 阶段收口一致性 | `/t-tool t-dream [feature] --phase <phase>` | 核对指定阶段实现/Demo 与 PRD/故事一致性 |
 | Figma 还原 | `/t-tool t-figma-assets` → `/t-tool t-figma-impl` | 素材未就绪可先 impl，交付前补 assets 并绑定 |
 | 已有项目接入 | `/t-tool t-init [--web-demo]` | 记真实运行入口，写 `.agents/t-tools.json`（声明 `supported_phases`、映射与覆写/追加）与 `.agents/t-tools-source.json`（不复制正文、不写项目级 dispatcher），可选建 Web Demo |
-| 拉取领域角色/工程模板 | `python scripts/export-template.py list` 后显式 export | 读 `templates/index.md` 区分通用主链路与独立领域模板；本向导只讲解 |
+| 导出领域角色/工程模板 | `python scripts/export-template.py list` 后显式 export | 读 `templates/index.md` 区分通用主链路与独立领域模板；本向导只讲解 |
 | 项目改进回灌领域模板 | `/t-tool t-harvest <项目路径>...` | 只读采证→提案→用户确认→写 `templates/project-profiles/<id>/files` 并导出验证 |
 
 表外辅助命令（如 `t-html-show`）：用 Glob 列出 `${T_TOOLS_ROOT}/skills/`，读对应 `SKILL.md` 开头确认职责后讲解。
 
 ## 讲解与失败处理
 
-- **讲解策略**：先给最短路径（1–3 条命令），按需展开细节；随命令说明前置条件（`docs/`、`.ai/`、context7/Figma MCP、`--device` 等）但不代查代建。架构协同读 `human/structure.md`；领域/Java 后端模板读 `templates/index.md`（不将模板旧命令/phase 混作通用主链路）；完整示例指向仓库 README「快速上手」；多工具统一以 `/t-tool <skill-name>` 触发，接入见 `human/use-in-other-agents.md`。
+- **讲解策略**：先给最短路径（1–3 条命令），按需展开细节；随命令说明前置条件（`docs/`、`.ai/`、context7/Figma MCP、`--device` 等）但不代查代建。架构协同读 `human/structure.md`；领域模板读 `templates/index.md`（按交付模块分别选用本地资源）；完整示例指向仓库 README「快速上手」；多工具统一以 `/t-tool <skill-name>` 触发，接入见 `human/use-in-other-agents.md`。
 - **匹配失败**：列路由表目标列供选或请用户重述；命令不存在时 Glob 列出实际可用 skill 纠正；用户要求直接开工时重申只讲解并给出待执行命令由其触发。

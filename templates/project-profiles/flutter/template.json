@@ -1,10 +1,8 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "id": "flutter",
   "category": "client",
-  "description": "Flutter cross-platform app workflow template with Patrol/Demo testing (from v1)",
-  "upstream_branch": "v1",
-  "upstream_revision": "c7d023483403396e048411d747836d5d9004c115",
+  "description": "跨端应用、Patrol 真机测试与 Demo 验收",
   "source_paths": [
     "agents/flutter-accept.md",
     "agents/flutter-demo-accept.md",
@@ -25,36 +23,9 @@
     "skills/t-flutter-demo-run-all/SKILL.md",
     "skills/t-flutter-demo-run/SKILL.md"
   ],
-  "exclude_paths": [
-    "agents/backend-*.md",
-    "agents/frontend-*.md",
-    "guides/backend/",
-    "guides/frontend/",
-    "protocols/backend-test-execution.md",
-    "scripts/backend-test.py",
-    "scripts/demo-start.py",
-    "scripts/demo-stop.py",
-    "scripts/lib/docker.py",
-    "scripts/test-start.py",
-    "scripts/test-stop.py",
-    "skills/t-design/template-backend.md",
-    "skills/t-design/template-frontend.md",
-    "skills/t-init/references/backend-template.md",
-    "skills/t-init/references/frontend-template.md",
-    "agents/extension-*.md",
-    "guides/extension/",
-    "protocols/extension-acceptance-contract.md",
-    "skills/t-design/template-extension.md",
-    "skills/t-extension-demo-accept/",
-    "skills/t-extension-demo-run/",
-    "skills/t-extension-demo-run-all/",
-    "skills/t-init/references/extension-demo-init.md",
-    "skills/t-init/references/extension-demo-template.md",
-    "agents/miniapp-*.md",
-    "guides/miniapp/",
-    "agents/shopify-*.md",
-    "guides/shopify/",
-    "skills/t-design/template-shopify.md",
-    "skills/t-init/references/shopify-init.md"
+  "shared_paths": [
+    "protocols/domain.md",
+    "scripts/lib/paths.py",
+    "scripts/lib/batch_state.py"
   ]
 }

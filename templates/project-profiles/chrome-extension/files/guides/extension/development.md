@@ -8,8 +8,8 @@
 - 存储使用 WXT 内置 storage（`wxt/utils/storage` 或项目已有自动导入），无需另装 `@wxt-dev/storage`；跨上下文请求用 `@webext-core/messaging` 集中定义协议，外部输入用 Zod 做运行时校验。
 - Tailwind / Radix 按 UI 复杂度采用；简单 popup 优先组件局部状态，有跨组件状态需求再用 Zustand。
 - 需要服务端缓存时在 UI 使用 TanStack Query；有 OpenAPI 时可采用生成客户端。不要为无后端的扩展引入这些依赖。
-- 测试选择与配置见 [testing.md](${CLAUDE_PLUGIN_ROOT}/guides/extension/testing.md)。
-- 设计现场验证策略或诊断用户当前浏览器问题时，读 [用户 Chrome 调试](${CLAUDE_PLUGIN_ROOT}/guides/extension/live-browser.md)，使用 Chrome DevTools MCP 自动连接现有 Chrome。
+- 测试选择与配置见 [testing.md](testing.md)。
+- 设计现场验证策略或诊断用户当前浏览器问题时，读 [用户 Chrome 调试](live-browser.md)，使用 Chrome DevTools MCP 自动连接现有 Chrome。
 
 ## 上下文职责
 
@@ -52,9 +52,9 @@
 - 注入 React UI 默认使用 WXT shadow-root UI，样式和 portal container 指向 shadow root 内容器。卸载时清理 React root、事件、watch 和 observer，避免重复注入；确需 iframe 或宿主内联布局时由设计说明取舍。
 - 宿主为 SPA 时，区分首次注入匹配范围和页面内导航后的功能启用条件；按需用 `wxt:locationchange` 重判并挂载/卸载，不能假设路径变化会重新注入 content script。
 - 扩展更新、禁用或卸载后，既有页面中的 content script 可能失去扩展上下文。用 WXT `ContentScriptContext` 管理监听/定时器，额外资源通过 `ctx.onInvalidated` 清理；明确未完成操作如何取消及用户如何恢复，不循环重试已失效的扩展 API。
-- 通用 Query/Zod/Tailwind 模式仅在采用相应库时读 [frontend patterns](${CLAUDE_PLUGIN_ROOT}/guides/frontend/development.md)；交互 UI 的选择器读 [testid 规范](${CLAUDE_PLUGIN_ROOT}/guides/frontend/testid-standards.md)。
+- 采用 Query、Zod 或 Tailwind 时沿用项目已有模式。交互 UI 的选择器优先使用可访问名称和稳定标识。
 
-修改代码时遵循 [注释契约](${CLAUDE_PLUGIN_ROOT}/protocols/code-comment-contract.md)；完成前按 [quality.md](${CLAUDE_PLUGIN_ROOT}/guides/extension/quality.md) 验证。
+修改代码时遵循 [领域任务契约](../../protocols/domain.md)；完成前按 [quality.md](quality.md) 验证。
 
 库级事实变更时按受影响边界核对官方依据（2026-09-25 核对设计相关原则；具体 API 以项目锁定版本为准）：
 

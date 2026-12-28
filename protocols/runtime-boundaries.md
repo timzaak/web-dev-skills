@@ -33,9 +33,9 @@
 
 ## Optional Template Runtime
 
-- 选用领域模板时读 `${T_TOOLS_ROOT}/templates/index.md` 并显式选择。`export-template.py` 仅导出至本仓库外的独立插件目录；`files/` 须与 `template.json` 固定提交的共享运行时配套，禁止覆盖通用主链路 phase/state/output 契约。导出物 `.t-tools-template.json` 仅作来源追踪，非工作流状态。同一会话只加载通用主链路或单份导出模板。
-- 模板内 `${CLAUDE_PLUGIN_ROOT}` 导出后指向独立插件根；通用链接检查忽略未实例化 `files/`，导出后须以 `check-markdown-links.py --root` 校验实际引用。
-- 领域改进回灌模板 `files/` 由 `t-harvest` 执行（来源项目只读，契约见 `${T_TOOLS_ROOT}/protocols/template-harvest-contract.md`），仅写 `source_paths` 已登记或同步登记文件，不改 `upstream_revision` 及固定提交共享契约。
+- 选用领域模板时读 `${T_TOOLS_ROOT}/templates/index.md` 并显式选择。`export-template.py` 仅导出至本仓库外的资源目录；`template.json` 仅登记本地领域文件和共享依赖，禁止覆盖通用主链路 phase/state/output 契约。导出物 `.t-tools-template.json` 仅作来源追踪，非工作流状态。多模块分别导出，按任务显式选用。
+- 模板内部引用以导出后当前文档位置为基准；通用链接检查忽略未实例化 `files/`，导出后须以 `check-markdown-links.py --root` 校验实际引用。
+- 领域改进回灌模板 `files/` 由 `t-harvest` 执行（来源项目只读，契约见 `${T_TOOLS_ROOT}/protocols/template-harvest-contract.md`），仅写 `source_paths` 已登记或同步登记文件，不改共享资源。
 
 ## Script Entry Rules
 

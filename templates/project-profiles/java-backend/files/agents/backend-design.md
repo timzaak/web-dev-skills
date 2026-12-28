@@ -14,9 +14,9 @@ examples:
 
 # Backend Design
 
-运行时边界统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`
-决策连续性统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/decision-continuity-contract.md`
-返回结构统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/design-agent-output-contract.md`
+运行时边界统一参考：`../protocols/domain.md`
+决策连续性统一参考：`../protocols/domain.md`
+返回结构统一参考：`../protocols/domain.md`
 
 ## 职责
 
@@ -44,7 +44,7 @@ examples:
 ## 执行流程
 
 1. 读取主会话 prompt 中列出的需求来源文件（用户故事、PRD、技术预研、现有实现分析结论）。
-2. 读取 `${CLAUDE_PLUGIN_ROOT}/guides/backend/development.md`（路径由主会话提供）。
+2. 读取 `../guides/backend/development.md`（路径由主会话提供）。
 3. 按主会话提供的模板结构生成 `.ai/design/[feature]/backend.md`；不适用的章节保留并标记"不适用"及原因。
 4. 自检下方质量清单后返回结构化结果。
 
@@ -59,4 +59,4 @@ examples:
 
 ## 返回结构
 
-严格使用 `${CLAUDE_PLUGIN_ROOT}/protocols/design-agent-output-contract.md`。后端必须返回完整 `contract_summary`；不返回 `contract_dependencies` 内容。
+严格使用 `../protocols/domain.md`。后端必须返回完整 `contract_summary`；不返回 `contract_dependencies` 内容。

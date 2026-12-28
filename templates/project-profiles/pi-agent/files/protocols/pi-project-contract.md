@@ -1,6 +1,6 @@
 # Pi Project Contract
 
-在设计判定 pi 交付范围、规划或恢复 pi phase、选择提交检查和发布版本文件前读取。本协议定义跨入口的项目识别与适用性；确定性识别和本地检查选择由 `${CLAUDE_PLUGIN_ROOT}/scripts/lib/pi_project.py` 实现，API 实践见 `${CLAUDE_PLUGIN_ROOT}/guides/pi/development.md`。
+在设计判定 pi 交付范围、规划或恢复 pi phase、选择提交检查和发布版本文件前读取。本协议定义跨入口的项目识别与适用性；确定性识别和本地检查选择由 `../scripts/lib/pi_project.py` 实现，API 实践见 `../guides/pi/development.md`。
 
 ## 阶段适用性
 
@@ -17,10 +17,10 @@
 
 ## 本地门禁与发布
 
-- push 按实际变更选择门禁；代码、类型或影响代码的依赖/TS 配置变更必须类型检查。文档、skill、prompt、theme 的纯文本变更不强制 TypeScript。必要运行时与行为证据仍由 dev/accept 按 `${CLAUDE_PLUGIN_ROOT}/guides/pi/validation.md` 核对，提交检查不能替代 accept。
+- push 按实际变更选择门禁；代码、类型或影响代码的依赖/TS 配置变更必须类型检查。文档、skill、prompt、theme 的纯文本变更不强制 TypeScript。必要运行时与行为证据仍由 dev/accept 按 `../guides/pi/validation.md` 核对，提交检查不能替代 accept。
 - 类型检查优先 pi 专项 `type-check:pi` / `typecheck:pi`，其次项目 `type-check` / `typecheck` / `check`；脚本必须覆盖实际 pi 源码。无脚本时允许已有本地 TypeScript 配合根 `tsconfig.json` 执行 `--noEmit`。缺工具或配置即失败，不联网安装编译器。项目已有 lint/build 脚本时沿用；lint 不得改写源码。
 - release 只为独立包更新版本；项目级 `.pi/` 资源本身不要求根包版本。根 pi 包通过 `npm version <X.Y.Z> --no-git-tag-version --ignore-scripts --allow-same-version --workspaces=false` 同步 `package.json` 及已有 npm lock/shrinkwrap，避免依赖安装、生命周期脚本和重复 commit/tag。使用其他包管理器且有专属发布要求时沿用项目发布脚本。
-- release 使用同一套本地检查选择并检查整个包；包清单和锁文件纳入版本提交。commit、`v` 前缀 tag 与 push 仍由 `${CLAUDE_PLUGIN_ROOT}/scripts/release.py` 唯一执行；不运行 `npm publish`、`pi install` 或更新用户 settings。
+- 发布前核查包清单、锁文件及完整包内容。发布、推送和安装由用户另行决定。
 
 识别或必要命令失败时停止并报告缺口；修复输入后从原入口重试。发布失败保留实际文件差异与本地 commit/tag，由用户核对后按发布入口恢复，不静默回滚。
 

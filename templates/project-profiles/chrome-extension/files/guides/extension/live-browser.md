@@ -1,6 +1,6 @@
 # 用户当前 Chrome 调试
 
-扩展开发需要复现用户当前标签页、登录态、宿主网站或已安装扩展的交互时读取本页。统一采用 Google Chrome 官方维护的 **Chrome DevTools MCP + `--autoConnect`**；不为不同 AI 客户端另建浏览器桥接。可重复回归仍按 [测试指南](${CLAUDE_PLUGIN_ROOT}/guides/extension/testing.md) 使用独立 Chromium fixture。
+扩展开发需要复现用户当前标签页、登录态、宿主网站或已安装扩展的交互时读取本页。统一采用 Google Chrome 官方维护的 **Chrome DevTools MCP + `--autoConnect`**；不为不同 AI 客户端另建浏览器桥接。可重复回归仍按 [测试指南](testing.md) 使用独立 Chromium fixture。
 
 ## 接入
 
@@ -43,7 +43,7 @@ claude mcp add --scope user chrome-devtools -- npx -y chrome-devtools-mcp@latest
 
 ## 确认现场与采集
 
-先按 [现场证据契约](${CLAUDE_PLUGIN_ROOT}/protocols/extension-acceptance-contract.md) 确认任务输入、角色工具权限、记录内容和交接方式，再采集：
+先按 [现场证据契约](../../protocols/extension-acceptance-contract.md) 确认任务输入、角色工具权限、记录内容和交接方式，再采集：
 
 1. 使用 `list_pages` 找到任务给出的标签页；同名或多 profile 无法区分时返回主会话确认，不默认选第一个页面。
 2. 按实际工具 schema 使用 `pageId` 或 `select_page` 选定目标；读取快照和截图，确认是已复现的页面状态。不要先导航或刷新丢失现场。

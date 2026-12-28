@@ -1,8 +1,8 @@
 # pi 初始化流程
 
-仅在 t-init 识别为「pi 开发设施」场景时读取并执行（t-init 无命令参数，场景由用户请求与工作区状态识别；目标为用户指定的目录或当前目录）。输出为 pi extension/package 或项目级 `.pi/` 资源的开发基础设施；后续功能走设计和 `pi` phase，本流程不实现产品功能、不创建阶段状态，也不产出功能验收结论。
+需要初始化 pi 开发设施时读取并执行，先明确目标目录。输出为 pi extension/package 或项目级 `.pi/` 资源的开发基础设施；后续功能走设计和 `pi` phase，本流程不实现产品功能、不创建阶段状态，也不产出功能验收结论。
 
-执行前读 `${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`、`${CLAUDE_PLUGIN_ROOT}/protocols/pi-project-contract.md` 和 `${CLAUDE_PLUGIN_ROOT}/guides/pi/development.md`。生成文件时再读 [pi 模板与产物规则](${CLAUDE_PLUGIN_ROOT}/skills/t-init/references/pi-template.md)；不读取全栈、Shopify 或 Web Demo 模板。
+执行前读 `../../../protocols/domain.md`、`../../../protocols/pi-project-contract.md` 和 `../../../guides/pi/development.md`。生成文件时再读 [pi 模板与产物规则](pi-template.md)；不读取全栈、Shopify 或 Web Demo 模板。
 
 ## 1. 定位目标与恢复范围
 
@@ -27,7 +27,7 @@
 - 新包：最小清单、extension 入口、类型检查、隔离加载诊断脚本与根文档。仅创建实际使用的资源目录，不写空 skill/prompt/theme 或假业务工具。
 - 已有项目：保留资源与清单，不把 `.pi/` 转成根发布包。TS 源码已有时核对类型检查是否覆盖它；现有检查不覆盖 pi 目录时新增独立 `tsconfig.pi.json` 与 `type-check:pi`，不覆盖原脚本或扩大原 tsconfig 的编译范围。无根 npm 工程而需要 TS 开发设施时，先确认放置位置和包管理方式；不能为纯文本资源强建 Node 工程。
 - 根据已安装的 SDK 版本核对隔离加载脚本兼容性，只在本地 host 可用时补齐。纯资源项目无本地 host 时保留其形态，用既有 pi CLI 在隔离环境验证，无法执行则记录未验证，不安装一套无关开发依赖。
-- scripts 说明只在项目 `scripts/index.md` 维护；AGENTS/README 只保留规范与索引入口。保留 `${CLAUDE_PLUGIN_ROOT}` 字面引用，不写本机插件路径。
+- scripts 说明只在项目 `scripts/index.md` 维护；AGENTS/README 只保留规范与索引入口。保留 `导出目录` 字面引用，不写本机插件路径。
 - 不复制 backend/Web Demo/Shopify 环境脚本，不生成 Playwright 或 Vitest 占位用例，不修改用户 `settings.json`、鉴权、project trust 或 git remote，不执行 `pi install` / `npm publish`。
 
 ## 4. 安装与验证
@@ -38,7 +38,7 @@
 
 1. 确认清单路径真实存在、host 依赖归属正确，TypeScript 开发项目的检查覆盖实际 extension 路径；有 TS 时运行 `npm run type-check` 或新增的 `npm run type-check:pi`。
 2. 有隔离加载脚本时运行 `npm run smoke:pi`，核对返回的资源列表、诊断和非零资源数；新包必须包含刚创建的 extension。该检查不调用模型或启动 session，不证明会话生命周期、UI、工具执行或 provider 鉴权。
-3. 若用户要求模型或 UI 冒烟，再按 `${CLAUDE_PLUGIN_ROOT}/guides/pi/testing.md` 执行并单列证据。缺 provider 不阻断无需 provider 的骨架验证，但必须明确模型调用未验证；不能用假结果或注册 fake 补足。
+3. 若用户要求模型或 UI 冒烟，再按 `../../../guides/pi/testing.md` 执行并单列证据。缺 provider 不阻断无需 provider 的骨架验证，但必须明确模型调用未验证；不能用假结果或注册 fake 补足。
 4. 核对 AGENTS/README 指向真实 `scripts/index.md`，索引中的命令、资源根、版本和结果边界准确。新包用 `npm pack --dry-run --ignore-scripts --json` 核对发布清单包含实际资源且不含 node_modules/日志/密钥；不运行 publish。
 
 必要检查失败或缺工具时仅报告已生成及未完成项，不能报告初始化完成；修复后重新运行本步骤。新包的静态与加载检查通过后才可作为下游设计/执行基础，真实行为证据仍由后续 dev/accept 收口。纯资源项目以适用的资源加载和索引检查为初始化门禁，不要求 TS。

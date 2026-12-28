@@ -1,38 +1,36 @@
 # 可选领域模板
 
-模板由用户显式拉取、导出和选择。通用插件启动时不加载此目录中的角色、领域指南或应用脚本。按技术栈和项目形态分类如下：
+按交付模块选择模板。后端与管理后台分别导出，跨端协作以目标项目的 API 契约为准。
 
-| 分类 | 模板 | 内容 |
+| 分类 | 模板 | 适用范围 |
 | --- | --- | --- |
-| Web / 后端 | [rust-react](project-profiles/rust-react/index.md) | Rust 后端 + React 前端全栈角色、指南与测试/Demo 脚本 |
-| Web / 后端 | [java-backend](project-profiles/java-backend/index.md) | Java / Spring Boot / Maven 后端角色、指南、脚本与初始化模板 |
-| 客户端与小程序 | [flutter](project-profiles/flutter/index.md) | Flutter 跨端应用角色、指南与 Patrol/Demo 测试脚本 |
-| 客户端与小程序 | [miniapp](project-profiles/miniapp/index.md) | 小程序角色与开发/质量/测试指南 |
-| 浏览器扩展与电商 | [chrome-extension](project-profiles/chrome-extension/index.md) | Chrome 浏览器扩展角色、指南、协议与 Demo 验收 skill |
-| 浏览器扩展与电商 | [shopify](project-profiles/shopify/index.md) | Shopify 角色、开发/质量指南与初始化/设计模板 |
-| Agent 扩展 | [pi-agent](project-profiles/pi-agent/index.md) | pi extension、skill、prompt/theme、package 工作流模板 |
+| 后端 | [rust-backend](project-profiles/rust-backend/index.md) | Cargo 工作区、API 与数据边界、nextest 定向测试 |
+| 后端 | [java-backend](project-profiles/java-backend/index.md) | Spring Boot 服务、Maven 构建与集成测试 |
+| Web 管理后台 | [react-admin](project-profiles/react-admin/index.md) | React 页面、表单与表格、权限、API 客户端和交互测试 |
+| 客户端与小程序 | [flutter](project-profiles/flutter/index.md) | 跨端应用、Patrol 真机测试与 Demo 验收 |
+| 客户端与小程序 | [miniapp](project-profiles/miniapp/index.md) | 小程序页面、组件、平台约束与回归测试 |
+| 浏览器扩展与电商 | [chrome-extension](project-profiles/chrome-extension/index.md) | WXT 扩展、浏览器现场验证与 Demo 验收 |
+| 浏览器扩展与电商 | [shopify](project-profiles/shopify/index.md) | 店铺应用、扩展与商家操作验证 |
+| Agent 扩展 | [pi-agent](project-profiles/pi-agent/index.md) | pi extension、skill、prompt、theme 与 package 开发和验证 |
 
-导出工具：`${T_TOOLS_ROOT}/scripts/export-template.py`。从本仓库根目录运行：
+## 选择与导出
 
-```powershell
+在源码仓库根目录运行。示例只导出 React 管理后台，其他模板使用表中的 ID。
+
+```sh
 python scripts/export-template.py list
-python scripts/export-template.py export <template> --output C:/code/ai/t-tools-<template>
+python scripts/export-template.py export react-admin --output ../react-admin --dry-run
+python scripts/export-template.py export react-admin --output ../react-admin
 ```
 
-输出目录须位于本仓库之外。脚本先在临时目录准备完整文件再交付；相同输出重复执行不重写，已修改或属于其他项目的非空目录拒绝覆盖。`--dry-run` 只检查与列出计划。
+导出只读取本地清单列出的文件，包含工作树中已登记的修改。无需 Git 历史、网络或特定客户端。输出选用仓库外的新目录。预览不写文件，正式导出先在临时目录组装，重复执行会跳过相同内容，遇到冲突保留现有目录并提示换目录。
 
-每份模板在 `template.json` 中记录 `category`、`upstream_revision`、`source_paths` 及可选 `exclude_paths`。`files/` 保存该领域的源文件，默认与来源提交一致；经 `t-harvest` 确认回灌的独立修订直接写入 `files/`，用 `python scripts/template-drift.py [<模板>]` 查看与来源提交的差异（`modified`、`added`，以及未登记到 `source_paths` 的 `unlisted`）。导出时从固定提交取出共享支撑运行时，按 `exclude_paths` 自动裁剪无关领域文件，再叠加 `files/`，生成完整且纯净的独立插件（不含 `.git`，也不会复制当前未提交改动）。
+从导出目录的 README.md 进入，按任务选取角色、指南和样例。对照项目实际目录、依赖和命令适配，已有实现优先。脚本先在隔离环境验证，再决定是否接入项目。导出不会修改目标项目、注册角色或推进工作流状态。
 
-在目标项目中选择导出的插件：
+## 维护与验证
 
-```powershell
-claude --plugin-dir C:/code/ai/t-tools-<template>
-```
+每个模板的 `template.json` 用 `source_paths` 登记自身 `files/` 中的资源，`shared_paths` 登记共享资源。共享脚本库除模板专用的 paths.py 外取自仓库 scripts/lib，其余共享资源位于 templates/shared，角色交付遵循[领域任务契约](shared/protocols/domain.md)。新增资源同步更新清单和模板导航。
 
-这些运行时仍使用 t-tools 名称；同一会话只选择通用插件或一份导出模板。模板保留来源版本的命令/phase/state 行为，不能与当前主分支的 implementation 状态混用。需要通用主链路时，将已选实践整理到目标项目文档并使用通用角色；项目级专用角色注册仍按后续方案实现。
+在源码工作树运行 `python scripts/template-drift.py <id> --diff`，按模板自身在 HEAD 中的内容检查修改、新增和未登记文件。未登记文件不会导出。通过 [t-harvest](/skills/t-harvest/SKILL.md) 回灌时先核对既有改动，逐项确认后再写入。
 
-本地 Git 历史缺少固定提交时脚本停止：来自 `v1` 的模板（`rust-react`、`flutter`、`miniapp`、`chrome-extension`、`shopify`）执行 `git fetch origin v1` 后重试；其他历史模板需要本地保留对应的固定提交。导出不访问网络，不直接修改目标业务项目；应用环境和工程参数由模板初始化流程结合项目适配。
-
-通用链接检查只检查此目录的说明和导航；files/ 中的 `${CLAUDE_PLUGIN_ROOT}` 指向导出后的独立插件根。必须导出后运行当前仓库的 check-markdown-links.py --root <导出目录>，并按模板相关脚本验证。
-
-真实项目中验证过的领域改进由 `t-harvest` 回灌：只读采集项目证据，经用户逐条确认后写入 files/，再用同一套导出与链接检查验证。回灌不推进 upstream_revision；这些独立修订在下次推进来源基线时须人工保留。
+主仓库只检查模板导航。导出后运行 `python scripts/check-markdown-links.py --root <导出目录>`，核对死链、不可达文档及受影响的角色与脚本。

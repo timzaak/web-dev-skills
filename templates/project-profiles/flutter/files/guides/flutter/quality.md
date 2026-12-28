@@ -1,6 +1,6 @@
 # Flutter 验证与验收规范
 
-先读目标项目脚本、`pubspec.yaml`、`pubspec.lock` 和 `analysis_options.yaml`；项目命令优先于下列默认值。公共验收结论、分级、报告和只读边界按 `${CLAUDE_PLUGIN_ROOT}/protocols/acceptance-contract.md`；跨领域检查见 `${CLAUDE_PLUGIN_ROOT}/guides/core/quality.md`；行为验证责任、阶段承接与证据复用按 `${CLAUDE_PLUGIN_ROOT}/protocols/verification-evidence-contract.md`。
+先读目标项目脚本、`pubspec.yaml`、`pubspec.lock` 和 `analysis_options.yaml`；项目命令优先于下列默认值。公共验收结论、分级、报告和只读边界按 `../../protocols/domain.md`。
 
 ## 1. 完成前验证步骤
 
@@ -25,7 +25,7 @@ flutter test test/<affected-path>
 | 改动 | 验证 |
 | --- | --- |
 | 重要用户用例 | 复用适用 Demo 或定向 `flutter test integration_test/<file> -d <device-id>`；不重复覆盖，后续承接按验证证据协议 |
-| Flutter Web integration | ChromeDriver + `flutter drive`，见 `${CLAUDE_PLUGIN_ROOT}/guides/flutter/testing.md` |
+| Flutter Web integration | ChromeDriver + `flutter drive`，见 `testing.md` |
 | 原生 UI | `patrol test --target <file>` 或设计批准的等价方案 |
 | manifest、平台代码、依赖或发版 | 对应 `flutter build apk/ios/web` |
 | 自定义交互/关键页面 | `meetsGuideline` 测试，按需 TalkBack/VoiceOver |

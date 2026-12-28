@@ -9,7 +9,7 @@ T-Tools 把工程工作流与项目领域分开：工作流负责如何可靠推
 | protocols/ | 状态、输出、评分、调度与门禁的唯一共享契约 |
 | guides/ | 通用工程实践，以及保留的 Web Demo / Figma 专用指南 |
 | scripts/ | 可重复、必须确定执行的工具 |
-| templates/project-profiles/ | 显式拉取的领域源模板，导出时使用固定版本的配套运行时 |
+| templates/project-profiles/ | 按模块选择并从本地清单导出的领域资源 |
 | human/ | 结构解释与使用说明，不作为运行时状态源 |
 
 ## 主链路

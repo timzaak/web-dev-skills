@@ -4,7 +4,7 @@
 
 ## 1. 目标与范围
 
-- [本端交付目标、范围外项、项目锁定的 pi 版本、包形态（独立 pi package / 项目级 `.pi/` 资源 / 首次交付）与运行模式（tui / rpc / json / print）；使用有版本门槛的扩展 API 时说明兼容策略；适用性按 `${CLAUDE_PLUGIN_ROOT}/protocols/pi-project-contract.md`]
+- [本端交付目标、范围外项、项目锁定的 pi 版本、包形态（独立 pi package / 项目级 `.pi/` 资源 / 首次交付）与运行模式（tui / rpc / json / print）；使用有版本门槛的扩展 API 时说明兼容策略；适用性按 `../../protocols/pi-project-contract.md`]
 
 ## 2. 需求来源与决策追踪
 
@@ -74,12 +74,12 @@
 
 ## 9. Skills 交付（适用时）
 
-- [skill 名称、`description` 触发条件、`disable-model-invocation`、references/scripts 清单；写作按 `${CLAUDE_PLUGIN_ROOT}/guides/core/skill-authoring.md`，不适用时写明]
+- [skill 名称、`description` 触发条件、`disable-model-invocation`、references/scripts 清单；写作按 `../../protocols/domain.md`，不适用时写明]
 
 ## 10. 测试与验收
 
 - Vitest（按需）：[schema 边界、`prepareArguments`、纯函数、状态重建、权限门判定；可观察回归与覆盖缺口；无增量价值时写“不新增”及原因]
-- 运行时冒烟：[`pi -e <file> --mode json -p "<提示>"` 或 TUI `/reload` 后触发；期望的事件流/工具名/结果；所需 provider 与鉴权状态；按 `${CLAUDE_PLUGIN_ROOT}/guides/pi/testing.md` 规划]
+- 运行时冒烟：[`pi -e <file> --mode json -p "<提示>"` 或 TUI `/reload` 后触发；期望的事件流/工具名/结果；所需 provider 与鉴权状态；按 `../../guides/pi/testing.md` 规划]
 - 包形态：[隔离测试配置下 `pi -e ./<path>` 临时加载后的资源发现与过滤验证；需要测试安装时说明隔离方式；不适用时说明]
 - 类型检查与 lint：[实际脚本名或已有本地编译器命令；纯资源文本无需类型检查时说明依据；不安装临时工具]
 
@@ -93,4 +93,4 @@
 |---|---|---|
 | `[真实仓库路径]` | CREATE / MODIFY / DELETE | [变更与命名依据] |
 
-同时列入随包分发的 skill、prompt、theme 资源；skill 交付物在主文档汇总时按归属标注。路径校验与新 skill 目录例外按 `${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md` 的 Skill Deliverables 执行。
+同时列入随包分发的 skill、prompt、theme 资源；skill 交付物在主文档汇总时按归属标注。路径校验与新 skill 目录例外按 `../../protocols/domain.md` 执行。

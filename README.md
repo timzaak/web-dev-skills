@@ -79,9 +79,10 @@ Decision -> PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> �
 
 ## 可选领域模板
 
-需要预置技术栈角色和实践时，可按需从 [templates/](templates/index.md) 导出为独立插件，再通过 `claude --plugin-dir` 加载（默认不启用，不影响通用主链路）：
+从[模板目录](templates/index.md)按模块导出本地资源，按导出目录的 README 选用角色、指南和样例。
 
-- **Web / 后端**：[rust-react](templates/project-profiles/rust-react/index.md)、[java-backend](templates/project-profiles/java-backend/index.md)
+- **后端** [rust-backend](templates/project-profiles/rust-backend/index.md), [java-backend](templates/project-profiles/java-backend/index.md)
+- **Web 管理后台** [react-admin](templates/project-profiles/react-admin/index.md)
 - **客户端与小程序**：[flutter](templates/project-profiles/flutter/index.md)、[miniapp](templates/project-profiles/miniapp/index.md)
 - **浏览器扩展与电商**：[chrome-extension](templates/project-profiles/chrome-extension/index.md)、[shopify](templates/project-profiles/shopify/index.md)
 - **Agent 扩展**：[pi-agent](templates/project-profiles/pi-agent/index.md)
@@ -91,7 +92,7 @@ python scripts/export-template.py list
 python scripts/export-template.py export <template> --output /path/to/export-dir
 ```
 
-真实项目中验证过的改进可通过 `t-harvest <项目路径>` 回灌到对应模板；旧版预置技术栈工作流归档在 `v1` 分支。若想体验一条命令串联全流程的自动化版本，可参考 [`pi-t-tools`](https://github.com/timzaak/pi-t-tools)（`/workflow <feature> <目标>`，仅在需要人工裁决时暂停）。
+真实项目中验证过的改进可通过 `t-harvest <项目路径>` 回灌到对应模板。若想体验一条命令串联全流程的自动化版本，可参考 [`pi-t-tools`](https://github.com/timzaak/pi-t-tools)（`/workflow <feature> <目标>`，仅在需要人工裁决时暂停）。
 
 ## 安装
 

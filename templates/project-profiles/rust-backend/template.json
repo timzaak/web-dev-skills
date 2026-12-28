@@ -1,0 +1,31 @@
+{
+  "schema_version": 2,
+  "id": "rust-backend",
+  "category": "backend",
+  "description": "Cargo 工作区、API 与数据边界、nextest 定向测试",
+  "source_paths": [
+    "agents/backend-accept.md",
+    "agents/backend-consistency.md",
+    "agents/backend-design.md",
+    "agents/backend-dev.md",
+    "agents/backend-test.md",
+    "guides/backend/development.md",
+    "guides/backend/quality.md",
+    "guides/backend/testing.md",
+    "protocols/backend-test-execution.md",
+    "scripts/backend-test.py",
+    "scripts/check-test-runner-coverage.py",
+    "scripts/lib/docker.py",
+    "scripts/test-start.py",
+    "scripts/test-stop.py",
+    "skills/t-design/template-backend.md",
+    "skills/t-init/references/backend-template.md"
+  ],
+  "shared_paths": [
+    "protocols/domain.md",
+    "scripts/lib/paths.py",
+    "scripts/lib/cli.py",
+    "scripts/lib/net.py",
+    "scripts/lib/logger.py"
+  ]
+}

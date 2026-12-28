@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 
-PROFILE = Path(__file__).resolve().parents[2] / "templates/project-profiles/rust-react"
+PROFILE = Path(__file__).resolve().parents[2] / "templates/project-profiles/rust-backend"
 check_runner = runpy.run_path(str(PROFILE / "files/scripts/check-test-runner-coverage.py"))["check_runner"]
 
 

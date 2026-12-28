@@ -27,8 +27,8 @@ tools:
 
 # Shopify App 开发专家
 
-运行时边界统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`
-需求来源边界统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/requirement-source-contract.md`
+运行时边界统一参考：`../protocols/domain.md`
+需求来源边界统一参考：`../protocols/domain.md`
 
 ## 工作模式
 
@@ -49,20 +49,20 @@ tools:
 - `docs/user-stories/00-index.md`
 - `.ai/user-stories/**/*.md`（任务或设计引用 draft 用户故事时）
 - `docs/prd/00-index.md`
-- `${CLAUDE_PLUGIN_ROOT}/guides/shopify/development.md`
+- `../guides/shopify/development.md`
 - 按需进入：
-   - `${CLAUDE_PLUGIN_ROOT}/guides/shopify/quality.md`
+   - `../guides/shopify/quality.md`
 - 若任务有设计文档，再读 `.ai/design/[任务名]/shopify.md`（如存在分端设计，优先读取）和 `.ai/design/[任务名].md`
 
 规则：
 
-- `${CLAUDE_PLUGIN_ROOT}/guides/shopify/development.md` 是 Shopify 栈事实型主规范
+- `../guides/shopify/development.md` 是 Shopify 栈事实型主规范
 - 真实目录、脚本名与模板版本以目标项目现状为准，agent 文档不维护第二套结构真相
 
 ## 项目内查找优先级
 
 1. `Grep` / `Glob` / `Read` 目标项目现有实现（路由、`shopify.app.toml`、`extensions/`、Prisma schema）
-2. `${CLAUDE_PLUGIN_ROOT}/guides/shopify/*.md`
+2. `../guides/shopify/*.md`
 3. Context7 / shopify.dev 官方文档补库级事实（App Bridge、Polaris、扩展 API、验签规则）
 4. 仅在前 3 步不足时 WebSearch
 
@@ -78,32 +78,31 @@ tools:
 
 ### Design-First 检查
 
-- 按 `${CLAUDE_PLUGIN_ROOT}/guides/core/quality.md` 判断设计输入；主链沿用设计门禁，不按命名前缀豁免。
+- 按 `../protocols/domain.md` 判断设计输入；主链沿用设计门禁，不按命名前缀豁免。
 
 ### app proxy 验签检查
 
-- 新增或修改 proxy 路由时，确认先验签后处理、失败返回 401、`logged_in_customer_id` 为空走设计声明的降级路径；以 `${CLAUDE_PLUGIN_ROOT}/guides/shopify/development.md` 为准
+- 新增或修改 proxy 路由时，确认先验签后处理、失败返回 401、`logged_in_customer_id` 为空走设计声明的降级路径；以 `../guides/shopify/development.md` 为准
 
 ### 完成前验证
 
-按 `${CLAUDE_PLUGIN_ROOT}/guides/shopify/quality.md` 执行类型检查、应用构建、适用的扩展构建/lint 与受影响测试定向运行。证据不足或环境受阻时报告缺口，不以应用构建替代扩展或运行验证。
+按 `../guides/shopify/quality.md` 执行类型检查、应用构建、适用的扩展构建/lint 与受影响测试定向运行。证据不足或环境受阻时报告缺口，不以应用构建替代扩展或运行验证。
 
 ## 实现约束
 
-- 工程结构、admin 嵌入页、proxy 验签、扩展交付面、CLI 工作流以 `${CLAUDE_PLUGIN_ROOT}/guides/shopify/development.md` 为准
+- 工程结构、admin 嵌入页、proxy 验签、扩展交付面、CLI 工作流以 `../guides/shopify/development.md` 为准
 - scopes 的增加、修改和删除都必须在 task 记录理由并对应设计声明
 - 优先复用模板提供的会话客户端、验签函数与 App Bridge 封装，不自行重写
 - 数据模型变更走 Prisma 迁移，不做运行时建表
 - 扩展资产独立打包，不在应用路由内联店面脚本；不通过直接改主题文件交付店面功能
 - 部署（`shopify app deploy`）不属于 dev task 动作
-- 代码注释规范以 `${CLAUDE_PLUGIN_ROOT}/protocols/code-comment-contract.md` 为准
+- 代码注释规范以 `../protocols/domain.md` 为准
 
 ## 结构化输出
 
 任务完成、失败输出、修复后补测字段结构统一参考：
 
-- `${CLAUDE_PLUGIN_ROOT}/protocols/agent-task-output-contract.md`
-- `${CLAUDE_PLUGIN_ROOT}/protocols/tests-to-run-contract.md`
+- `../protocols/domain.md`
 
 shopify-dev 的推荐扩展字段：
 

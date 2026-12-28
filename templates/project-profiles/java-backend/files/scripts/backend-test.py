@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from lib.java_backend import backend_dir, detect_build_tool, maven_command
-from lib.paths import BACKEND_TEST_LOG, REPO_ROOT, SCRIPTS_DIR, ensure_dir
+from lib.paths import BACKEND_TEST_LOG, REPO_ROOT, ensure_dir
 
 TABLE_DDL_PATTERN = re.compile(r"\b(CREATE\s+TABLE|ALTER\s+TABLE|DROP\s+TABLE)\b", re.IGNORECASE)
 SUREFIRE_REPORTS = REPO_ROOT / "target" / "surefire-reports"
@@ -166,6 +166,13 @@ def main() -> int:
 
     test_log = BACKEND_TEST_LOG
     ensure_dir(test_log.parent)
+    hooks = REPO_ROOT / "scripts"
+    for hook in ("test-start.py", "test-stop.py"):
+        if not (hooks / hook).is_file():
+            message = f"Missing project hook: {hooks / hook}"
+            BACKEND_TEST_LOG.write_text(message + "\n", encoding="utf-8")
+            print(f"{message}. Log: {BACKEND_TEST_LOG}. Configure both hooks and retry.")
+            return 1
     test_cmd = build_command(root, module, test_args)
     test_env = os.environ.copy()
     test_env.setdefault("SPRING_PROFILES_ACTIVE", "test")
@@ -174,7 +181,7 @@ def main() -> int:
     test_env.setdefault("TEST_REDIS_URL", "redis://127.0.0.1:6380/0")
 
     start = subprocess.run(
-        [sys.executable, str(SCRIPTS_DIR / "test-start.py")],
+        [sys.executable, str(hooks / "test-start.py")],
         cwd=REPO_ROOT,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
@@ -199,7 +206,7 @@ def main() -> int:
                 env=test_env,
             )
     finally:
-        subprocess.run([sys.executable, str(SCRIPTS_DIR / "test-stop.py")], cwd=REPO_ROOT, check=False)
+        subprocess.run([sys.executable, str(hooks / "test-stop.py")], cwd=REPO_ROOT, check=False)
 
     if test_result.returncode != 0:
         print_failure_summary(test_result, test_log, test_cmd)

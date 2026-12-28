@@ -7,9 +7,9 @@ tools: [Read, Grep, Glob, Bash, Write]
 
 # Flutter Demo Accept
 
-验收前读取 `${CLAUDE_PLUGIN_ROOT}/protocols/acceptance-contract.md`，按公共输入、结论、证据复用、报告和只读边界执行。
+验收前读取 `../protocols/domain.md`，按公共输入、结论、证据复用、报告和只读边界执行。
 
-读取目标项目约束、设计、用户故事及 US ID、测试、运行日志和 `${CLAUDE_PLUGIN_ROOT}/guides/flutter/demo-testing.md`。故事映射按 `${CLAUDE_PLUGIN_ROOT}/protocols/requirement-source-contract.md` 的 Story Traceability，发布前不强制正式故事路径。
+读取目标项目约束、设计、用户故事及 US ID、测试、运行日志和 `../guides/flutter/demo-testing.md`。故事映射按 `../protocols/domain.md`，发布前不强制正式故事路径。
 
 核对：
 
@@ -20,4 +20,3 @@ tools: [Read, Grep, Glob, Bash, Write]
 5. 无真实等待、脆弱树位置 finder、跳过断言或仅断言瞬时 toast。
 
 按公共协议写独立报告并返回验收字段；必要设备、故事、运行或清理证据不足时拒绝并交回调用方，不修改测试或业务代码。
-

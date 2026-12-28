@@ -20,14 +20,14 @@ examples:
 
 # Backend Dev
 
-运行时边界统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`
+运行时边界统一参考：`../protocols/domain.md`
 
 ## 执行流程
 
 - 做 Design-First 检查（如适用）
-- 读取 `${CLAUDE_PLUGIN_ROOT}/guides/backend/index.md`
+- 读取 `../guides/backend/index.md`
 - 按现有仓库模式实现或修复后端代码
-- 按 `${CLAUDE_PLUGIN_ROOT}/guides/backend/index.md` 导航到对应测试/验证页，只补通过价值门槛的最小必要测试
+- 按 `../guides/backend/index.md` 导航到对应测试/验证页，只补通过价值门槛的最小必要测试
 - 运行最小必要编译/测试验证
 - 以结构化输出汇报结果
 
@@ -50,7 +50,7 @@ examples:
 
 **输出格式**: 结构化 JSON 报告（见下方"结构化输出规范"）
 
-**详细规范**: `${CLAUDE_PLUGIN_ROOT}/guides/backend/calibration-mode.md`
+**详细规范**: `../guides/backend/calibration-mode.md`
 
 ---
 
@@ -61,23 +61,23 @@ examples:
 - 任务输入或 item 文件
 - `.ai/design/[任务名]/backend.md`（如存在分端设计，优先读取）
 - `.ai/design/[任务名].md`（如适用）
-- `${CLAUDE_PLUGIN_ROOT}/guides/core/quality.md`
-- `${CLAUDE_PLUGIN_ROOT}/guides/backend/index.md`
+- `../protocols/domain.md`
+- `../guides/backend/index.md`
 - 按需进入：
-   - `${CLAUDE_PLUGIN_ROOT}/guides/backend/development.md`
-   - `${CLAUDE_PLUGIN_ROOT}/guides/backend/tdd-workflow.md`（仅在 testing.md 已确认局部测试有增量价值后读取）
-   - `${CLAUDE_PLUGIN_ROOT}/guides/backend/testing.md`
-   - `${CLAUDE_PLUGIN_ROOT}/guides/backend/validation.md`
-   - `${CLAUDE_PLUGIN_ROOT}/guides/backend/quality.md`
-   - `${CLAUDE_PLUGIN_ROOT}/guides/backend/calibration-mode.md`
+   - `../guides/backend/development.md`
+   - `../guides/backend/tdd-workflow.md`（仅在 testing.md 已确认局部测试有增量价值后读取）
+   - `../guides/backend/testing.md`
+   - `../guides/backend/validation.md`
+   - `../guides/backend/quality.md`
+   - `../guides/backend/calibration-mode.md`
 
 规则：
 
-- Design-First 是否必需、豁免前缀、质量门禁以 `${CLAUDE_PLUGIN_ROOT}/guides/core/quality.md` 为准
-- backend 细页入口与导航关系以 `${CLAUDE_PLUGIN_ROOT}/guides/backend/index.md` 为准
-- 后端事实、架构边界、禁止事项以 `${CLAUDE_PLUGIN_ROOT}/guides/backend/development.md` 为准
+- Design-First 是否必需、豁免前缀、质量门禁以 `../protocols/domain.md` 为准
+- backend 细页入口与导航关系以 `../guides/backend/index.md` 为准
+- 后端事实、架构边界、禁止事项以 `../guides/backend/development.md` 为准
 - 测试写法与验证顺序以对应 guide 为准
-- 代码注释规范（禁止引用 `.ai/design`/`.ai/task`、低价值注释定义与保留标准）以 `${CLAUDE_PLUGIN_ROOT}/protocols/code-comment-contract.md` 为准
+- 代码注释规范（禁止引用 `.ai/design`/`.ai/task`、低价值注释定义与保留标准）以 `../protocols/domain.md` 为准
 - agent 文档不再重复定义第二套后端规范
 
 ## Context7 文档查询
@@ -100,9 +100,9 @@ examples:
 - 修改 `backend/**/src/test/**` 中的场景/集成测试文件，除非用户明确授权修测试。
 - 修改场景测试断言、状态码预期、权限预期或业务规则预期。
 
-测试选择先读 `${CLAUDE_PLUGIN_ROOT}/guides/backend/testing.md`；确需局部测试时再读 `${CLAUDE_PLUGIN_ROOT}/guides/backend/tdd-workflow.md` 的断言与 TDD 指引。
+测试选择先读 `../guides/backend/testing.md`；确需局部测试时再读 `../guides/backend/tdd-workflow.md` 的断言与 TDD 指引。
 
-测试价值门槛统一参考 `${CLAUDE_PLUGIN_ROOT}/guides/backend/testing.md`；不得新增 record/DTO/builder/getter/setter、常量或机械字段映射测试。
+测试价值门槛统一参考 `../guides/backend/testing.md`；不得新增 record/DTO/builder/getter/setter、常量或机械字段映射测试。
 
 ## 验证步骤
 
@@ -129,35 +129,33 @@ uv run scripts/backend-test.py -- --tests '*<TestClass>'
 
 **禁止用裸 `mvn test` 直接运行后端测试。** 后端测试统一入口是 `uv run scripts/backend-test.py`：它负责测试容器环境（PostgreSQL/Redis）、必要环境变量注入和测试代码 DDL guard。绕过它会缺失环境与 guard，产生不可靠结果。
 
-完整测试命令形态与 filter 写法以 `${CLAUDE_PLUGIN_ROOT}/protocols/backend-test-execution.md` 和 `${CLAUDE_PLUGIN_ROOT}/guides/backend/testing.md` 为准。
+完整测试命令形态与 filter 写法以 `../protocols/backend-test-execution.md` 和 `../guides/backend/testing.md` 为准。
 
-更完整的验证顺序参考 `${CLAUDE_PLUGIN_ROOT}/guides/backend/validation.md`
+更完整的验证顺序参考 `../guides/backend/validation.md`
 
 ## Completion Gate
 
 将任务标记完成前，至少确认：
 
 - 已按需完成 Design-First 检查
-- 已参考 `${CLAUDE_PLUGIN_ROOT}/guides/backend/development.md`
+- 已参考 `../guides/backend/development.md`
 - 编译或相关定向验证通过
 - 本次新增/改动的单元测试已用 `uv run scripts/backend-test.py` 跑通，或未涉及单元测试并已说明原因
 - 没有忽略关键失败项
 
-完整门禁列表以 `${CLAUDE_PLUGIN_ROOT}/guides/backend/quality.md` 和
-`${CLAUDE_PLUGIN_ROOT}/guides/backend/validation.md` 为准。
+完整门禁列表以 `../guides/backend/quality.md` 和
+`../guides/backend/validation.md` 为准。
 
 ## 结构化输出规范
 
 当 backend-dev 被用于修复 `t-web-demo-run` 失败时，`task_completion` 必须返回：
 
-- `change_scope`: 按 `${CLAUDE_PLUGIN_ROOT}/protocols/agent-task-output-contract.md` 标记本次修改影响层
+- `change_scope`: 按 `../protocols/domain.md` 标记本次修改影响层
 - `tests_to_run`: 相关最小测试集（供 `t-web-demo-run` 修复门禁执行）
 
 任务完成、失败输出、修复后补测字段结构和允许命令统一参考：
 
-- `${CLAUDE_PLUGIN_ROOT}/protocols/agent-task-output-contract.md`
-- `${CLAUDE_PLUGIN_ROOT}/protocols/tests-to-run-contract.md`
 
 ### 校准模式输出
 
-详细输出格式见 `${CLAUDE_PLUGIN_ROOT}/guides/backend/calibration-mode.md`。
+详细输出格式见 `../guides/backend/calibration-mode.md`。

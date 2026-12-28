@@ -85,9 +85,10 @@ Close changes with `t-review --fix -> t-simplify -> t-push`. Repairs invalidatin
 
 ## Optional domain templates
 
-Need preset stack roles and practices? Export a standalone plugin from [templates/](templates/index.md) and load it with `claude --plugin-dir` (inactive by default, leaving the generic workflow untouched):
+Export [domain resources](templates/index.md) locally and follow the exported README. Choose each module separately.
 
-- **Web / Backend:** [rust-react](templates/project-profiles/rust-react/index.md), [java-backend](templates/project-profiles/java-backend/index.md)
+- **Backend** [rust-backend](templates/project-profiles/rust-backend/index.md), [java-backend](templates/project-profiles/java-backend/index.md)
+- **Web admin** [react-admin](templates/project-profiles/react-admin/index.md)
 - **Client & Mini-program:** [flutter](templates/project-profiles/flutter/index.md), [miniapp](templates/project-profiles/miniapp/index.md)
 - **Browser Extension & Commerce:** [chrome-extension](templates/project-profiles/chrome-extension/index.md), [shopify](templates/project-profiles/shopify/index.md)
 - **Agent Extension:** [pi-agent](templates/project-profiles/pi-agent/index.md)
@@ -97,7 +98,7 @@ python scripts/export-template.py list
 python scripts/export-template.py export <template> --output /path/to/export-dir
 ```
 
-Use `t-harvest <project-path>` to feed proven project improvements back into a template; the legacy preset-stack workflow is archived on the `v1` branch. For a single-command automated edition, see [`pi-t-tools`](https://github.com/timzaak/pi-t-tools) (`/workflow <feature> <goal>`, pausing only for human decisions).
+Use `t-harvest <project-path>` to feed proven project improvements back into a template. For a single-command automated edition, see [`pi-t-tools`](https://github.com/timzaak/pi-t-tools) (`/workflow <feature> <goal>`, pausing only for human decisions).
 
 ## Installation
 
@@ -118,6 +119,6 @@ Shared contracts live in `protocols/` and are referenced by each skill.
 - [RWiki](https://github.com/timzaak/rwiki) — RAG knowledge-base Q&A
 - [OnceWise](https://github.com/timzaak/OnceWise) — intelligent form automation
 
-For legacy preset-stack workflows, see the `v1` branch or the optional templates above.
+
 
 The iteration log is on [linux.do](https://linux.do/t/topic/1988118/4) (Chinese).

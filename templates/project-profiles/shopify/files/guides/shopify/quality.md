@@ -1,6 +1,6 @@
 # Shopify 测试、验证、验收与 Demo 规范
 
-适用于 `shopify-app` / `shopify-extension` 阶段的 Vitest 测试、完成前验证、`shopify-accept` 只读验收，以及 Shopify admin 嵌入页的 Playwright Demo。工程结构与本地环境见 [Shopify 开发规范](${CLAUDE_PLUGIN_ROOT}/guides/shopify/development.md)。
+适用于 `shopify-app` / `shopify-extension` 阶段的 Vitest 测试、完成前验证、`shopify-accept` 只读验收，以及 Shopify admin 嵌入页的 Playwright Demo。工程结构与本地环境见 [Shopify 开发规范](development.md)。
 
 ## 1. Vitest 测试边界（test slot）
 
@@ -19,11 +19,11 @@
 - 对 Shopify API 客户端的 mock 全家桶——loader 中薄封装不测，测其调用的纯逻辑。
 - 框架（Prisma、React Router、Vitest）已保证的行为，`renders X` 静态文本断言与 CSS class 断言。
 
-执行：定向命令以项目实际脚本为准（如项目根 `npm run test -- [pattern]`）；官方模板默认不带 test 脚本，项目未提供时先补齐入口或记录受阻，不静默跳过。测试资产编写与定向执行遵循 `${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md` 的 Test Execution Consolidation。
+执行：定向命令以项目实际脚本为准（如项目根 `npm run test -- [pattern]`）；官方模板默认不带 test 脚本，项目未提供时先补齐入口或记录受阻，不静默跳过。测试资产编写与定向执行遵循 `../../protocols/domain.md`。
 
 ## 2. 完成前验证与 `shopify app dev` 冒烟
 
-### 必跑命令（dev task 收尾与 `/t-push` 门禁）
+### 必跑命令（dev task 收尾与 提交推送 门禁）
 
 在项目根执行；类型检查与构建是门禁，缺入口时先补齐或记录受阻，不静默跳过：
 
@@ -32,7 +32,7 @@
 - lint：有实际脚本时执行 `npm run lint`。
 - 扩展构建：改动涉及扩展或其共享依赖/配置时，执行 `npm run shopify -- app build`（根 `shopify` 脚本调用本地 CLI）；主题扩展需包含 Theme Check，不能只用 React Router build 的成功证明扩展有效。项目额外资产构建步骤按实际配置执行。
 
-`/t-push` 的 Shopify 区域检查运行上述类型检查、应用构建及可用 lint；只要项目有 `extensions/**/shopify.extension.toml`，还运行扩展构建，覆盖根依赖/配置对扩展的影响。命令实现维护在 `${CLAUDE_PLUGIN_ROOT}/scripts/push.py`。已有项目使用其他包管理器时，阶段验证可用等价命令，但 push 需要上述稳定 npm script 入口。
+提交前按项目实际包管理器执行类型检查、构建和适用的 lint，存在扩展时同时验证扩展构建。
 
 ### `shopify app dev` 冒烟（人工/主会话浏览器观察）
 
@@ -40,15 +40,15 @@
 
 1. dev server 启动且输出隧道 URL，无致命报错。
 2. admin 嵌入页：在 Shopify 管理后台打开应用页面，Polaris 页面渲染、无控制台致命错误。
-3. app proxy：请求 `/apps/<子路径>/...`，合法签名返回业务响应，篡改签名返回 401。dev store 默认开启店面密码保护（全部店面路径 302 → `/password`）：先按 [Shopify 开发规范](${CLAUDE_PLUGIN_ROOT}/guides/shopify/development.md) 用 `STOREFRONT_PASSWORD` 解锁再请求 proxy 路径；返回**应用侧响应**即转发到达应用（无对应路由时应用自身 404 即为转发生效）。
+3. app proxy：请求 `/apps/<子路径>/...`，合法签名返回业务响应，篡改签名返回 401。dev store 默认开启店面密码保护（全部店面路径 302 → `/password`）：先按 [Shopify 开发规范](development.md) 用 `STOREFRONT_PASSWORD` 解锁再请求 proxy 路径；返回**应用侧响应**即转发到达应用（无对应路由时应用自身 404 即为转发生效）。
 4. theme app extension：主题编辑器出现 app block，拖入模板后挂载点渲染。
 5. customer account 扩展：顾客账户中心出现自定义页面入口且页面可打开。
 
-验证命令输出与冒烟观察结果按 `${CLAUDE_PLUGIN_ROOT}/protocols/verification-evidence-contract.md` 写入任务证据；`shopify app deploy` 不属于本阶段验证（部署在 `/t-push` 之后由用户显式执行）。
+验证命令输出与冒烟观察结果按 `../../protocols/domain.md` 写入任务证据；`shopify app deploy` 不属于本阶段验证（部署在 提交推送 之后由用户显式执行）。
 
 ## 3. 只读验收规范（shopify-accept）
 
-公共结论、分级、报告和结构化返回按验收前必须读取的 `${CLAUDE_PLUGIN_ROOT}/protocols/acceptance-contract.md`；证据要求遵循 `${CLAUDE_PLUGIN_ROOT}/protocols/verification-evidence-contract.md`。
+公共结论、分级、报告和结构化返回按验收前必须读取的 `../../protocols/domain.md`。
 
 按当前 phase 与设计声明的交付面必查（未涉及的 proxy、admin 或扩展标记不适用及原因，不要求为验收新增交付物）：
 
@@ -70,7 +70,7 @@
 - 目标地址是 admin 预览 URL（店铺侧稳定）：`https://admin.shopify.com/store/<store>/apps/<client_id>` + 应用内路径（如 `/app`）。
 - 应用渲染在 **iframe 内**（dev 隧道域名，如 trycloudflare.com）：`page.frameLocator('iframe[src*="<隧道域名特征>"]')`。隧道每次启动变化，按域名特征匹配。
 - 打开页面后等待 iframe `load` 完成再交互：admin 加载期可能**重挂载**应用 iframe，过早点击会落在被替换的旧实例上（点击成功但无任何效果）。关键导航点击（进入编辑页、向导下一步等）带「目标未出现则重点一次」兜底。
-- 商家会话承载（自动化 Chrome + CDP 附加 / 凭据回退）、登录与网络代理见 [Shopify 开发规范](${CLAUDE_PLUGIN_ROOT}/guides/shopify/development.md)。
+- 商家会话承载（自动化 Chrome + CDP 附加 / 凭据回退）、登录与网络代理见 [Shopify 开发规范](development.md)。
 
 ### Polaris web components（s-*）交互（2026-10 实测）
 

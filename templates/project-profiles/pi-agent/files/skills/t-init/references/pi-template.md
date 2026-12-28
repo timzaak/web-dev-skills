@@ -1,15 +1,15 @@
 # pi 初始化模板与产物
 
-仅由 [pi 初始化流程](${CLAUDE_PLUGIN_ROOT}/skills/t-init/references/pi-init.md) 在生成与验证阶段读取。模板是最小独立 extension 包；已有工程按初始化流程增量合并，不覆盖自定义配置。
+仅由 [pi 初始化流程](pi-init.md) 在生成与验证阶段读取。模板是最小独立 extension 包；已有工程按初始化流程增量合并，不覆盖自定义配置。
 
 ## 新包产物
 
 | 目标文件 | 来源与处理 |
 | --- | --- |
-| `package.json` | [包清单模板](${CLAUDE_PLUGIN_ROOT}/skills/t-init/assets/pi/package.json)：替换 `{{PACKAGE_NAME}}`、`{{TYPESCRIPT_VERSION}}`、`{{NODE_TYPES_VERSION}}`；devDependency 为本次已核实的精确版本 |
-| `tsconfig.json` | [类型检查模板](${CLAUDE_PLUGIN_ROOT}/skills/t-init/assets/pi/tsconfig.json)：检查 `extensions/`，不生成编译产物 |
-| `extensions/index.ts` | [extension 入口](${CLAUDE_PLUGIN_ROOT}/skills/t-init/assets/pi/extension.ts)：有效的空工厂，等待后续设计添加能力；无后台资源和业务工具 |
-| `scripts/pi-smoke.mjs` | [隔离加载脚本](${CLAUDE_PLUGIN_ROOT}/skills/t-init/assets/pi/pi-smoke.mjs)：逐字复制，不复制或 mock pi 运行时 |
+| `package.json` | [包清单模板](../assets/pi/package.json)：替换 `{{PACKAGE_NAME}}`、`{{TYPESCRIPT_VERSION}}`、`{{NODE_TYPES_VERSION}}`；devDependency 为本次已核实的精确版本 |
+| `tsconfig.json` | [类型检查模板](../assets/pi/tsconfig.json)：检查 `extensions/`，不生成编译产物 |
+| `extensions/index.ts` | [extension 入口](../assets/pi/extension.ts)：有效的空工厂，等待后续设计添加能力；无后台资源和业务工具 |
+| `scripts/pi-smoke.mjs` | [隔离加载脚本](../assets/pi/pi-smoke.mjs)：逐字复制，不复制或 mock pi 运行时 |
 | `package-lock.json` | 由真实 `npm install --ignore-scripts` 生成，不手写 |
 | `AGENTS.md`、`README.md`、`.gitignore`、`scripts/index.md` | 按下文生成或增量合并 |
 
@@ -24,7 +24,7 @@
 
 ## 根文档与索引
 
-- AGENTS 顶部描述真实项目形态；规范入口为 `${CLAUDE_PLUGIN_ROOT}/guides/pi/index.md`，测试前读项目 `scripts/index.md`。不要照搬全栈项目的服务、容器或业务规则。
+- AGENTS 顶部描述真实项目形态；规范入口为 `../../../guides/pi/index.md`，测试前读项目 `scripts/index.md`。不要照搬全栈项目的服务、容器或业务规则。
 - README 给出按实际包管理器安装、`npm run pi -- -e .`（新包临时试用，不改 settings）、索引与后续工作流；项目级资源说明正常 project trust 与 `/reload`，不指示全局信任或全局安装。
 - `.gitignore` 增补 `node_modules/`、`log/` 和确有的临时产物；保留已有规则，不忽略源码、lockfile、整个 `.pi/` 或 skill 资源。
 - `scripts/index.md` 集中维护实际版本、资源根与以下适用命令：安装、type-check/type-check:pi、smoke:pi、`npm run pi -- --version`、打包预览，以及后续按需新增的定向测试。没有某脚本时不列虚构入口；已有内容保留，只合并本次设施。

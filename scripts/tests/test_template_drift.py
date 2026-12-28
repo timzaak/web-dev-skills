@@ -32,7 +32,7 @@ class TemplateDriftTests(unittest.TestCase):
         self.profile = self.root / "templates" / "project-profiles" / "sample"
         self.payload("agents/a.md", b"original agent\n")
         self.payload("guides/g.md", b"original guide\n")
-        self.manifest = dict(schema_version=1, id="sample", description="sample", upstream_revision=self.revision,
+        self.manifest = dict(schema_version=2, id="sample", description="sample",
                              source_paths=["agents/a.md", "guides/g.md"])
         self.save_manifest()
 
@@ -43,12 +43,11 @@ class TemplateDriftTests(unittest.TestCase):
 
     def commit_sources(self, sources: dict[str, bytes]):
         for name, data in sources.items():
-            target = self.root / name
+            target = self.root / "templates/project-profiles/sample/files" / name
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
         self.run_git("add", ".")
         self.run_git("commit", "-m", "baseline")
-        self.revision = self.run_git("rev-parse", "HEAD").stdout.strip()
 
     def payload(self, name: str, data: bytes) -> Path:
         target = self.profile / "files" / name
@@ -65,7 +64,7 @@ class TemplateDriftTests(unittest.TestCase):
     def test_clean_payload_reports_every_source_as_same(self):
         result = drift.collect(self.root, "sample")
         self.assertEqual(result["summary"], {"same": 2, "modified": 0, "added": 0, "unlisted": 0})
-        self.assertEqual(result["upstream_revision"], self.revision)
+        self.assertEqual(result["baseline"], "HEAD")
         self.assertNotIn("diff", result["files"][0])
 
     def test_modified_added_and_unlisted_files_are_classified(self):
@@ -80,7 +79,7 @@ class TemplateDriftTests(unittest.TestCase):
                                                  "agents/new.md": "added", "guides/extra.md": "unlisted"})
         self.assertEqual(result["summary"], {"same": 1, "modified": 1, "added": 1, "unlisted": 1})
         report = drift.render(result)
-        self.assertIn("preserve them by hand", report)
+        self.assertIn("Review local changes", report)
         self.assertIn("not exported", report)
 
     def test_crlf_checkout_still_matches_lf_blob(self):
@@ -89,10 +88,9 @@ class TemplateDriftTests(unittest.TestCase):
         self.assertEqual(drift.collect(self.root, "sample")["summary"]["same"], 2)
 
     def test_line_endings_only_difference_is_flagged(self):
-        (self.root / ".gitattributes").write_text("agents/eol.md -text\n", encoding="utf-8")
+        (self.root / ".gitattributes").write_text("templates/project-profiles/sample/files/agents/eol.md -text\n", encoding="utf-8")
         self.commit_sources({"agents/eol.md": b"alpha\r\nbeta\r\n"})
         self.payload("agents/eol.md", b"alpha\nbeta\n")
-        self.manifest["upstream_revision"] = self.revision
         self.manifest["source_paths"].append("agents/eol.md")
         self.save_manifest()
         result = drift.collect(self.root, "sample")
@@ -113,12 +111,12 @@ class TemplateDriftTests(unittest.TestCase):
         self.assertIn("+harvested agent\n", diffs["agents/new.md"])
 
     def test_missing_baseline_is_rejected_through_cli(self):
-        self.manifest["upstream_revision"] = "0" * 40
+        self.run_git("checkout", "--orphan", "empty")
         self.save_manifest()
         with redirect_stdout(io.StringIO()) as output:
             code = drift.main(["sample", "--root", str(self.root)])
         self.assertEqual(code, 1)
-        self.assertIn("baseline unavailable", output.getvalue())
+        self.assertIn("Cannot compare", output.getvalue())
 
     def test_unknown_template_and_missing_source_are_rejected(self):
         for template in ("unknown", "sample"):

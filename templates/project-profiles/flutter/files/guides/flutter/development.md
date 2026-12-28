@@ -1,6 +1,6 @@
 # Flutter 开发、Riverpod 与常用模式规范
 
-目标项目代码、`pubspec.yaml`、`pubspec.lock`、`analysis_options.yaml` 是版本、目录和依赖真相；本页定义稳定架构边界、Riverpod 状态技术线与高频实现模式。测试见 `${CLAUDE_PLUGIN_ROOT}/guides/flutter/testing.md`，验证与验收见 `${CLAUDE_PLUGIN_ROOT}/guides/flutter/quality.md`。
+目标项目代码、`pubspec.yaml`、`pubspec.lock`、`analysis_options.yaml` 是版本、目录和依赖真相；本页定义稳定架构边界、Riverpod 状态技术线与高频实现模式。测试见 `testing.md`，验证与验收见 `quality.md`。
 
 ## 1. 技术、架构与目录
 

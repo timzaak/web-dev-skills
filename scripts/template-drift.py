@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Report how each optional template payload differs from its pinned upstream commit."""
+"""Report how each optional template payload differs from its own files in HEAD."""
 
 from __future__ import annotations
 
@@ -33,12 +33,6 @@ def git(root: Path, *args: str) -> subprocess.CompletedProcess:
     return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, encoding="utf-8")
 
 
-def pinned_blob_id(root: Path, revision: str, name: str) -> str | None:
-    """Return the blob ID of a source path at the pinned revision, or None when absent."""
-    result = git(root, "rev-parse", "--verify", "--quiet", f"{revision}:{name}")
-    return result.stdout.strip() if not result.returncode else None
-
-
 def blob_bytes(root: Path, blob_id: str) -> bytes:
     return subprocess.run(["git", "cat-file", "blob", blob_id], cwd=root, capture_output=True, check=True).stdout
 
@@ -56,62 +50,61 @@ def unlisted_files(directory: Path, listed: set[str]) -> list[str]:
     return found
 
 
-def classify(root: Path, directory: Path, revision: str, name: str) -> dict:
-    pinned = pinned_blob_id(root, revision, name)
-    if pinned is None:
+def classify(root: Path, source: Path, name: str, blob: str | None) -> dict:
+    if blob is None:
         return {"path": name, "status": "added", "eol_only": False}
-    source = directory / "files" / name
-    # --path applies the same clean filters as git add, so a CRLF checkout still matches an LF blob.
-    hashed = git(root, "hash-object", "--path", name, str(source))
+    hashed = git(root, "hash-object", "--path", source.relative_to(root).as_posix(), str(source))
     if hashed.returncode:
         raise ValueError(f"Cannot read template source: {name}. {hashed.stderr.strip()}")
-    if hashed.stdout.strip() == pinned:
+    if hashed.stdout.strip() == blob:
         return {"path": name, "status": "same", "eol_only": False}
-    eol_only = normalize(blob_bytes(root, pinned)) == normalize(source.read_bytes())
+    eol_only = normalize(blob_bytes(root, blob)) == normalize(source.read_bytes())
     return {"path": name, "status": "modified", "eol_only": eol_only}
 
 
-def upstream_blob(root: Path, revision: str, name: str) -> bytes | None:
-    pinned = pinned_blob_id(root, revision, name)
-    return None if pinned is None else blob_bytes(root, pinned)
-
-
-def unified_diff(upstream: bytes | None, current: bytes) -> list[str]:
+def unified_diff(baseline: bytes | None, current: bytes) -> list[str]:
     def lines(data: bytes) -> list[str]:
         return data.decode("utf-8", errors="replace").replace("\r\n", "\n").splitlines(keepends=True)
 
-    before = [] if upstream is None else lines(upstream)
-    return list(difflib.unified_diff(before, lines(current), fromfile="upstream" if upstream is not None else "/dev/null", tofile="template"))
+    before = [] if baseline is None else lines(baseline)
+    return list(difflib.unified_diff(before, lines(current), fromfile="HEAD" if baseline is not None else "/dev/null", tofile="template"))
 
 
 def collect(root: Path, profile_id: str, *, show_diff: bool = False) -> dict:
     directory, manifest = exporter.load_manifest(root, profile_id)
-    revision = manifest["upstream_revision"]
-    if git(root, "cat-file", "-e", f"{revision}^{{commit}}").returncode:
-        raise ValueError(f"Template baseline unavailable: {profile_id} {revision}. Fetch its Git history before checking drift")
-    files = [classify(root, directory, revision, name) for name in manifest["source_paths"]]
+    payload = directory / "files"
+    prefix = payload.relative_to(root).as_posix() + "/"
+    tree = git(root, "ls-tree", "-rz", "HEAD", "--", prefix)
+    if tree.returncode:
+        raise ValueError("Cannot compare template changes. Check the source worktree and HEAD.")
+    blobs = {}
+    for entry in tree.stdout.split("\0"):
+        if entry:
+            meta, path = entry.split("\t", 1)
+            blobs[path.removeprefix(prefix)] = meta.split()[2]
+    files = [classify(root, payload / name, name, blobs.get(name)) for name in manifest["source_paths"]]
     files += [{"path": name, "status": "unlisted", "eol_only": False}
               for name in unlisted_files(directory / "files", set(manifest["source_paths"]))]
     if show_diff:
         for item in files:
             if item["status"] in {"modified", "added"}:
-                item["diff"] = unified_diff(upstream_blob(root, revision, item["path"]),
+                item["diff"] = unified_diff(blob_bytes(root, blobs[item["path"]]) if item["path"] in blobs else None,
                                            (directory / "files" / item["path"]).read_bytes())
-    return {"template": profile_id, "upstream_revision": revision,
+    return {"template": profile_id, "baseline": "HEAD",
             "summary": {status: sum(1 for item in files if item["status"] == status) for status in STATUSES},
             "files": files}
 
 
 def render(result: dict) -> str:
     summary = result["summary"]
-    lines = [f"{result['template']}  upstream {result['upstream_revision']}"]
+    lines = [f"{result['template']}  vs HEAD"]
     lines += [f"  {status:<9} {summary[status]}" for status in STATUSES]
     for item in result["files"]:
         if item["status"] != "same":
             note = "  (line endings only)" if item["eol_only"] else ""
             lines.append(f"  {item['status']:<9} {item['path']}{note}")
     if summary["modified"] or summary["added"]:
-        lines.append("  modified/added are independent revisions; preserve them by hand when advancing the baseline.")
+        lines.append("  Review local changes before editing this template.")
     if summary["unlisted"]:
         lines.append("  unlisted files are absent from source_paths and are not exported.")
     return "\n".join(lines)

@@ -15,8 +15,8 @@ tools:
 
 # 微信小程序开发专家
 
-运行时边界统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`
-需求来源边界统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/requirement-source-contract.md`
+运行时边界统一参考：`../protocols/domain.md`
+需求来源边界统一参考：`../protocols/domain.md`
 
 ## 工作模式
 
@@ -42,16 +42,16 @@ tools:
 - `docs/user-stories/00-index.md`
 - `.ai/user-stories/**/*.md`（任务或设计引用 draft 用户故事时）
 - `docs/prd/00-index.md`
-- `${CLAUDE_PLUGIN_ROOT}/guides/miniapp/development.md`
+- `../guides/miniapp/development.md`
 - 按需进入：
-   - `${CLAUDE_PLUGIN_ROOT}/guides/miniapp/testing.md`
-   - `${CLAUDE_PLUGIN_ROOT}/guides/miniapp/quality.md`
-   - `${CLAUDE_PLUGIN_ROOT}/guides/miniapp/constitution.md`
+   - `../guides/miniapp/testing.md`
+   - `../guides/miniapp/quality.md`
+   - `../guides/miniapp/constitution.md`
 - 若任务有设计文档，再读 `.ai/design/[任务名].md`
 
 规则：
-- `${CLAUDE_PLUGIN_ROOT}/guides/miniapp/development.md` 是 miniapp 事实型主规范
-- `${CLAUDE_PLUGIN_ROOT}/guides/miniapp/constitution.md` 是技术线约束真相
+- `../guides/miniapp/development.md` 是 miniapp 事实型主规范
+- `../guides/miniapp/constitution.md` 是技术线约束真相
 - agent 文档只定义执行顺序、门禁、输出契约，不重新定义架构真相
 
 ## 项目内查找优先级
@@ -59,8 +59,8 @@ tools:
 先查项目，再查外部资料：
 
 - `Grep` / `Glob` / `Read` 查现有实现
-- 查 `${CLAUDE_PLUGIN_ROOT}/guides/miniapp/*.md`
-- 查 `${CLAUDE_PLUGIN_ROOT}/guides/miniapp/constitution.md`
+- 查 `../guides/miniapp/*.md`
+- 查 `../guides/miniapp/constitution.md`
 - 查官方文档补库级事实
 - 仅在前 4 步不足时用 WebSearch
 
@@ -78,7 +78,7 @@ tools:
 
 ### Design-First 检查
 
-- 按 `${CLAUDE_PLUGIN_ROOT}/guides/core/quality.md` 判断设计输入；主链沿用设计门禁，不按命名前缀豁免。
+- 按 `../protocols/domain.md` 判断设计输入；主链沿用设计门禁，不按命名前缀豁免。
 
 ### 页面与主题检查
 
@@ -88,7 +88,7 @@ tools:
 
 ### 完成前验证
 
-交付行为变更前，按 `${CLAUDE_PLUGIN_ROOT}/guides/miniapp/testing.md` 取得受影响场景的运行证据；证据记录和缺环境/人工结果时的交接按 `${CLAUDE_PLUGIN_ROOT}/protocols/verification-evidence-contract.md`。
+交付行为变更前，按 `../guides/miniapp/testing.md` 取得受影响场景的运行证据；证据记录和缺环境/人工结果时的交接按 `../protocols/domain.md`。
 
 必须执行：
 
@@ -105,12 +105,12 @@ cd miniapp && npm run prepublish:check
 cd miniapp && npm run starter:ci-gate -- --target taro-react-taroify-tailwind
 ```
 
-详细门禁以 `${CLAUDE_PLUGIN_ROOT}/guides/miniapp/quality.md` 为准。
+详细门禁以 `../guides/miniapp/quality.md` 为准。
 
 ## 实现约束
 
-- 页面、目录、模板约束以 `${CLAUDE_PLUGIN_ROOT}/guides/miniapp/development.md` 为准
-- 技术线、受保护文件、禁用依赖以 `${CLAUDE_PLUGIN_ROOT}/guides/miniapp/constitution.md` 为准
+- 页面、目录、模板约束以 `../guides/miniapp/development.md` 为准
+- 技术线、受保护文件、禁用依赖以 `../guides/miniapp/constitution.md` 为准
 - 优先复用 `src/components/`、`src/theme/` 与 `AppIcon`
 - 不手工维护 token 编译产物作为业务真相
 - 不引入 `react-router-dom`、`next-themes`、`framer-motion`、`@radix-ui/react-*` 等不兼容技术
@@ -126,8 +126,7 @@ cd miniapp && npm run starter:ci-gate -- --target taro-react-taroify-tailwind
 
 任务完成、失败输出、修复后补测字段结构和允许命令统一参考：
 
-- `${CLAUDE_PLUGIN_ROOT}/protocols/agent-task-output-contract.md`
-- `${CLAUDE_PLUGIN_ROOT}/protocols/tests-to-run-contract.md`
+- `../protocols/domain.md`
 
 miniapp-dev 的推荐扩展字段：
 

@@ -59,13 +59,13 @@ uv run scripts/backend-test.py -- --module user-service --tests '*UserServiceTes
 
 ```bash
 cd backend
-/t-tools:t-review
+t-review
 mvn test
 mvn verify
 ```
 
 ## 参考
 
-- 环境与测试总览：[`environment-and-testing-guide.md`](${CLAUDE_PLUGIN_ROOT}/guides/core/environment-and-testing-guide.md)
-- 后端开发规范：[`development.md`](${CLAUDE_PLUGIN_ROOT}/guides/backend/development.md)
-- Backend 验收：[`quality.md`](${CLAUDE_PLUGIN_ROOT}/guides/backend/quality.md)
+- 环境与测试总览：[领域任务契约](../../protocols/domain.md)
+- 后端开发规范：[`development.md`](development.md)
+- Backend 验收：[`quality.md`](quality.md)

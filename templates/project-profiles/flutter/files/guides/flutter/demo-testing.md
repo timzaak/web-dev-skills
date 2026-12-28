@@ -12,8 +12,8 @@ patrol_test/
     └── helpers/       # 稳定、无业务断言的复用动作
 ```
 
-- 文件顶部按 `${CLAUDE_PLUGIN_ROOT}/protocols/requirement-source-contract.md` 的 Story Traceability 记录稳定 US ID，可附有效正式故事路径；草稿真实路径保留在任务/Handoff，不写入交付代码。一个文件只覆盖一个用户故事或强耦合状态流。
-- 优先用 Flutter Demo 覆盖重要用户路径和必须经过原生 UI 的行为；纯 Flutter 边界仅在存在重要缺口时按 `${CLAUDE_PLUGIN_ROOT}/guides/flutter/testing.md` 补少量局部测试。
+- 文件顶部按 `../../protocols/domain.md` 记录稳定 US ID，可附有效正式故事路径；草稿真实路径保留在任务/Handoff，不写入交付代码。一个文件只覆盖一个用户故事或强耦合状态流。
+- 优先用 Flutter Demo 覆盖重要用户路径和必须经过原生 UI 的行为；纯 Flutter 边界仅在存在重要缺口时按 `testing.md` 补少量局部测试。
 - 从生产 composition root 启动，测试显式 pump App。Demo 配置可通过专用 entrypoint 或 `--dart-define` 切换，但不得用 fake 代替真实流程。
 - Finder 优先稳定 `ValueKey`，其次 Semantics 和稳定文案；禁止依赖 Widget 位置。断言持久业务结果，不把短暂提示作为唯一结果。
 - Flutter 控件使用 Patrol finder；跨平台原生动作优先 `$.platform.mobile`，平台专属才用 Android/iOS API；禁止 `sleep`、真实延迟和无理由宽松等待；权限弹窗先判断是否可见以兼容 Hot Restart。
@@ -24,14 +24,14 @@ patrol_test/
 Patrol 的主要成本是原生构建、安装和设备启动：
 
 - 编写单文件时用 `patrol develop --target <file> --device <id>`（Hot Restart 迭代；注意不会清除权限、SharedPreferences、文件或原生状态）。
-- 多文件快速回归用 `${CLAUDE_PLUGIN_ROOT}/scripts/patrol-test-runner.py`，默认将选中文件交给一次 `patrol test`（利用 test bundling 编译进单个 app binary，仅一次原生构建，每条用例仍独立 app process 隔离）；`--isolate-files` 仅用于逐文件诊断。
-- 用 Patrol tags 做语义子集回归：`patrolTest('...', tags: ['smoke'], ...)` 配合 `uv run ${CLAUDE_PLUGIN_ROOT}/scripts/patrol-test-runner.py -d <id> -- --tags smoke` 或 `-- --exclude-tags='slow'`（支持 `||`、`&&`、`!`）。tags 只用于快速回归，不改变 `t-flutter-demo-run-all` 全量验收门禁。
+- 多文件快速回归用 `../../scripts/patrol-test-runner.py`，默认将选中文件交给一次 `patrol test`（利用 test bundling 编译进单个 app binary，仅一次原生构建，每条用例仍独立 app process 隔离）；`--isolate-files` 仅用于逐文件诊断。
+- 用 Patrol tags 做语义子集回归：`patrolTest('...', tags: ['smoke'], ...)` 配合 `uv run ../../scripts/patrol-test-runner.py -d <id> -- --tags smoke` 或 `-- --exclude-tags='slow'`（支持 `||`、`&&`、`!`）。tags 只用于快速回归，不改变 `t-flutter-demo-run-all` 全量验收门禁。
 - 正式故事证据与验收入口（插件当前自动运行与验收链路只支持 Android，独立 `patrol-test-runner.py` 可显式选 `--platform ios` 供目标项目自跑）。文件稳定后用 `t-flutter-demo-run` 产出单故事证据；验收选择受影响范围的 `t-flutter-demo-accept`；仅发布门禁、无法可靠收敛影响范围或用户要求时执行 `t-flutter-demo-run-all`，显式 run-all 的全量门禁保持不变：
 
 ```bash
-/t-tools:t-flutter-demo-run patrol_test/auth/password_login_test.dart --device <android-id>
-/t-tools:t-flutter-demo-run-all --device <android-id>
-/t-tools:t-flutter-demo-accept all --device <android-id>
+t-flutter-demo-run patrol_test/auth/password_login_test.dart --device <android-id>
+t-flutter-demo-run-all --device <android-id>
+t-flutter-demo-accept all --device <android-id>
 ```
 
 证据必须记录设备、OS、Flutter、Patrol package/CLI 版本和实际命令。

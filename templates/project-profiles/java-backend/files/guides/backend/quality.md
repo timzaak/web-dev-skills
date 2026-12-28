@@ -11,11 +11,11 @@
 ## 2. 前置检查（MANDATORY）
 
 在执行验收前，先完成设计一致性检查：
-- 参考 `${CLAUDE_PLUGIN_ROOT}/guides/core/quality.md` 的 DDD 总纲
+- 依据项目现有领域模型核查聚合边界与依赖方向。
 - 读取 `.ai/design/[任务名].md`
 - 豁免前缀：`bugfix-`、`refactor-`、`doc-`、`test-`、`style-`
 
-验收执行命令前按 `${CLAUDE_PLUGIN_ROOT}/protocols/verification-evidence-contract.md` 检查证据能否复用；独立验收结论、行为验证责任和缺失证据的阻断规则均遵循该协议。
+验收执行命令前按 `../../protocols/domain.md` 检查证据能否复用；独立验收结论、行为验证责任和缺失证据的阻断规则均遵循该协议。
 
 ## 3. 验收门禁
 

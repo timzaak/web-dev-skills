@@ -1,6 +1,6 @@
 # 后端高价值局部测试与按需 TDD
 
-仅在已按 `${CLAUDE_PLUGIN_ROOT}/guides/backend/testing.md` 确认重要覆盖缺口后读取。普通 HTTP/数据库成功路径优先使用场景测试，不因 Domain/Application 分层要求逐层补单测。
+仅在已按 `testing.md` 确认重要覆盖缺口后读取。普通 HTTP/数据库成功路径优先使用场景测试，不因 Domain/Application 分层要求逐层补单测。
 
 ## 选择局部测试
 
@@ -24,4 +24,4 @@
 uv run scripts/backend-test.py -- --tests '*<RuleOrClass>Test'
 ```
 
-本次新增或修改的单测必须实际通过。无增量价值时不新增，按任务安排验证已有受影响测试和业务场景。运行证据记录与验收复用按 `${CLAUDE_PLUGIN_ROOT}/protocols/verification-evidence-contract.md`；测试选择和命令入口以 testing.md 为准。
+本次新增或修改的单测必须实际通过。无增量价值时不新增，按任务安排验证已有受影响测试和业务场景。运行证据记录与验收复用按 `../../protocols/domain.md`；测试选择和命令入口以 testing.md 为准。

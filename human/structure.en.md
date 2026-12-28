@@ -9,7 +9,7 @@ T-Tools separates engineering workflow from project domains: the workflow suite 
 | protocols/ | Single shared contracts for state, outputs, scoring, dispatch and gates |
 | guides/ | General practices plus retained Web Demo/Figma guides |
 | scripts/ | Repeatable operations requiring deterministic execution |
-| templates/project-profiles/ | Opt-in domain sources exported with a pinned matching runtime |
+| templates/project-profiles/ | Opt-in domain resources exported from local manifests |
 | human/ | Explanations and usage notes, never runtime state |
 
 ## Main workflow

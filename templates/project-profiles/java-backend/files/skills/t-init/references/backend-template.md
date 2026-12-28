@@ -1,6 +1,6 @@
 # Spring Boot 后端模板
 
-本模板用于 `/t-init` 生成 Java Spring Boot backend。替换占位符：
+本模板用于生成 Java Spring Boot backend。替换占位符：
 
 - `{{PROJECT_NAME}}`
 - `{{PROJECT_NAME_PASCAL}}`

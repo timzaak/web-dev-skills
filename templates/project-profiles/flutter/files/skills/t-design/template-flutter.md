@@ -43,7 +43,7 @@
 
 ## 5. 架构与分层设计
 
-> 按 `${CLAUDE_PLUGIN_ROOT}/guides/flutter/development.md` 的分层规则填写本次最小映射。
+> 按 `../../guides/flutter/development.md` 的分层规则填写本次最小映射。
 
 - UI/data 层: [实际模块、职责、依赖注入与可测试边界]
 - domain 层（可选）: [需要时给出当前需求依据，否则写“不引入”]
@@ -51,7 +51,7 @@
 
 ## 6. 状态管理设计（Riverpod）
 
-按 `${CLAUDE_PLUGIN_ROOT}/guides/flutter/development.md` 填写：
+按 `../../guides/flutter/development.md` 填写：
 
 - 状态归属与选型: [局部/共享范围、provider 职责、修改方法与返回值形态、类型及依据]
 - 依赖与生命周期: [订阅范围、保留/释放、资源清理及刷新条件；App 恢复见 §8]
@@ -80,7 +80,7 @@
 
 ## 8. 平台与集成（如适用）
 
-按 `${CLAUDE_PLUGIN_ROOT}/guides/flutter/development.md` 的平台与恢复边界填写：
+按 `../../guides/flutter/development.md` 的平台与恢复边界填写：
 
 - 平台能力: [插件/channel、调用与错误边界、原生配置变更及平台差异]
 - 权限: [用途与需求依据、申请时机、拒绝/永久拒绝/撤销后的反馈及恢复]
@@ -89,7 +89,7 @@
 
 ## 9. Flutter 测试与 Demo 策略
 
-按 `${CLAUDE_PLUGIN_ROOT}/protocols/verification-evidence-contract.md` 填写最小验证表，包含场景、真实入口/关键断言、承接阶段和证据状态；计划标记未执行。
+按 `../../protocols/domain.md` 填写最小验证表，包含场景、真实入口/关键断言、承接阶段和证据状态；计划标记未执行。
 
 - 测试选择: [单元/widget、集成/平台验证的适用范围；按 Flutter 测试指南说明覆盖缺口或不新增依据]
 - Demo（按需）: [主故事、支持平台、flutter-demo 承接及 patrol_test/ 资产；其余平台的验证承接]

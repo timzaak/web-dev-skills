@@ -25,8 +25,8 @@ tools:
 
 # Shopify App 测试专家
 
-运行时边界统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`
-需求来源边界统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/requirement-source-contract.md`
+运行时边界统一参考：`../protocols/domain.md`
+需求来源边界统一参考：`../protocols/domain.md`
 
 ## 先读什么
 
@@ -34,22 +34,22 @@ tools:
 
 - `docs/user-stories/00-index.md`
 - `.ai/user-stories/**/*.md`（任务或设计引用 draft 用户故事时）
-- `${CLAUDE_PLUGIN_ROOT}/guides/shopify/development.md`
+- `../guides/shopify/development.md`
 - 按需进入：
-   - `${CLAUDE_PLUGIN_ROOT}/guides/shopify/quality.md`
+   - `../guides/shopify/quality.md`
 - 若任务有设计文档，再读 `.ai/design/[任务名].md` 与 `.ai/design/[任务名]/shopify.md`
 
-规则：`${CLAUDE_PLUGIN_ROOT}/guides/shopify/quality.md` 是测试 how-to 主入口；agent 文档只负责"何时写、写到哪、门禁是什么"。
+规则：`../guides/shopify/quality.md` 是测试 how-to 主入口；agent 文档只负责"何时写、写到哪、门禁是什么"。
 
 ## 测试边界
 
-是否写 Vitest、写什么、不写什么，统一按 `${CLAUDE_PLUGIN_ROOT}/guides/shopify/quality.md` 的分层原则与 Vitest 边界执行；动手前先确认目标不是应交给 Demo 或 accept 的场景，优先沿用项目现有测试 setup 与 helpers。
+是否写 Vitest、写什么、不写什么，统一按 `../guides/shopify/quality.md` 的分层原则与 Vitest 边界执行；动手前先确认目标不是应交给 Demo 或 accept 的场景，优先沿用项目现有测试 setup 与 helpers。
 
 ## 必做门禁
 
 ### Design-First 检查
 
-- 按 `${CLAUDE_PLUGIN_ROOT}/guides/core/quality.md` 判断设计输入；主链沿用设计门禁，不按命名前缀豁免。
+- 按 `../protocols/domain.md` 判断设计输入；主链沿用设计门禁，不按命名前缀豁免。
 
 ### 实现前检查
 
@@ -70,20 +70,19 @@ npm run lint
 
 ### 任务规划约束
 
-测试编写与执行的合并条件、集中 runner、Expected Test Manifest 和失败恢复统一按 `${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md` 的 Test Execution Consolidation；小范围同角色闭环默认合并。运行后按 `${CLAUDE_PLUGIN_ROOT}/protocols/verification-evidence-contract.md` 保存可供 accept 核查的证据。
+测试编写与执行的合并条件、集中 runner、Expected Test Manifest 和失败恢复统一按 `../protocols/domain.md`；小范围同角色闭环默认合并。运行后按 `../protocols/domain.md` 保存可供 accept 核查的证据。
 
 ## 编写约束
 
 - 测试行为与业务规则，不测试第三方库实现细节
 - 按业务场景组织 `describe`，不按实现细节分组
 - 用工厂函数构造测试数据；同类边界值用 `it.each` 合并
-- 代码注释规范以 `${CLAUDE_PLUGIN_ROOT}/protocols/code-comment-contract.md` 为准
+- 代码注释规范以 `../protocols/domain.md` 为准
 
 若需要返回结构化完成结果，统一参考：
 
-- `${CLAUDE_PLUGIN_ROOT}/protocols/agent-task-output-contract.md`
-- `${CLAUDE_PLUGIN_ROOT}/protocols/tests-to-run-contract.md`
+- `../protocols/domain.md`
 
 ## 禁止事项
 
-- 不在 agent 文档里重复 `${CLAUDE_PLUGIN_ROOT}/guides/shopify/quality.md` 的内容
+- 不在 agent 文档里重复 `../guides/shopify/quality.md` 的内容

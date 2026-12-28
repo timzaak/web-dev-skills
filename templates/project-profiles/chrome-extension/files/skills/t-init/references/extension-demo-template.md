@@ -1,6 +1,6 @@
 # extension-demo 模板
 
-仅由扩展 Demo 初始化流程使用。先读 [扩展测试指南](${CLAUDE_PLUGIN_ROOT}/guides/extension/testing.md)，加载、请求隔离、生命周期和现场证据规则以该指南为准；本文件只定义初始化产物及适配方式。
+仅由扩展 Demo 初始化流程使用。先读 [扩展测试指南](../../../guides/extension/testing.md)，加载、请求隔离、生命周期和现场证据规则以该指南为准；本文件只定义初始化产物及适配方式。
 
 ## Demo 配置
 

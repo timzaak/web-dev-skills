@@ -46,11 +46,11 @@ npm run starter:ci-gate -- --target taro-react-taroify-tailwind
 - 按本次变更选择最小场景：例如登录后身份恢复、提交后重新进入页面仍能读取结果、导航目标及参数、权限拒绝后的可恢复状态；不把示例当作每次必跑清单。
 - 优先复用目标项目已有小程序自动化。没有自动化时，由 dev 或主会话使用微信开发者工具/真机按可复现步骤验证；工具不可用则明确需要人工补充的步骤和结果，不伪造命令或自动化能力。
 - 页面交互可先用开发者工具验证；依赖真实设备的授权、相机、扫码等平台行为以对应设备证据为准。H5 构建/预览不能证明微信运行时行为。
-- 记录构建版本、工具/设备、数据前提、操作步骤、预期与实际业务结果及截图/日志。完整记录、复用和缺失证据处理按 `${CLAUDE_PLUGIN_ROOT}/protocols/verification-evidence-contract.md`。
+- 记录构建版本、工具/设备、数据前提、操作步骤、预期与实际业务结果及截图/日志。完整记录、复用和缺失证据处理按 `../../protocols/domain.md`。
 - 不新增 miniapp-demo phase。默认由 miniapp/dev 承担执行、miniapp/accept 核查；需要新增独立测试资产时再规划 miniapp/test。环境或人工结果缺失时保持未验证，不能仅凭 typecheck/build 完成业务验收。
 
 ## 6. 相关入口
 
-- 开发主规范：`${CLAUDE_PLUGIN_ROOT}/guides/miniapp/development.md`
-- 完成前门禁与验收细则：`${CLAUDE_PLUGIN_ROOT}/guides/miniapp/quality.md`
-- 技术宪法：`${CLAUDE_PLUGIN_ROOT}/guides/miniapp/constitution.md`
+- 开发主规范：`development.md`
+- 完成前门禁与验收细则：`quality.md`
+- 技术宪法：`constitution.md`

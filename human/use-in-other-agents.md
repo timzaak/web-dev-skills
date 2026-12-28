@@ -162,3 +162,7 @@ http_headers = { "CONTEXT7_API_KEY" = "ctx7sk-..." }
 - **更新本仓库**:`cd <CLONE_PATH> && git pull`
 - **dispatcher skill 几乎不需要改动**,除非本仓库 `skills/` 目录结构发生破坏性变更
 - **Context7 连接失败**:先检查 `http_headers` 里的 API key 是否有效,再核对官方文档里该客户端的最新配置写法
+
+## 可选领域资源
+
+从[模板目录](../templates/index.md)选择模块，在源码根运行 `python scripts/export-template.py export <id> --output <仓库外新目录>`。后端按技术栈选择 `rust-backend` 或 `java-backend`，Web 管理后台另选 `react-admin`。在所用工具中按导出目录的 README 选取任务需要的材料，导出不会改变工具配置。

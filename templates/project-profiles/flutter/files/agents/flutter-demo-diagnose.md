@@ -6,7 +6,7 @@ tools: [Read, Grep, Glob, Bash, Write]
 
 # Flutter Demo Diagnose
 
-报告结构和共享分类遵循 `${CLAUDE_PLUGIN_ROOT}/protocols/diagnostic-report-contract.md`，并固定 `runtime: flutter`。
+报告结构和共享分类遵循 `../protocols/domain.md`，并固定 `runtime: flutter`。
 
 输入 `testFile`、`runId`，读取：
 

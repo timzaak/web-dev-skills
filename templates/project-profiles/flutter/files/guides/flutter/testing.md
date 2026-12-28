@@ -1,6 +1,6 @@
 # Flutter 单元、Widget 与集成测试指南
 
-用户故事主链路优先由 Flutter Demo（见 `${CLAUDE_PLUGIN_ROOT}/guides/flutter/demo-testing.md`）或集成测试覆盖。仅当这些测试难以稳定覆盖重要业务规则、状态转换或异常边界时，才补少量定向单元/widget 测试；不按数量或目录结构补测试。受影响的现有测试仍需定向运行。
+用户故事主链路优先由 Flutter Demo（见 `demo-testing.md`）或集成测试覆盖。仅当这些测试难以稳定覆盖重要业务规则、状态转换或异常边界时，才补少量定向单元/widget 测试；不按数量或目录结构补测试。受影响的现有测试仍需定向运行。
 
 ## 1. 测试分层
 
@@ -88,7 +88,7 @@ final keys = Keys();
 
 ## 4. Patrol 4 基础与门禁
 
-首次接入或排查原生 runner 时遵循 `${CLAUDE_PLUGIN_ROOT}/guides/flutter/demo-testing.md` 的 Patrol 初始化节；先读目标项目 `pubspec.lock` 按官方兼容表选 `patrol_cli`，不自动升级。
+首次接入或排查原生 runner 时遵循 `demo-testing.md` 的 Patrol 初始化节；先读目标项目 `pubspec.lock` 按官方兼容表选 `patrol_cli`，不自动升级。
 
 ```dart
 import 'package:patrol/patrol.dart';
@@ -106,4 +106,4 @@ void main() {
 - Patrol UI 测试不能用普通 `flutter test`；跨 Android/iOS 的原生移动端动作优先使用 `$.platform.mobile`，平台专属才用 `$.platform.android` / `$.platform.ios`，Web 用 `$.platform.web`。
 - 门禁：改动影响重要用户用例时运行对应 integration test；原生 UI 流程提供 Patrol 或等价自动化证据；不使用 `sleep`/真实延迟，不放宽断言绕过失败。
 
-验证命令与验收判定见 `${CLAUDE_PLUGIN_ROOT}/guides/flutter/quality.md`。
+验证命令与验收判定见 `quality.md`。

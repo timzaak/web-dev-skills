@@ -1,13 +1,13 @@
 # pi 扩展开发规范
 
-先读目标项目已有的 `package.json`（`pi` 清单、`keywords`、`peerDependencies`、scripts）、`.pi/settings.json`、资源与设计，确认 pi 版本（`pi --version`）、运行模式和受影响资源。项目识别、首次交付及包与项目级资源的区分按 [pi 项目协议](${CLAUDE_PLUGIN_ROOT}/protocols/pi-project-contract.md)；已有项目沿用实际位置，不为纯 skill 资源强建 Node 工程。
+先读目标项目已有的 `package.json`（`pi` 清单、`keywords`、`peerDependencies`、scripts）、`.pi/settings.json`、资源与设计，确认 pi 版本（`pi --version`）、运行模式和受影响资源。项目识别、首次交付及包与项目级资源的区分按 [pi 项目协议](../../protocols/pi-project-contract.md)；已有项目沿用实际位置，不为纯 skill 资源强建 Node 工程。
 
 ## 技术基线
 
 - Node.js 22.19+ 与 TypeScript；pi 通过 jiti 直接加载 `.ts`，不引入独立构建产物，类型检查用项目脚本或已有本地编译器 `--noEmit`。
 - 扩展类型与 helper 从 `@earendil-works/pi-coding-agent` 导入；参数 schema 用 `typebox`，字符串枚举用 `@earendil-works/pi-ai` 的 `StringEnum`；TUI 组件用 `@earendil-works/pi-tui`。这些 host 包只在 `peerDependencies` 声明 `"*"`，不得进入 `dependencies`，不得打包；旧名 `@mariozechner/*`、`@sinclair/typebox` 映射到同一模块，新代码不使用旧名。
 - 扩展自身的运行时依赖写入 `dependencies` 并锁精确版本；`devDependencies` 在 `pi install` 时不安装。
-- 测试选择与配置见 [testing.md](${CLAUDE_PLUGIN_ROOT}/guides/pi/testing.md)。
+- 测试选择与配置见 [testing.md](testing.md)。
 
 ## 清单与资源发现
 
@@ -66,7 +66,7 @@
 
 ## Skills 与 prompt templates
 
-- 随包分发的 skill 按 Agent Skills 规范编写；写作与行为验证遵循 [skill-authoring](${CLAUDE_PLUGIN_ROOT}/guides/core/skill-authoring.md) 与 [skill-testing](${CLAUDE_PLUGIN_ROOT}/guides/core/skill-testing.md)，本节只列 pi 差异。
+- 随包分发的 skill 按 Agent Skills 规范编写；写作与行为验证遵循 [领域任务契约](../../protocols/domain.md)，本节只列 pi 差异。
 - 发现位置：包清单 `skills`、`~/.pi/agent/skills/`、`.pi/skills/`、`~/.agents/skills/`、`.agents/skills/`，递归发现含 `SKILL.md` 的目录。显式触发为 `/skill:<name> [args]`；只允许显式触发的 skill 设 `disable-model-invocation: true`。
 - 同名冲突保留先发现者并告警；缺 `description` 或 frontmatter 畸形不加载；`name` 不超过 64 字符，`description` 不超过 1024。
 - 选型：固定提示用 prompt template（`/<name>` 展开）；需要更多上下文与附带脚本、但不需要新的可执行集成点用 skill；需要新工具、命令、事件拦截或 UI 用 extension。
@@ -82,9 +82,9 @@
 - 包布局：`package.json`（`pi` 清单、`keywords: ["pi-package"]`、host 包在 `peerDependencies`、运行时依赖在 `dependencies`）、`extensions/`、`skills/`、`prompts/`、`themes/`。
 - 本地验证用 `pi install ./<path>`（按路径加载、不复制）或 `pi -e ./<file>.ts` 单次试用；发布后消费者用 `pi install npm:<name>@<version>` 或 `git:<host>/<repo>@<tag>`，版本化 npm 规格与 git tag 均被锁定；settings 可按 `extensions` / `skills` / `prompts` 过滤加载。
 - 供应链：安装使用 `--ignore-scripts`；直接依赖锁精确版本；不依赖其他 pi 包的共享模块实例。
-- 独立包的版本与 tag 由 `t-release` 按 [pi 项目协议](${CLAUDE_PLUGIN_ROOT}/protocols/pi-project-contract.md) 产生并同步已有 npm 锁文件（semver 不带 `v`，git tag 带 `v`）；`npm publish` 与消费者侧 `pi install` / `pi update` 由用户手动执行。
+- 独立包的版本与 tag 由 `t-release` 按 [pi 项目协议](../../protocols/pi-project-contract.md) 产生并同步已有 npm 锁文件（semver 不带 `v`，git tag 带 `v`）；`npm publish` 与消费者侧 `pi install` / `pi update` 由用户手动执行。
 
-修改代码时遵循 [注释契约](${CLAUDE_PLUGIN_ROOT}/protocols/code-comment-contract.md)；完成前按 [validation.md](${CLAUDE_PLUGIN_ROOT}/guides/pi/validation.md) 验证。
+修改代码时遵循 [领域任务契约](../../protocols/domain.md)；完成前按 [validation.md](validation.md) 验证。
 
 库级事实变更时按受影响边界核对官方依据（2026-11-02 核对；具体 API 以项目锁定的 pi 版本为准）：
 

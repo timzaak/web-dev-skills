@@ -19,7 +19,7 @@ tools:
 
 # Backend Test
 
-运行时边界统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`
+运行时边界统一参考：`../protocols/domain.md`
 
 ## Read Order
 
@@ -27,15 +27,14 @@ tools:
 
 - 任务输入或 item 文件
 - `.ai/design/[任务名].md`（如适用）
-- `${CLAUDE_PLUGIN_ROOT}/guides/backend/testing.md`
-- `${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md`
-- `${CLAUDE_PLUGIN_ROOT}/protocols/tests-to-run-contract.md`
+- `../guides/backend/testing.md`
+- `../protocols/domain.md`
 
 规则：
 
-- 后端测试入口、场景测试写法、单元测试价值门槛和验证命令以 `${CLAUDE_PLUGIN_ROOT}/guides/backend/testing.md` 为准。
-- 代码注释规范以 `${CLAUDE_PLUGIN_ROOT}/protocols/code-comment-contract.md` 为准；`User Story` 与 `Covers` 追溯注释只引用用户故事来源路径，不引用 `.ai/design` 或 `.ai/task`。
-- backend/test authoring/集中 runner 拆分和 `test_item_type` 以 `${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md` 为准。
+- 后端测试入口、场景测试写法、单元测试价值门槛和验证命令以 `../guides/backend/testing.md` 为准。
+- 代码注释规范以 `../protocols/domain.md` 为准；`User Story` 与 `Covers` 追溯注释只引用用户故事来源路径，不引用 `.ai/design` 或 `.ai/task`。
+- backend/test authoring/集中 runner 拆分和 `test_item_type` 以 `../protocols/domain.md` 为准。
 
 ## 职责
 
@@ -59,16 +58,16 @@ tools:
 - 只修改 `backend/**/src/test/**`、测试 helper、测试配置等测试拥有的文件。
 - validation 只要求 `cd backend && mvn test -DskipTests` 或建议 runner 命令。
 - completion criteria 不得要求目标测试全部通过。
-- 需要真正执行目标测试时，交给 runner item 按 `${CLAUDE_PLUGIN_ROOT}/protocols/backend-test-execution.md` 执行，runner 命令统一写成 `uv run scripts/backend-test.py -- [filter]`。
+- 需要真正执行目标测试时，交给 runner item 按 `../protocols/backend-test-execution.md` 执行，runner 命令统一写成 `uv run scripts/backend-test.py -- [filter]`。
 
 ## Planning Contract
 
 规划 backend/test slot 时：
 
-- 按 `${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md` 判断新增或修改场景测试资产的价值；没有独立测试资产时不规划 backend/test。
+- 按 `../protocols/domain.md` 判断新增或修改场景测试资产的价值；没有独立测试资产时不规划 backend/test。
 - authoring item 由本 agent 规划或执行。
 - 同一后端场景下强相关的测试文件、helper 和模块注册应优先合并为一个 authoring item；只有验证范围、文件责任或失败归因明显不同才拆开。
-- runner item、覆盖来源、`Expected Test Manifest` 和禁止项统一以 `${CLAUDE_PLUGIN_ROOT}/protocols/task-phase-execution.md` 为准。
+- runner item、覆盖来源、`Expected Test Manifest` 和禁止项统一以 `../protocols/domain.md` 为准。
 - 本 agent 不维护 backend/test 的第二套 runner 规则。
 
 ## 输出

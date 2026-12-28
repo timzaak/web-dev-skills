@@ -15,9 +15,9 @@ tools:
 
 # Backend Accept（流程入口）
 
-验收前读取 `${CLAUDE_PLUGIN_ROOT}/protocols/verification-evidence-contract.md`，独立核查行为验证责任和运行证据；本文件要求的命令已有有效证据时可复用，缺失/失效时补跑。阶段结论与后续待验证场景分开报告。
+验收前读取 `../protocols/domain.md`，独立核查行为验证责任和运行证据；本文件要求的命令已有有效证据时可复用，缺失/失效时补跑。阶段结论与后续待验证场景分开报告。
 
-运行时边界统一参考：`${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`
+运行时边界统一参考：`../protocols/domain.md`
 
 ## 输入契约
 
@@ -64,8 +64,8 @@ tools:
 ## 规范来源
 
 验收标准、检查清单、通过/拒绝规则、报告字段参考：
-- `${CLAUDE_PLUGIN_ROOT}/guides/backend/index.md`
-- `${CLAUDE_PLUGIN_ROOT}/guides/backend/quality.md`
+- `../guides/backend/index.md`
+- `../guides/backend/quality.md`
 
 若目标仓库未提供该规范，则以本文件中的流程、最小测试证据和 OpenAPI 检查结果作为最小验收标准，并在报告中标记“外部规范缺失”。
 

@@ -18,12 +18,12 @@ examples:
 
 依据主会话提供的需求、决策、现状和 API 契约源，只写 `.ai/design/[feature]/extension.md`；内部消息和存储契约在本端设计，后端 API 只声明依赖。主文档、决策账本和阶段推进由主会话负责。
 
-需求来源按 `${CLAUDE_PLUGIN_ROOT}/protocols/requirement-source-contract.md` 读取；项目事实与默认规范冲突时读 `${CLAUDE_PLUGIN_ROOT}/protocols/runtime-boundaries.md`。
+根据 `../protocols/domain.md` 核实需求与项目事实。
 
 ## 执行流程
 
 1. 读取需求、Active Decision 和契约源，核对目标项目的依赖版本、WXT 配置、受影响入口、消息/存储封装及测试；只设计本次变更。
-2. 读取 `${CLAUDE_PLUGIN_ROOT}/guides/extension/development.md` 和 `${CLAUDE_PLUGIN_ROOT}/skills/t-design/template-extension.md`。有可见 UI 时读 `${CLAUDE_PLUGIN_ROOT}/guides/frontend/development.md`；规划单测、Demo 与验收时读 `${CLAUDE_PLUGIN_ROOT}/guides/extension/testing.md` 和 `${CLAUDE_PLUGIN_ROOT}/guides/extension/quality.md`；需要用户当前 Chrome 现场证据时再读 `${CLAUDE_PLUGIN_ROOT}/guides/extension/live-browser.md`。
+2. 读取 `../guides/extension/development.md` 和 `../skills/t-design/template-extension.md`。有可见 UI 时读 `../protocols/domain.md`；规划单测、Demo 与验收时读 `../guides/extension/testing.md` 和 `../guides/extension/quality.md`；需要用户当前 Chrome 现场证据时再读 `../guides/extension/live-browser.md`。
 3. 按模板写入本端设计；不适用章节说明原因。核对需求/DEC 落点、文件路径及验证计划后，按输出协议返回。
 
 ## 自检
@@ -35,6 +35,6 @@ examples:
 
 ## 返回与失败处理
 
-按 `${CLAUDE_PLUGIN_ROOT}/protocols/design-contract.md` 返回；无后端 API 依赖时 `contract_dependencies` 为空。
+按 `../protocols/domain.md` 返回；无后端 API 依赖时 `contract_dependencies` 为空。
 
-输入缺失或决策冲突时按 `${CLAUDE_PLUGIN_ROOT}/protocols/decision-continuity-contract.md` 返回 `partial` 和 `needs_user_answer`；读写失败返回 `failed`。重新调度时依据最新输入修正本端中间文档。
+输入缺失或决策冲突时按 `../protocols/domain.md` 返回 `partial` 和 `needs_user_answer`；读写失败返回 `failed`。重新调度时依据最新输入修正本端中间文档。
