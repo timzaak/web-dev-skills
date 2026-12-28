@@ -4,6 +4,8 @@
 
 所有工具都从统一的 skill 目录 `~/.agents/skills/` 发现并加载 skill（这是 [open agent skills 生态](https://github.com/vercel-labs/skills) 的约定）。t-tools 不通过插件市场分发：接入方式是在 `~/.agents/skills/` 下放一个**薄路由 skill**，把 `/t-tool <skill-name>` 路由到本仓库 `git clone` 后的 `skills/<skill-name>/SKILL.md`。
 
+例如，`/t-tool t-release 0.8.4-rc` 发布候选版，`/t-tool t-release 0.8.4` 发布正式版。
+
 ## 为什么这样设计
 
 - **单一事实源**:本仓库的 skill、agent、protocol、guide 只维护一份,通过 `git pull` 更新。`~/.agents/skills/t-tool/` 只是入口,几乎不需要改。
