@@ -46,6 +46,10 @@
 
 按 `${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md` 的 Decision Interview 处理缺口。产品语义缺失或改变时暂停受影响设计，交回 `/t-prd` 澄清并更新来源后恢复；普通实现取舍由设计方处理。
 
+## Demo 边界
+
+主文档与模块设计只记录需演示的故事、业务入口、预期结果和承接阶段。操作步骤、选择器、数据准备与 Demo 文件留到阶段规划，§8 仅汇总实现及其测试文件。
+
 ## Design State（`.ai/design/<feature>/.state.json`）
 
 ```json

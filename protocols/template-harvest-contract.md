@@ -18,7 +18,7 @@
 | 用户决策 | `.ai/decision-log/<feature>.md` | `confirmed-rule` |
 | 本地自建/改写资产 | `.claude/{agents,protocols,skills}/**`、`.agents/skills/**` | `local-asset` |
 | 本地脚本分叉 | 项目 `scripts/` 与模板 `files/scripts/` 同名脚本能力差异 | `local-adaptation` |
-| 交付痕迹 | `.ai/quality/*-accept-*.md`（`REJECTED` 根因/修复、多轮验收）；`.ai/quality/{review,simplify,prd-check,design-check,task-check,dream-check}-*`；`.ai/task/<feature>/.state.json` 与 `.ai/super-run/<feature>/` 重试/阻塞 | `repeated-failure` |
+| 交付痕迹 | `.ai/quality/*-accept-*.md`（`REJECTED` 根因/修复、多轮验收）；`.ai/quality/{review,simplify,prd-check,design-check,task-check,dream-check}-*`；`.ai/super-run/<feature>/` 重试/阻塞 | `repeated-failure` |
 | 规则来历 | 上述文件的 `git log` | 解释规则背景 |
 
 - `confirmed-rule`、`local-asset`、`local-adaptation` 仅证明来源项目采用，不证明可移植（另按 `判定规则` 裁决）。

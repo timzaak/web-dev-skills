@@ -61,7 +61,7 @@ No argument → run `ls <CLONE_PATH>/skills/` to list available sub-skills, then
 
 ### 3. 配置 Context7 MCP
 
-见下文 [安装 Context7](#安装-context7)。Context7 是必需依赖,不配会导致 `t-design`、`t-super-run` 等阶段失败。
+见下文 [安装 Context7](#安装-context7)。Context7 是必需依赖,不配会导致 `t-design`、`t-run` 等阶段失败。
 
 ## 调用方式
 
@@ -70,10 +70,13 @@ No argument → run `ls <CLONE_PATH>/skills/` to list available sub-skills, then
 ```text
 /t-tool t-prd user-management
 /t-tool t-prd-check user-management
-/t-tool t-super-run user-management --phase implementation
+/t-tool t-design user-management
+/t-tool t-run user-management --phase implementation
 ```
 
 从立项到设计，AI 先查事实，再按依赖分轮提问。可按编号回答或明确接受全部推荐。工具不支持多题时可拆批，没有提问工具时直接在对话中回答。
+
+计划和执行统一使用 `t-run`，重跑同一命令可恢复。需要交互式 Demo 时，先体验并确认调整后的 UX，再运行 `/t-tool t-run user-management --phase web-demo`。
 
 不带参数运行 `/t-tool` 会列出本仓库 `skills/` 下所有可用子 skill。
 
@@ -103,7 +106,7 @@ AI 编程工具通常不会自动注册源仓库的 `agents/*.md`。本工作流
 
 ## 安装 Context7
 
-Context7 提供第三方库的最新版本文档,在 `t-design`、`t-super-run` 等阶段会被查询。它是一个基于 Streamable HTTP 的 MCP server,通用配置要素:
+Context7 提供第三方库的最新版本文档,在 `t-design`、`t-run` 等阶段会被查询。它是一个基于 Streamable HTTP 的 MCP server,通用配置要素:
 
 - Server URL:`https://mcp.context7.com/mcp`
 - 鉴权:通过 HTTP header `CONTEXT7_API_KEY` 传入你在 [context7.com](https://context7.com) 申请的 API key

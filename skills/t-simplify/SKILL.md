@@ -16,7 +16,7 @@ allowed-tools:
 
 `变更收集 -> 4 个清理 reviewer 并行审查 -> 去重、直接修复、定向验证与报告`
 
-仅做保持行为不变的质量清理；正确性缺陷归 `/t-tool t-review` 与各阶段 accept。推荐位于 `/t-run`（或 `/t-super-run`）后、`/t-push` 前。
+仅做保持行为不变的质量清理；正确性缺陷归 `/t-tool t-review` 与各阶段 accept。推荐位于 `/t-run`后、`/t-push` 前。
 
 ## 共享契约与参数
 

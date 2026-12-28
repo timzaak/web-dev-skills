@@ -16,7 +16,7 @@ T-Tools separates engineering workflow from project domains: the workflow suite 
 
 After a decision, route to PRD or technical research by the main unknown and converge before design. Only purely technical work preserving product semantics can use research alone. Design follows real modules with project-design. Generic project-dev/test/accept implement, test and independently accept implementation; Web Demo retains separate roles.
 
-Default t-super-run combines goal-level planning and execution: the main session performs dev/test, while acceptance is independently dispatched. Each call executes one explicit phase, persists in .ai/super-run/<feature>/ and resumes with the same command. For separate plan review, t-task -> t-run uses serial phase/slot/item execution and .ai/task/<feature>/. Their states are independent and are not migrated.
+Default t-run combines goal-level planning and execution: the main session performs dev/test, while acceptance is independently dispatched. Each call executes one explicit phase, persists in .ai/super-run/<feature>/ and resumes with the same command.
 
 ## Sources and gates
 

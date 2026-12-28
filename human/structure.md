@@ -16,7 +16,7 @@ T-Tools 把工程工作流与项目领域分开：工作流负责如何可靠推
 
 立项后按主要未知项进入 PRD 或技术预研，在设计前收敛。纯技术且不改变产品语义的工作才可仅从预研进入设计。设计基于真实模块，使用通用 project-design 角色；implementation 的 project-dev/test/accept 分别实现、测试与只读验收，Web Demo 仍有独立角色。
 
-默认 t-super-run 合并目标级计划与执行：主会话持续完成 dev/test，accept 独立派发。每次只执行显式 phase，落盘到 `.ai/super-run/<feature>/`，同一命令可恢复。需要独立计划审阅时使用 t-task -> t-run，按 phase/slot/item 串行执行，状态在 `.ai/task/<feature>/`。两套状态互不迁移。
+默认 t-run 合并目标级计划与执行：主会话持续完成 dev/test，accept 独立派发。每次只执行显式 phase，落盘到 `.ai/super-run/<feature>/`，同一命令可恢复。
 
 ## 真源与门禁
 

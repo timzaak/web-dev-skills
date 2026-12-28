@@ -59,7 +59,7 @@ The `description` is the trigger condition — keep the `/t-tool` literal in it.
 
 ### 3. Configure Context7 MCP
 
-See [Install Context7](#install-context7) below. Context7 is a required dependency; without it, stages like `t-design` and `t-super-run` will fail.
+See [Install Context7](#install-context7) below. Context7 is a required dependency; without it, stages like `t-design` and `t-run` will fail.
 
 ## Invocation
 
@@ -68,8 +68,11 @@ Every tool triggers commands uniformly as `/t-tool <skill> [args...]`; arguments
 ```text
 /t-tool t-prd user-management
 /t-tool t-prd-check user-management
-/t-tool t-super-run user-management --phase implementation
+/t-tool t-design user-management
+/t-tool t-run user-management --phase implementation
 ```
+
+`t-run` plans and executes one phase. Repeat the command to resume. For an interactive demo, try the feature, refine the UX and confirm it before running `/t-tool t-run user-management --phase web-demo`.
 
 Running `/t-tool` with no argument lists every sub-skill under the repo's `skills/`.
 
@@ -99,7 +102,7 @@ As long as the dispatcher-injected `${T_TOOLS_ROOT}` points at this repo clone a
 
 ## Install Context7
 
-Context7 serves up-to-date, version-specific documentation for third-party libraries; it is queried during stages like `t-design` and `t-super-run`. It is a Streamable-HTTP MCP server. The universal configuration elements are:
+Context7 serves up-to-date, version-specific documentation for third-party libraries; it is queried during stages like `t-design` and `t-run`. It is a Streamable-HTTP MCP server. The universal configuration elements are:
 
 - Server URL: `https://mcp.context7.com/mcp`
 - Authentication: pass the API key you obtain at [context7.com](https://context7.com) via the HTTP header `CONTEXT7_API_KEY`

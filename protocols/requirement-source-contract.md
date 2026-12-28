@@ -34,7 +34,7 @@
 
 ### 同一 feature 草稿与正式来源并存的裁决
 
-适用于 `/t-design`、`/t-super-run`、检查类 skill（`t-dream` 除外）：
+适用于 `/t-design`、`/t-run`、检查类 skill（`t-dream` 除外）：
 
 | 状态 | 裁决与动作 |
 | --- | --- |
@@ -48,7 +48,7 @@
 | --- | --- |
 | `/t-prd` | 仅写 `.ai/prd/**/*.md`、`.ai/user-stories/**/*.md` |
 | `/t-prd-check` | 仅写质量报告，禁写 `docs/prd` 或 `docs/user-stories` |
-| `/t-design`、`/t-super-run`、Demo 阶段 | 只读 draft sources，禁止将 draft user story 发布至 `docs/user-stories` |
+| `/t-design`、`/t-run`、Demo 阶段 | 只读 draft sources，禁止将 draft user story 发布至 `docs/user-stories` |
 | `/t-prd-publish` | 将仍成立的 PRD 草稿与 draft user stories 合并入 `docs/` 的标准发布入口 |
 | `t-dream` | 只读审计 published sources，不读 draft sources 及 `.ai/` 下其他内容（见 `${T_TOOLS_ROOT}/protocols/dream-report-contract.md` 的 `Input Boundary`）；治理建议与已发布文档的建议 `t-anchor` 锚点行（见 `${T_TOOLS_ROOT}/protocols/doc-anchor-contract.md`）仅写入质量报告，零写入副作用 |
 

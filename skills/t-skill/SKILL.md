@@ -1,6 +1,6 @@
 ---
 name: t-skill
-description: Create or update a skill in the current working directory — by default under `<cwd>/.agents/skills/` in a target project (unless another skill directory is explicitly specified), or automatically under `skills/` with a `t-` prefix when run inside the verified t-tools plugin source repository. Use when adding a new command/skill, turning a repeated workflow into a skill, or changing an existing skill's responsibility, structure, or trigger description. Not for regular target-project feature work; skills already planned as t-super-run/t-task deliverables follow the task's own agent context.
+description: Create or update a skill in the current working directory — by default under `<cwd>/.agents/skills/` in a target project (unless another skill directory is explicitly specified), or automatically under `skills/` with a `t-` prefix when run inside the verified t-tools plugin source repository. Use when adding a new command/skill, turning a repeated workflow into a skill, or changing an existing skill's responsibility, structure, or trigger description. Not for regular target-project feature work; skills already planned as t-run deliverables follow the task's own agent context.
 argument-hint: "[<skill-name> | 能力描述]"
 allowed-tools:
   - AskUserQuestion

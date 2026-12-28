@@ -27,7 +27,7 @@ Users explicitly invoke commands. Use `/t-tool t-how` for routing. From an exist
 /t-tool t-decision sample-feature
 /t-tool t-prd sample-feature
 /t-tool t-design sample-feature
-/t-tool t-super-run sample-feature --phase implementation
+/t-tool t-run sample-feature --phase implementation
 /t-tool t-prd-publish sample-feature
 ```
 
@@ -41,15 +41,17 @@ From the initial decision through design, the AI checks facts first and groups i
 
 ## Phases and project constraints
 
-- **Stage-by-stage and resumable:** Declares `supported_phases` per project in `.agents/t-tools.json` to match real delivery surfaces (no default phase set; details in the [phase contract](protocols/task-phase-execution.md)). `t-super-run <feature> --phase <phase>` runs one phase at a time and closes with independent read-only acceptance; rerun the same command to resume after an interruption, or use `t-task -> t-run` if you want to review the task plan first.
+- **Stage-by-stage and resumable:** Declares `supported_phases` per project in `.agents/t-tools.json` to match real delivery surfaces (no default phase set; details in the [phase contract](protocols/task-phase-execution.md)). `t-run <feature> --phase <phase>` runs one phase at a time and closes with independent read-only acceptance; rerun the same command to resume after an interruption.
 - **Fits your existing codebase:** Engineering rules come from your project's `AGENTS.md`, code, config, and docs. `t-init` only adds run entrypoints and lightweight config—no app scaffolding and no copied rulebooks.
 - **Real CI before push:** `t-push` runs your project's local CI checks and blocks the push on failure.
 
 ## Web Demo
 
+`t-design` defines the demo goals. For interactive features, try the implementation, refine it and confirm the UX before running `--phase web-demo` to plan and write regression tests.
+
 ```text
 /t-tool t-init --web-demo
-/t-tool t-super-run sample-feature --phase web-demo
+/t-tool t-run sample-feature --phase web-demo
 /t-tool t-web-demo-run demo/e2e/<role>/<scenario>.e2e.ts
 /t-tool t-web-demo-run-all
 /t-tool t-web-demo-run-all continue
@@ -72,7 +74,7 @@ Close changes with `t-review --fix -> t-simplify -> t-push`. Repairs invalidatin
 | Decisions and research | [t-decision](skills/t-decision/SKILL.md), [t-tech-research](skills/t-tech-research/SKILL.md) |
 | Requirements and publishing | [t-prd](skills/t-prd/SKILL.md), [t-prd-publish](skills/t-prd-publish/SKILL.md) |
 | Design and optional checks | [t-design](skills/t-design/SKILL.md), [t-design-check](skills/t-design-check/SKILL.md), [t-prd-check](skills/t-prd-check/SKILL.md) |
-| Planning and execution | [t-super-run](skills/t-super-run/SKILL.md), [t-task](skills/t-task/SKILL.md), [t-run](skills/t-run/SKILL.md), [t-task-check](skills/t-task-check/SKILL.md) |
+| Planning and execution | [t-run](skills/t-run/SKILL.md), [t-task-check](skills/t-task-check/SKILL.md) |
 | Review, cleanup and push | [t-review](skills/t-review/SKILL.md), [t-simplify](skills/t-simplify/SKILL.md), [t-push](skills/t-push/SKILL.md) |
 | Dependency CVE scan | [t-security-deps](skills/t-security-deps/SKILL.md), read-only scan with a remediation plan |
 | Context and consistency | [t-dream](skills/t-dream/SKILL.md) |

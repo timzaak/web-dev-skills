@@ -50,5 +50,5 @@
 
 ## Subagent Runtime
 
-- `t-super-run` 运行时目录为目标项目 `.ai/super-run/<feature>/`，按需创建，不由 `t-init` 预生成，不复用 `.ai/task/` 状态（契约见 `${T_TOOLS_ROOT}/protocols/super-run-state-contract.md`）。
+- `t-run` 运行时目录为目标项目 `.ai/super-run/<feature>/`，按需创建，不由 `t-init` 预生成，不复用 `.ai/task/` 状态（契约见 `${T_TOOLS_ROOT}/protocols/super-run-state-contract.md`）。
 - `${T_TOOLS_ROOT}/agents/*.md` 在非 Claude 运行时不保证自动加载；调用子 agent 前须按 `${T_TOOLS_ROOT}/protocols/subagent-dispatch.md` 显式注入角色规范。

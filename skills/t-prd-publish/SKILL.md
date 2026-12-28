@@ -36,7 +36,7 @@ allowed-tools:
 
 ## 输入契约
 
-必读（缺失草稿立即失败并提示 `/t-prd [feature]`）：`.ai/prd/<domain>/<feature>.md`、已交付实现（按 `prd-code-consistency.md` 定位）及上述协议与指南。存在时必读：`.ai/user-stories/<domain>/<feature>.md`、`docs/prd/<domain>/<feature>.md`、`docs/prd/00-index.md`、草稿引用的 `docs/user-stories/**/*.md`、`.ai/design/<feature>.md`、`.ai/decision-log/<feature>.md`、`.ai/task/<feature>/.state.json`（仅作实现背景参考）。
+必读（缺失草稿立即失败并提示 `/t-prd [feature]`）：`.ai/prd/<domain>/<feature>.md`、已交付实现（按 `prd-code-consistency.md` 定位）及上述协议与指南。存在时必读：`.ai/user-stories/<domain>/<feature>.md`、`docs/prd/<domain>/<feature>.md`、`docs/prd/00-index.md`、草稿引用的 `docs/user-stories/**/*.md`、`.ai/design/<feature>.md`、`.ai/decision-log/<feature>.md`、`.ai/super-run/<feature>/.state.json`（仅作实现背景参考）。
 
 ## 执行流程
 

@@ -27,7 +27,7 @@ tools:
 2. **选择器校准**：编写前必核对 `demo/e2e/selectors.ts` 与前端 `data-testid`；优先语义化选择器，其次共享 `SELECTORS`，严禁硬编码选择器字符串。
 3. **测试实现约束**：须经统一 fixture 接入 `demoLogger`（禁绕过或手调 `logger.finalize()`）；明确环境验证、数据清理与持久状态主断言（持久业务/页面状态、URL、列表/详情或稳定错误区；禁以 `sonner`/toast/Snackbar 等自动消失提示作主断言或唯一验收依据）；复杂逻辑拆分为 helper 或 POM，禁单文件堆叠。
 4. **静态验证**：完成后运行 `cd demo && npx tsc --noEmit [test-file]` 确认无语法/类型错误。
-5. **规划与证据**：测试编写与执行合并、集中 runner、Expected Test Manifest 与失败恢复遵循 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 的 `Test Execution Consolidation`（小范围同角色闭环默认合并，按本次资产与风险定向验证，不默认全量）；运行后按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md` 保存可供 accept 核查的证据。
+5. **执行与证据**：按阶段计划核对预期与实际执行用例，漏选或零用例不得通过。按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md` 留存验收证据。
 
 ## 输出契约
 

@@ -25,7 +25,7 @@
 - **文档与模块**：主文档与实际模块设计齐备；模块源自真实项目，`§4.2` 路径显式声明。
 - **路径真实性**：当前入口与 `MODIFY`/`DELETE` 路径真实存在，`CREATE` 具合法父目录与命名依据（新 skill 目录按结构检查例外处理）。
 - **边界与契约**：关键模块具责任边界、实现入口、异常路径与兼容策略；公共契约唯一，生产/消费一致。
-- **追溯与矩阵**：决策追踪覆盖全部 Active Decision；主文档覆盖矩阵关联需求、设计、测试与全量文件影响。
+- **追溯与矩阵**：决策追踪覆盖全部 Active Decision；主文档覆盖矩阵关联需求、设计、测试与实现阶段文件影响。Demo 按 `${T_TOOLS_ROOT}/protocols/design-contract.md` 的「Demo 边界」检查。
 - **验证策略**：实际命令与验收场景遵循 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md`，静态检查不得替代必要行为验证。
 - **确定性扫描**：全部实际文档通过 `check-decision-closure.py` 与 `check-design.py`，状态满足 `${T_TOOLS_ROOT}/protocols/design-contract.md`。
 

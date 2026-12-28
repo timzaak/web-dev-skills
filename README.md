@@ -21,7 +21,7 @@ Decision -> PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> �
 /t-tool t-decision sample-feature
 /t-tool t-prd sample-feature
 /t-tool t-design sample-feature
-/t-tool t-super-run sample-feature --phase implementation
+/t-tool t-run sample-feature --phase implementation
 /t-tool t-prd-publish sample-feature
 ```
 
@@ -35,15 +35,17 @@ Decision -> PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> �
 
 ## 阶段与项目约束
 
-- **按阶段推进，随时断点续跑**：按项目实际交付面在 `.agents/t-tools.json` 中声明 `supported_phases`（无默认阶段集，细则见 [阶段执行协议](protocols/task-phase-execution.md)）。`t-super-run <feature> --phase <phase>` 每次只跑一个阶段并由独立只读 accept 收口；中断后重跑同一命令即可续跑，想先审阅任务清单可用 `t-task -> t-run`。
+- **按阶段推进，随时断点续跑**：按项目实际交付面在 `.agents/t-tools.json` 中声明 `supported_phases`（无默认阶段集，细则见 [阶段执行协议](protocols/task-phase-execution.md)）。`t-run <feature> --phase <phase>` 每次只跑一个阶段并由独立只读 accept 收口；中断后重跑同一命令即可续跑。
 - **尊重现有项目，轻量无侵入**：工程规则直接以项目的 `AGENTS.md`、代码、配置和文档为准。`t-init` 只补充运行说明与极简配置，不改写应用骨架，也不往项目复制规范正文。
 - **推送前守住 CI 底线**：`t-push` 会执行项目本地 CI 检查，未通过时自动拦截。
 
 ## Web Demo
 
+`t-design` 确定演示目标。涉及交互时，先体验实现、调整并确认定稿，再运行 `--phase web-demo` 规划和编写回归测试。
+
 ```text
 /t-tool t-init --web-demo
-/t-tool t-super-run sample-feature --phase web-demo
+/t-tool t-run sample-feature --phase web-demo
 /t-tool t-web-demo-run demo/e2e/<role>/<scenario>.e2e.ts
 /t-tool t-web-demo-run-all
 /t-tool t-web-demo-run-all continue
@@ -66,7 +68,7 @@ Decision -> PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> �
 | 立项与技术调研 | [t-decision](skills/t-decision/SKILL.md)、[t-tech-research](skills/t-tech-research/SKILL.md) |
 | 需求与发布基线 | [t-prd](skills/t-prd/SKILL.md)、[t-prd-publish](skills/t-prd-publish/SKILL.md) |
 | 设计与可选检查 | [t-design](skills/t-design/SKILL.md)、[t-design-check](skills/t-design-check/SKILL.md)、[t-prd-check](skills/t-prd-check/SKILL.md) |
-| 计划与执行 | [t-super-run](skills/t-super-run/SKILL.md)、[t-task](skills/t-task/SKILL.md)、[t-run](skills/t-run/SKILL.md)、[t-task-check](skills/t-task-check/SKILL.md) |
+| 计划与执行 | [t-run](skills/t-run/SKILL.md)、[t-task-check](skills/t-task-check/SKILL.md) |
 | 正确性、清理与提交 | [t-review](skills/t-review/SKILL.md)、[t-simplify](skills/t-simplify/SKILL.md)、[t-push](skills/t-push/SKILL.md) |
 | 依赖 CVE 扫描 | [t-security-deps](skills/t-security-deps/SKILL.md)，只读扫描并给出修复方案 |
 | 上下文与实现一致性 | [t-dream](skills/t-dream/SKILL.md) |

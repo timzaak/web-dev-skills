@@ -1,13 +1,13 @@
-# Super Run State And Execution Contract
+# t-run State And Execution Contract
 
-`dev`/`test` 由主会话按角色规范执行，`accept` 派发只读 subagent，以 `.state.json` 为恢复 SSOT。本状态与 `${T_TOOLS_ROOT}/protocols/task-state-contract.md` 完全隔离，严禁互相迁移、覆盖或推导。
+`dev`/`test` 由主会话按角色规范执行，`accept` 派发只读 subagent，以 `.state.json` 为恢复 SSOT。
 
 ## Runtime Artifacts
 
 ```text
 .ai/super-run/<feature>/
 ├── .state.json   # 状态唯一事实源
-└── <phase>.md    # 目标级阶段计划（不生成 slot manifest、item 目录或 item 文件）
+└── <phase>.md    # 目标级阶段计划
 ```
 
 仅创建本次显式请求且适用 phase 对应的 `<phase>.md`。
@@ -15,7 +15,7 @@
 ## Supported Phases And Tasks
 
 - 解析/校验 phase 时读 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 的 `Phases`（取 `supported_phases`、阶段分类与 `active_phases` 启用规则）；规划 task 时读其 `Slot Order`、`Design Inputs`、`Role Mapping`。共用设计或角色的 phase 仍各自维护独立计划与状态。
-- **Test 任务判定**：按 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 判断是否需测试角色编写测试用例、fixture/helper 或专项验证脚本。仅运行现有测试/编译/类型检查/构建时，计划与 state 均不含 `test` task（计划记录原因、dev 至少一项可执行验证及适用 Demo 计划）；dev 发现确需测试编写时在 accept 前更新计划和 state 插入 `test`。accept 按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md` 独立复核有效证据与行为承接；阶段结束报告未完成业务验收，最终承接阶段核对全部必要场景。
+- **Test 任务判定**：按 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md` 判断是否需测试角色编写测试用例、fixture/helper 或专项验证脚本。仅运行现有测试/编译/类型检查/构建时，计划与 state 均不含 `test` task（计划记录原因、dev 至少一项可执行验证及待承接场景）；dev 发现确需测试编写时在 accept 前更新计划和 state 插入 `test`。accept 按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md` 独立复核有效证据与行为承接；阶段结束报告未完成业务验收，最终承接阶段核对全部必要场景。
 - **单次单阶段约束**：`--phase` 必填，单次调用仅执行请求的单个 phase；`phases` 仅含已规划 active phase，不预生成其他阶段。`current_phase` 指向本次请求 phase，聚合为 `completed | skipped` 后置 `null`，不自动推进下一阶段：
   1. 首次规划从设计与需求来源识别 `active_phases`；请求 phase 不在其中则终止，严禁编造交付范围。
   2. 请求 phase 已为 `completed | skipped` 时，先按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md` 核对证据适用性；有效则报告结果与待承接验证（不重跑、不切其他 phase）；输入变化时仅重开受影响 task 及其验收。
@@ -100,9 +100,10 @@ python "${T_TOOLS_ROOT}/scripts/check-design.py" ".ai/design/<feature>.md" --req
 
 ## Phase Plan Contract
 
-`<phase>.md` 仅包含：phase 目标/范围/完成条件与恢复进度；`Source Trace`（实际读取的设计、PRD、用户故事、Decision Brief/Log、技术预研与项目事实）；`Decision Trace`（影响本 phase 的 Active Decision 及落点）；task 表（`task | goal | agent spec | related documents | deliverable | validation`）；验证责任表及上游待验证场景（按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md`，无行为验证时记适用性依据）；必要恢复说明与上游 handoff。
+`<phase>.md` 仅包含：phase 目标/范围/完成条件与恢复进度（Demo 按阶段协议「Demo 定稿门禁」补充）；`Source Trace`（实际读取的设计、PRD、用户故事、Decision Brief/Log、技术预研与项目事实）；`Decision Trace`（影响本 phase 的 Active Decision 及落点）；task 表（`task | goal | agent spec | related documents | deliverable | validation`）；验证责任表及上游待验证场景（按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md`，无行为验证时记适用性依据）；必要恢复说明与上游 handoff。
 
-- 每个 task 为单一目标级闭环，不再拆 item；`related documents` 须写出具体路径（覆盖 `Design Inputs`、`Phase Resources` 命中项及 agent Read Order 实需文件），禁止写“按需阅读相关指南”。
+- Web Demo 在验证责任表下用 `### Expected Test Manifest` 列出测试文件、反引号标记的用例标题、故事与定向命令。可用 `uv run ${T_TOOLS_ROOT}/scripts/check-test-runner-coverage.py <feature>` 静态核对，不能替代执行。
+- 每个 task 为单一目标级闭环；`related documents` 须写出具体路径（覆盖 `Design Inputs`、`Phase Resources` 命中项及 agent Read Order 实需文件），禁止写“按需阅读相关指南”。
 - 采用 outcome-first 结构（层级、完成条件、约束、证据入口、停止规则），不预写可从仓库判断的逐步操作；例行调用不写长篇过程日志。
 - 恢复时重读上游来源：影响未执行 task 则更新计划与状态；使已完成工作失效则重开受影响 task 及已规划下游 task 并记录原因。
 

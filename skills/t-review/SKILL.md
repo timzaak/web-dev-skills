@@ -29,7 +29,7 @@ allowed-tools:
 /t-tool t-review [<target>] [--fix]
 ```
 
-- 推荐时机：`/t-super-run` 与 `/t-tool t-simplify` 之后、`/t-tool t-push` 之前，或独立按需调用（示例：`/t-tool t-review`、`/t-tool t-review feat/user-management`、`/t-tool t-review src/api/orders.rs`、`/t-tool t-review --fix`）。
+- 推荐时机：`/t-run` 与 `/t-tool t-simplify` 之后、`/t-tool t-push` 之前，或独立按需调用（示例：`/t-tool t-review`、`/t-tool t-review feat/user-management`、`/t-tool t-review src/api/orders.rs`、`/t-tool t-review --fix`）。
 - 先解析 `--fix`，再按 `review-scope-contract.md` 解析 `[<target>]`（PR / 分支 / 路径 / revision range）。不支持的选项显式报错，严禁假装支持内置 `/code-review` 的 effort 档位、`ultra`、`--comment`、`--include-nits`、`--include-pre-existing`、`--max-findings <n>|all|default`。
 
 ## 执行流程

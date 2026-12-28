@@ -4,7 +4,7 @@
 
 ## 输入与范围
 
-- **强制输入**：feature 或目标文件、当前 phase、适用 slot/item、本轮变更范围、设计与需求来源、上游 Handoff、实际命令与原始证据入口、验证责任表、上游待验证场景。
+- **强制输入**：feature 或目标文件、当前 phase、适用任务、本轮变更范围、设计与需求来源、上游 Handoff、实际命令与原始证据入口、验证责任表、上游待验证场景。
 - **来源判定**：设计适用性按 [core quality](${T_TOOLS_ROOT}/guides/core/quality.md)；需求与故事映射按 [需求来源协议](${T_TOOLS_ROOT}/protocols/requirement-source-contract.md)，禁止以任务命名前缀跳过检查。
 - **范围边界**：仅审查当前变更范围及其依赖与回归风险。逐项判定必要门禁，不适用项须附范围依据；禁止为满足模板新增前端、API、设备或测试框架。缺失影响验收目标的上下文时记为 `unverified` 并交回调用方裁决，禁止假设放行。
 

@@ -41,31 +41,9 @@ def normalize_path(path: Path, root: Path) -> str:
 
 def infer_layer(path: Path) -> str | None:
     parts = [part.lower() for part in path.parts]
-    if "web-demo" in parts:
+    if "web-demo" in parts or path.stem.lower() == "web-demo":
         return "web-demo"
     return None
-
-
-def find_runner_files(root: Path, feature: str, layer: str | None) -> list[Path]:
-    task_root = root / ".ai" / "task" / feature
-    if not task_root.is_dir():
-        raise SystemExit(f"Task directory not found: {task_root}")
-
-    layers = [layer] if layer else ["web-demo"]
-    files: list[Path] = []
-    for current_layer in layers:
-        candidates = (task_root / "web-demo" / "dev").glob("*.md")
-        marker = COMMAND_MARKERS.get(current_layer, "")
-        for path in candidates:
-            content = read_text(path)
-            lowered = content.lower()
-            if (
-                (marker and marker in lowered)
-                or "runner" in path.name.lower()
-                or "run-" in path.name.lower()
-            ):
-                files.append(path)
-    return sorted(set(files))
 
 
 def section_text(content: str, heading: str) -> str | None:
@@ -95,8 +73,7 @@ def is_probable_test_token(token: str) -> bool:
 
 def extract_expected_tests(content: str) -> set[str]:
     expected: set[str] = set()
-    preferred = section_text(content, "Expected Test Manifest")
-    source = preferred or section_text(content, "Authoring Products to Test") or content
+    source = section_text(content, "Expected Test Manifest") or ""
 
     for token in TEST_TOKEN_RE.findall(source):
         if is_probable_test_token(token):
@@ -189,21 +166,22 @@ def print_report(root: Path, checks: list[RunnerCheck]) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate task runner test coverage.")
-    parser.add_argument("feature", help="Feature name under .ai/task/")
+    parser.add_argument("feature", help="Feature name under .ai/super-run/")
     parser.add_argument("--project-root", type=Path, default=Path.cwd(), help="Target project root. Defaults to cwd.")
     parser.add_argument("--layer", choices=["web-demo"], help="Limit to one layer.")
-    parser.add_argument("--runner-file", type=Path, action="append", help="Specific runner item file to check.")
+    parser.add_argument("--runner-file", type=Path, action="append", help="Specific phase plan to check.")
     args = parser.parse_args()
 
     root = args.project_root.resolve()
     if args.runner_file:
         files = [(path if path.is_absolute() else root / path).resolve() for path in args.runner_file]
     else:
-        files = find_runner_files(root, args.feature, args.layer)
+        files = [root / ".ai" / "super-run" / args.feature / f"{args.layer or 'web-demo'}.md"]
 
-    if not files:
-        print("No runner files found.")
-        return 1
+    for path in files:
+        if not path.is_file():
+            print(f"Missing phase plan: {path}. Check the feature or specify --runner-file.", file=sys.stderr)
+            return 1
 
     checks = [check_runner(root, path) for path in files]
     return print_report(root, checks)
