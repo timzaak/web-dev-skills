@@ -17,7 +17,8 @@ allowed-tools:
 基于代码库真实事实生成面向新人的工程教程（上手、架构、API、配置、部署）；不用于 PRD、技术设计、纯 API schema 生成或单段微改。
 
 - 章节骨架：[references/doc-templates.md](${T_TOOLS_ROOT}/skills/t-doc/references/doc-templates.md)（起草前按章读取）
-- 文风与自检：[references/humanizer.md](${T_TOOLS_ROOT}/skills/t-doc/references/humanizer.md)（上游 v5.0.2 逐字副本：模式清单、保留条件、编辑流程与覆盖范围报告）与 [references/writing-style.md](${T_TOOLS_ROOT}/skills/t-doc/references/writing-style.md)（中文清单、教程事实覆盖项与中文自检清单）
+- 文风与自检：[references/humanizer.md](${T_TOOLS_ROOT}/skills/t-doc/references/humanizer.md)（上游 v5.0.2 逐字副本：模式清单、保留条件、编辑流程与覆盖范围报告）与 [references/writing-style.md](${T_TOOLS_ROOT}/skills/t-doc/references/writing-style.md)（中文清单、检测器残留信号、教程事实覆盖项与中文自检清单）
+- AI 味验证门禁：[doc-ai-flavor-gate](${T_TOOLS_ROOT}/protocols/doc-ai-flavor-gate.md)（第 6 步读取）
 - 分章派发：`${T_TOOLS_ROOT}/protocols/subagent-dispatch.md`
 
 ## 参数与目标位置
@@ -52,11 +53,12 @@ allowed-tools:
 2. **扫描与摘要**：收集项目事实，向用户汇报一句话定位、关键模块与缺失信息。
 3. **大纲确认（禁跳过）**：列出拟写章节、覆盖内容及（多语言站点的）目标语言，经用户确认或调整后动笔。
 4. **逐章编写**：推荐顺序 `index` → `getting-started` → `architecture` → `api-reference` → `configuration` → `deployment`（按大纲裁剪）。可按 `subagent-dispatch.md` 派发 subagent 分章编写，每个 subagent 必传：① 扫描所得项目上下文；② 本章目标、输出路径与待读源文件路径；③ `doc-templates.md` 对应骨架；④ `humanizer.md` 与 `writing-style.md` 风格与自检要求。
-5. **文风修订与站点验证**：按 `humanizer.md` 编辑流程与 `writing-style.md` 自检清单修订全量文档。修订仅动文风，禁增项目文件不存在的事实或删减仍成立主张；使用 `docs-web/` 时运行站点既有类型检查/构建命令，确认页面可生成且导航可达。
+5. **文风修订与站点验证**：按 `humanizer.md` 编辑流程与 `writing-style.md` 自检清单修订，先清词汇句式，再处理其中「检测器残留信号」。修订仅动文风，禁增项目文件不存在的事实或删减仍成立主张；使用 `docs-web/` 时运行站点既有类型检查/构建命令，确认页面可生成且导航可达。
+6. **AI 味双站验证**：按 `doc-ai-flavor-gate.md` 跑 `${T_TOOLS_ROOT}/scripts/detect-ai-flavor.py`（ZeroGPT + HF 中文检测器，双站免费免注册）。一致未过回第 5 步只改被标红句，两轮仍超标交用户裁决；分歧结果按契约提示不强制；站点不可达按契约降级并告知，禁静默跳过。朱雀为可选人工复核（`scripts/zhuque-detect.js`，需用户过验证码）。
 
 ## 写作约束
 
 - 直接陈述，禁写“本文将”“让我们”、空洞总结、堆砌粗体标题/排比/口号/装饰 emoji。
 - 命令、配置、请求/响应示例须取自实际代码或项目文件，可复制运行，禁伪代码与占位 API key。
 - 架构说明须给出选型理由与取舍；仅在 Mermaid 明显降低理解成本时画图。
-- 文件读取、修订边界与覆盖范围报告以 `humanizer.md` 为准；事实可验证边界以 `writing-style.md` 覆盖项加严。
+- 文件读取、修订边界与覆盖范围报告以 `humanizer.md` 为准；事实可验证边界以 `writing-style.md` 覆盖项加严；AI 味判定阈值与降级行为以 `doc-ai-flavor-gate.md` 为准。
