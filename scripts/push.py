@@ -324,7 +324,7 @@ def current_head() -> str:
     return result.stdout.strip()
 
 
-def push_target() -> tuple[str, str, str]:
+def push_target() -> tuple[str, str]:
     branch = git("symbolic-ref", "--quiet", "--short", "HEAD", capture=True)
     ensure_success(branch, "Push requires a branch, not detached HEAD.")
     name = branch.stdout.strip()

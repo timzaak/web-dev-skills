@@ -1,6 +1,6 @@
 ---
 name: t-push
-description: 由 AI 基于 git diff 总结提交内容，使用脚本运行受影响区域 CI，通过后 git commit && git push。
+description: 由 AI 基于 git diff 总结提交内容，使用脚本运行受影响区域 CI，通过后 git commit && git push；若以 PR 形式提交且启动了 GitHub Actions CI，确认通过后自动合并 PR、切回 main 并删除旧分支。
 allowed-tools:
   - Bash
 ---
@@ -25,6 +25,7 @@ allowed-tools:
    uv run ${T_TOOLS_ROOT}/scripts/push.py --ci-session "<session-id>" --message "<commit-message>"
    ```
    脚本前台运行即可：并发执行受影响区域 CI，按仓库+session 在系统临时目录缓存已通过区域的 diff 指纹（不写 `.git/` 或工作区），日志落盘 `t-tools-push-ci/<repo>-<session>.logs/`；控制台每步单行状态并在失败时直接打印尾部日志与路径（`--verbose` 输出全量）。全通过后执行 `git add -A`、`git commit` 与推送（无 diff 时仍核对并补推现有 commit；有未提交变更必传 `--message`）。
+5. **PR CI 确认与自动合并收口**（仅以 PR 形式提交时执行）：推送确认后，按下方「PR GitHub Actions CI 确认与合并」等待并确认 CI 结果；PR OK 后自动合并、切回 `main` 并删除旧分支。
 
 ## Commit Message 规范
 
@@ -37,6 +38,24 @@ allowed-tools:
 
 - **项目自带 `scripts/push.py`**：受影响区域与区域 CI 以该脚本内置定义为准（清单见项目 `scripts/index.md`），不要求提供 `scripts/ci.py`。
 - **套件脚本回退路径**：`demo/`、`.ai/` 以外变更调用目标项目 `scripts/ci.py`（缺失或失败即停，不静默跳过）；`demo/` 变更（或存在 Demo 且共享输入变化）在 `demo/` 运行 `npm run lint` 与 `npm run type-check`；仅 `.ai/` 变更可跳过 CI；缓存指纹覆盖源码、配置与 CI 入口，同 session 输入变化即失效。
+
+## PR GitHub Actions CI 确认与合并
+
+- **触发条件**：当前提交以 PR 形式提交（分支已关联 open PR，或本次推送后创建了 PR）。若 `origin` 非 GitHub、`gh` 不可用或未认证，说明原因并提示用户手动确认，不影响已完成的推送。
+- **检测 CI 启动**：先用 `gh pr view --json number,url,state,isDraft,mergeable,mergeStateStatus,headRefName,baseRefName` 确认存在 open PR；无则跳过并正常结束。再检查对应当前 HEAD 的 CI（push 后可能有秒级注册延迟，未见 run/check 时每 15–30s 重试，最多 ~2 分钟）：
+  ```bash
+  gh pr checks --json name,state,bucket,workflow,link
+  gh run list --branch <branch> --event pull_request --limit 10 --json databaseId,workflowName,status,conclusion,headSha,url
+  ```
+  核对 `headSha` 与当前 HEAD 一致；若等待窗口内仍无任何 GitHub Actions CI 启动，说明无 PR CI 后直接进入合并判定。
+- **等待与结果确认**：有 CI 启动时等待全部结束（上限 60 分钟）：优先后台执行 `gh pr checks --watch --interval 30` 或 `gh run watch <run-id> --exit-status --interval 30`（或以 ≥60s 间隔轮询）。
+  - 任一失败 / 取消：报告 PR URL、失败 check/run URL 及关键日志（`gh run view <run-id> --log-failed`），交回修复闭环；**不得合并**，也不得宣称提交已完成验收。
+  - 需审批或超时：报告当前状态、PR URL 与手动命令（`gh pr checks --watch` / `gh run watch <run-id>`）交回用户；**不得合并**。
+- **自动合并与本地收口**（仅在无失败 CI 且 PR 状态 OK 时执行）：
+  1. 复核 `gh pr view <number> --json state,isDraft,mergeable,mergeStateStatus,headRefName,baseRefName`：非 draft、无冲突且未被分支保护阻塞（严禁 `--admin` 等绕过保护参数）；不满足则停止合并，报告原因与 PR URL 交回用户。
+  2. 执行 `gh pr merge <number> --squash --delete-branch`（按仓库配置禁止 squash 或合并失败时停止并报告）。复核 `gh pr view <number> --json state` 为 `MERGED`。
+  3. 确认工作区干净后执行 `git checkout main && git pull --ff-only`（快进失败或有未提交变更则停止并报告）。
+  4. 删除 PR 旧分支（严禁删除 `main`）：优先 `git branch -d <pr-branch>`；squash 合并导致 `-d` 拒绝且已复核 PR 为 `MERGED` 时改用 `git branch -D <pr-branch>`。报告 PR URL、合并结果与当前 `main` 状态后收口。
 
 ## 提交、推送与恢复契约
 
@@ -52,3 +71,7 @@ allowed-tools:
 | 工作区干净（commit 已建、push 未确认） | 重跑脚本核对目标后直接补推当前 HEAD，不重复提交；远端已包含则仅确认 |
 | 工作区有未提交变更 | 重跑脚本重新执行受影响区域 CI 后再提交 |
 | 推送被拒（non-fast-forward） | 停止，先整合远端变更再重跑；严禁 `--force` |
+| PR GitHub Actions CI 失败 | 报告失败 run/check 与日志摘要，禁止合并；修复后重新执行提交推送并复验 CI |
+| PR 不可合并（draft / 冲突 / 保护阻塞） | 停止合并，严禁 `--admin` 绕过；报告原因与 PR URL 交回用户 |
+| PR 已合并但切回 `main` 或删旧分支失败 | 报告当前分支与远端合并状态，由用户处理工作区或同步冲突后手动切回 `main` 并清理旧分支 |
+| PR CI 超时 / `gh` 不可用或未认证 | 保留已推送状态，报告 PR URL 与手动查看/等待命令交回用户 |
