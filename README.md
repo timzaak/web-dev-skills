@@ -10,7 +10,7 @@ PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> 发布
 
 ![T-Tools 工程工作流知识图谱](knowledge-graph.zh-CN.webp)
 
-先读 [结构说明](human/structure.md)，需求表达参考 [口述模板](human/speech-template.md)。把真实项目经验回灌领域模板的入口是 `t-harvest`。
+先读 [结构说明](human/structure.md)，需求表达参考 [口述模板](human/speech-template.md)。
 
 ## 快速上手
 
@@ -74,7 +74,6 @@ PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> 发布
 | skill 创作 | [t-skill](skills/t-skill/SKILL.md)，按当前目录自动识别（项目内默认写入 `.agents/skills/`，`t-tools` 源码仓内写入 `skills/`） |
 | 文档与预览 | [t-doc](skills/t-doc/SKILL.md)、[t-html-show](skills/t-html-show/SKILL.md) |
 | 接入与发版 | [t-init](skills/t-init/SKILL.md)、[t-release](skills/t-release/SKILL.md) |
-| 领域模板回灌 | [t-harvest](skills/t-harvest/SKILL.md)，把真实项目中验证过的改进写回可选领域模板 |
 
 ## 可选领域模板
 
@@ -91,7 +90,7 @@ python scripts/export-template.py list
 python scripts/export-template.py export <template> --output /path/to/export-dir
 ```
 
-真实项目中验证过的改进可通过 `t-harvest <项目路径>` 回灌到对应模板。若想体验一条命令串联全流程的自动化版本，可参考 [`pi-t-tools`](https://github.com/timzaak/pi-t-tools)（`/workflow <feature> <目标>`，仅在需要人工裁决时暂停）。
+若想体验一条命令串联全流程的自动化版本，可参考 [`pi-t-tools`](https://github.com/timzaak/pi-t-tools)（`/workflow <feature> <目标>`，仅在需要人工裁决时暂停）。
 
 ## 安装
 

@@ -31,6 +31,6 @@ python scripts/export-template.py export react-admin --output ../react-admin
 
 每个模板的 `template.json` 用 `source_paths` 登记自身 `files/` 中的资源，`shared_paths` 登记共享资源。共享脚本库除模板专用的 paths.py 外取自仓库 scripts/lib，其余共享资源位于 templates/shared，角色交付遵循[领域任务契约](shared/protocols/domain.md)。新增资源同步更新清单和模板导航。
 
-在源码工作树运行 `python scripts/template-drift.py <id> --diff`，按模板自身在 HEAD 中的内容检查修改、新增和未登记文件。未登记文件不会导出。通过 [t-harvest](/skills/t-harvest/SKILL.md) 回灌时先核对既有改动，逐项确认后再写入。
+在源码工作树运行 `python scripts/template-drift.py <id> --diff`，按模板自身在 HEAD 中的内容检查修改、新增和未登记文件。未登记文件不会导出。
 
 主仓库只检查模板导航。导出后运行 `python scripts/check-markdown-links.py --root <导出目录>`，核对死链、不可达文档及受影响的角色与脚本。

@@ -52,7 +52,6 @@ t-prd / t-tech-research（无固定顺序，进设计前收敛）
 | Figma 还原 | `/t-tool t-figma-assets` → `/t-tool t-figma-impl` | 素材未就绪可先 impl，交付前补 assets 并绑定 |
 | 已有项目接入 | `/t-tool t-init [--web-demo]` | 记真实运行入口，写 `.agents/t-tools.json`（声明 `supported_phases`、映射与覆写/追加）与 `.agents/t-tools-source.json`（不复制正文、不写项目级 dispatcher），可选建 Web Demo |
 | 导出领域角色/工程模板 | `python scripts/export-template.py list` 后显式 export | 读 `templates/index.md` 区分通用主链路与独立领域模板；本向导只讲解 |
-| 项目改进回灌领域模板 | `/t-tool t-harvest <项目路径>...` | 只读采证→提案→用户确认→写 `templates/project-profiles/<id>/files` 并导出验证 |
 
 表外辅助命令（如 `t-html-show`）：用 Glob 列出 `${T_TOOLS_ROOT}/skills/`，读对应 `SKILL.md` 开头确认职责后讲解。
 

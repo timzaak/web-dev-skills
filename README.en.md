@@ -10,7 +10,7 @@ PRD / Tech Research -> Design -> Implementation / Testing -> Independent Accepta
 
 ![T-Tools engineering workflow knowledge graph](knowledge-graph.en.webp)
 
-Read the [structure overview](human/structure.en.md) and [intent template](human/speech-template.en.md). Feeding lessons from real projects back into domain templates is provided by `t-harvest`.
+Read the [structure overview](human/structure.en.md) and [intent template](human/speech-template.en.md).
 
 ## Why T-Tools
 
@@ -80,7 +80,6 @@ Close changes with `t-review --fix -> t-simplify -> t-push -> t-pr`. Repairs inv
 | Skill authoring | [t-skill](skills/t-skill/SKILL.md), auto-detected from cwd (defaults to `.agents/skills/` in projects, `skills/` in the `t-tools` source repo) |
 | Documents and previews | [t-doc](skills/t-doc/SKILL.md), [t-html-show](skills/t-html-show/SKILL.md) |
 | Onboarding and release | [t-init](skills/t-init/SKILL.md), [t-release](skills/t-release/SKILL.md) |
-| Template harvest | [t-harvest](skills/t-harvest/SKILL.md), writes improvements proven in real projects back into optional domain templates |
 
 ## Optional domain templates
 
@@ -97,7 +96,7 @@ python scripts/export-template.py list
 python scripts/export-template.py export <template> --output /path/to/export-dir
 ```
 
-Use `t-harvest <project-path>` to feed proven project improvements back into a template. For a single-command automated edition, see [`pi-t-tools`](https://github.com/timzaak/pi-t-tools) (`/workflow <feature> <goal>`, pausing only for human decisions).
+For a single-command automated edition, see [`pi-t-tools`](https://github.com/timzaak/pi-t-tools) (`/workflow <feature> <goal>`, pausing only for human decisions).
 
 ## Installation
 
