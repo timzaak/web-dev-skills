@@ -5,7 +5,7 @@
 面向实际项目的通用 AI 工程工作流集：可执行、可恢复、可验收。工作流保留阶段编排、决策追踪、质量门禁和状态恢复；生产技术栈、架构与测试实践来自目标项目，不再内置领域预设。Web Demo 与 Figma 能力继续提供。通过 `~/.agents/skills/` 下的薄路由 skill 接入 Claude Code、Codex、ZCode 等工具。
 
 ```text
-Decision -> PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> 发布
+PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> 发布
 ```
 
 ![T-Tools 工程工作流知识图谱](knowledge-graph.zh-CN.webp)
@@ -18,7 +18,6 @@ Decision -> PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> �
 
 ```text
 /t-tool t-init
-/t-tool t-decision sample-feature
 /t-tool t-prd sample-feature
 /t-tool t-design sample-feature
 /t-tool t-run sample-feature --phase implementation
@@ -66,7 +65,8 @@ Decision -> PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> �
 | 目标 | 入口 |
 | --- | --- |
 | 理解工作流 | [t-how](skills/t-how/SKILL.md) |
-| 立项与技术调研 | [t-decision](skills/t-decision/SKILL.md)、[t-tech-research](skills/t-tech-research/SKILL.md) |
+| 问题重构与任务锐化 | [t-reframe](skills/t-reframe/SKILL.md)、[t-sharpen](skills/t-sharpen/SKILL.md)（引入自 `pstack`） |
+| 技术调研 | [t-tech-research](skills/t-tech-research/SKILL.md) |
 | 需求与发布基线 | [t-prd](skills/t-prd/SKILL.md)、[t-prd-publish](skills/t-prd-publish/SKILL.md) |
 | 设计与可选检查 | [t-design](skills/t-design/SKILL.md)、[t-design-check](skills/t-design-check/SKILL.md)、[t-prd-check](skills/t-prd-check/SKILL.md) |
 | 计划与执行 | [t-run](skills/t-run/SKILL.md)、[t-task-check](skills/t-task-check/SKILL.md) |

@@ -30,7 +30,6 @@ tools:
 | 源路径模式 | `doc_type` | 自动推断输出路径 |
 | --- | --- | --- |
 | `.ai/prd/<domain>/<feature>.md` 或 `docs/prd/<domain>/<feature>.md` | `prd` | `.ai/preview/<domain>/<feature>.html` |
-| `.ai/decision/<feature>.md` | `decision` | `.ai/preview/decision/<feature>.html` |
 | `.ai/tech-research/<feature>.md` | `tech-research` | `.ai/preview/tech-research/<feature>.html` |
 | `.ai/design/<feature>.md` | `design` | `.ai/preview/design/<feature>.html` |
 | `.ai/task/<feature>/.../<name>.md` | `task` | `.ai/preview/task/<feature>/.../<name>.html` |

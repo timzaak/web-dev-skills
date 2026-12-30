@@ -141,10 +141,10 @@ After the three steps above, run from any target project directory:
 It should list every `t-*` skill under `skills/`. Then try a lightweight command:
 
 ```
-/t-tool t-decision demo-feature
+/t-tool t-how
 ```
 
-If it reads `<CLONE_PATH>/skills/t-decision/SKILL.md` and runs its flow, the dispatcher, `${T_TOOLS_ROOT}` substitution, and Context7 are all wired up.
+If it reads `<CLONE_PATH>/skills/t-how/SKILL.md` and runs its flow, the dispatcher, `${T_TOOLS_ROOT}` substitution, and Context7 are all wired up.
 
 ## Verified Tools
 

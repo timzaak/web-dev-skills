@@ -100,7 +100,7 @@ python "${T_TOOLS_ROOT}/scripts/check-design.py" ".ai/design/<feature>.md" --req
 
 ## Phase Plan Contract
 
-`<phase>.md` 仅包含：phase 目标/范围/完成条件与恢复进度（Demo 按阶段协议「AI UX 体验门禁（Demo 前置）」补充 `ux-walkthrough` 验收依据）；`Source Trace`（实际读取的设计、PRD、用户故事、Decision Brief/Log、技术预研与项目事实）；`Decision Trace`（影响本 phase 的 Active Decision 及落点）；task 表（`task | goal | agent spec | related documents | deliverable | validation`）；验证责任表及上游待验证场景（按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md`，无行为验证时记适用性依据）；必要恢复说明与上游 handoff。
+`<phase>.md` 仅包含：phase 目标/范围/完成条件与恢复进度（Demo 按阶段协议「AI UX 体验门禁（Demo 前置）」补充 `ux-walkthrough` 验收依据）；`Source Trace`（实际读取的设计、PRD、用户故事、Decision Log、技术预研与项目事实）；`Decision Trace`（影响本 phase 的 Active Decision 及落点）；task 表（`task | goal | agent spec | related documents | deliverable | validation`）；验证责任表及上游待验证场景（按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md`，无行为验证时记适用性依据）；必要恢复说明与上游 handoff。
 
 - Web Demo 在验证责任表下用 `### Expected Test Manifest` 列出测试文件、反引号标记的用例标题、故事与定向命令。可用 `uv run ${T_TOOLS_ROOT}/scripts/check-test-runner-coverage.py <feature>` 静态核对，不能替代执行。
 - 每个 task 为单一目标级闭环；`related documents` 须写出具体路径（覆盖 `Design Inputs`、`Phase Resources` 命中项及 agent Read Order 实需文件），禁止写“按需阅读相关指南”。

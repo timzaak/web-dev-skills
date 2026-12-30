@@ -23,7 +23,7 @@ allowed-tools:
 
 - `<feature>` 为单个目录名，拒绝路径分隔符、`.`、`..`；缺失时提示 `/t-design <feature>`。
 - 入口前置读 `${T_TOOLS_ROOT}/protocols/runtime-boundaries.md` 与 `${T_TOOLS_ROOT}/protocols/requirement-source-contract.md`；从索引及按 feature 搜索定位 `.ai/prd/`、`docs/prd/`、draft/published 用户故事与技术预研（禁因索引未收录遗漏草稿），草稿与基线并存须核对差异及授权关系。
-- 存在 `.ai/decision/<feature>.md`、`.ai/decision-log/<feature>.md` 时必读；提问与闭合遵循 `${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md`，复用已确认决定，禁采 `Superseded` 决策。
+- 存在 `.ai/decision-log/<feature>.md` 时必读；提问与闭合遵循 `${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md`，复用已确认决定，禁采 `Superseded` 决策。
 - 仅不改变业务逻辑、产品规则、用户流程或验收目标的纯技术方案，可仅以 `.ai/tech-research/<feature>.md` 为需求来源，并明示无业务变动边界。
 - 涉及范围、公共契约、权限、兼容、测试策略或引入项目新约束的工程偏好时，按决策契约区分事实、工程取舍与用户裁决。`t-prd-check` 为可选前置。
 

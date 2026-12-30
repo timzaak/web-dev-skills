@@ -18,12 +18,11 @@
 - `.ai/prd/**/*.md`
 - `.ai/user-stories/**/*.md`
 - `.ai/tech-research/**/*.md`
-- `.ai/decision/**/*.md`
 - `.ai/decision-log/**/*.md`（跨阶段决策连续性结构化账本，记录规则、稳定 ID 与决策暴露门禁见 `${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md`；随 `/t-prd-publish` 内化进正式 PRD 后移除，后续轮次从已发布产物重建，不得因账本缺失停止）
 
 ## Read Rules
 
-- `/t-prd` 启动顺序：按 feature 查找并读取 `.ai/decision/<feature>.md`、`.ai/decision-log/<feature>.md`、`.ai/tech-research/<feature>.md`（存在时），再检查 `docs/prd/` 与 `.ai/prd/`，必读同名 PRD 及与当前 feature 领域/流程/业务规则相关的已有 PRD（确定已发布基线、能力边界与候选变更关系）；缺少独立需求文档、PRD 或 user story 时不得要求用户补充文档或停止。
+- `/t-prd` 启动顺序：按 feature 查找并读取 `.ai/decision-log/<feature>.md`、`.ai/tech-research/<feature>.md`（存在时），再检查 `docs/prd/` 与 `.ai/prd/`，必读同名 PRD 及与当前 feature 领域/流程/业务规则相关的已有 PRD（确定已发布基线、能力边界与候选变更关系）；缺少独立需求文档、PRD 或 user story 时不得要求用户补充文档或停止。
 - Pre-publish 阶段必须同时读取相关 published sources 与 draft sources；提问或作新决策前必读 `.ai/decision-log/<feature>.md`，已解决问题禁止重复询问。
 - 同一 feature 并存时：`.ai/prd` / `.ai/user-stories` 表示本轮候选变更意图，`docs/prd` / `docs/user-stories` 表示已发布基线。
 - `/t-tech-research` 在 PRD 草稿后运行时，必读相关 `.ai/prd`、`.ai/user-stories` 与 published baseline 作为产品边界；技术结论不得静默改写产品语义。若预研结论改变范围、业务规则、用户流程或验收目标，必须先通过 `/t-prd` 更新候选 PRD / user story，进入 `/t-design` 前不得保留未解释冲突。

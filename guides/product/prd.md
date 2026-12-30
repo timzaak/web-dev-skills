@@ -8,7 +8,7 @@
 |---|---|
 | 用户故事 | 用户角色、行为动作与业务价值 |
 | PRD | 范围、业务规则、现态约束与验收目标（仅保留当前有效语义；不写过去时/历史迁移；不记实现进度、完成比例或已完成/未完成清单） |
-| HTML Preview | PRD 派生的低保真可视化审阅视图（不替代 Markdown PRD，不引入新需求） |
+| HTML Preview | PRD 派生的低保真可视化审阅视图（独立工具按需生成，不替代 Markdown PRD，不引入新需求） |
 | 技术设计 / 接口文档 | 通过 `/t-design` 独立产出实现架构与接口明细 |
 
 - **语义覆写原则**：正式 PRD 为项目长期记忆，发布更新采用语义覆写而非历史追加——以当前产品语义重写过期段、删除失效段，不因历史存在而保留。
@@ -38,7 +38,7 @@
 
 ## HTML Preview 联动与流转
 
-- **路径映射**：PRD 草稿 `.ai/prd/<domain>/<feature>.md` / 正式 PRD `docs/prd/<domain>/<feature>.md` → Preview `.ai/preview/<domain>/<feature>.html`（不入版本库，由 `/t-html-show` 生成）。
+- **路径映射**：PRD 草稿 `.ai/prd/<domain>/<feature>.md` / 正式 PRD `docs/prd/<domain>/<feature>.md` → Preview `.ai/preview/<domain>/<feature>.html`（不入版本库，由独立预览工具按需生成）。
 - **视图与技术契约**：遵循 `${T_TOOLS_ROOT}/protocols/prd-preview-contract.md` 与 `${T_TOOLS_ROOT}/protocols/html-show-contract.md`——前端入口聚焦 PRD 目标体验与关键状态，禁复刻代码库已有 UI（已有 UI 仅作入口/约束说明）；纯后端/无 UI 功能用流程图、状态图、调用场景或能力/验收矩阵表达，禁造伪 UI；允许外部样式/脚本/第三方图库，但须在可见区声明依赖来源、用途与打开/运行方式，辅助资源仅落 `.ai/preview/` 禁入目标源码；需用户裁决的产品问题须在生成 Preview 前收敛，可视化假设不得改写产品语义。
 - **同步与发布流转**：
   1. `/t-prd` 生成/更新草稿 Preview 后立即打开供人类审阅，后续沟通围绕 Preview 展开；审阅中调整意图、流程、状态或验收目标时，必须同步更新 Markdown PRD 草稿、draft user story 与 HTML Preview。

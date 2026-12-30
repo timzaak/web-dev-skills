@@ -5,7 +5,7 @@
 A general AI engineering workflow suite for real projects: executable, resumable, and independently accepted. The suite supplies orchestration, decision continuity, quality gates and recovery. Production stacks, architecture and testing practices come from the target project. Web Demo and Figma capabilities remain available. It plugs into Claude Code, Codex, ZCode and other tools via a thin dispatcher skill in `~/.agents/skills/`.
 
 ```text
-Decision -> PRD / Tech Research -> Design -> Implementation / Testing -> Independent Acceptance -> Publish
+PRD / Tech Research -> Design -> Implementation / Testing -> Independent Acceptance -> Publish
 ```
 
 ![T-Tools engineering workflow knowledge graph](knowledge-graph.en.webp)
@@ -24,7 +24,6 @@ Users explicitly invoke commands. Use `/t-tool t-how` for routing. From an exist
 
 ```text
 /t-tool t-init
-/t-tool t-decision sample-feature
 /t-tool t-prd sample-feature
 /t-tool t-design sample-feature
 /t-tool t-run sample-feature --phase implementation
@@ -72,7 +71,8 @@ Close changes with `t-review --fix -> t-simplify -> t-push -> t-pr`. Repairs inv
 | Goal | Entry |
 | --- | --- |
 | Workflow guidance | [t-how](skills/t-how/SKILL.md) |
-| Decisions and research | [t-decision](skills/t-decision/SKILL.md), [t-tech-research](skills/t-tech-research/SKILL.md) |
+| Reframing and sharpening | [t-reframe](skills/t-reframe/SKILL.md), [t-sharpen](skills/t-sharpen/SKILL.md) (adapted from `pstack`) |
+| Technical research | [t-tech-research](skills/t-tech-research/SKILL.md) |
 | Requirements and publishing | [t-prd](skills/t-prd/SKILL.md), [t-prd-publish](skills/t-prd-publish/SKILL.md) |
 | Design and optional checks | [t-design](skills/t-design/SKILL.md), [t-design-check](skills/t-design-check/SKILL.md), [t-prd-check](skills/t-prd-check/SKILL.md) |
 | Planning and execution | [t-run](skills/t-run/SKILL.md), [t-task-check](skills/t-task-check/SKILL.md) |

@@ -59,7 +59,7 @@ allowed-tools:
 按 feature 名、设计引用与检索按需定位读取（禁无差别全量加载 PRD/故事/guide）：
 
 1. 读取门禁取得的全部 `design_documents` 与已有 `.ai/super-run/[feature]/`，按 `Design Inputs` 确认当前 phase 输入。
-2. 读取相关 `.ai/prd/**/*.md`、`docs/prd/**/*.md`、`.ai/user-stories/**/*.md`、`docs/user-stories/**/*.md`（保留 draft/published 边界）；任何提问前先读 `.ai/decision-log/[feature].md`，按需读 `.ai/decision/[feature].md`、`.ai/tech-research/[feature].md`。
+2. 读取相关 `.ai/prd/**/*.md`、`docs/prd/**/*.md`、`.ai/user-stories/**/*.md`、`docs/user-stories/**/*.md`（保留 draft/published 边界）；任何提问前先读 `.ai/decision-log/[feature].md`，按需读 `.ai/tech-research/[feature].md`。
 3. 按 `Phases` 规则从设计覆盖矩阵、Operation ID、文件影响表、Decision Trace、代码与配置确定 `active_phases`、task 闭环与真实验证入口；按 `Decision Exposure Gate` 分类缺口，`needs_user_answer` 未解决禁入实现。
 4. 按 `super-run-state-contract.md` 创建/更新 `.ai/super-run/[feature]/.state.json`（含 `design_documents`）与 `.ai/super-run/[feature]/[phase].md`（按 `Slot Order`/`Role Mapping`/`Phase Plan Contract`/`Phase Resources` 写入具体 agent 规范、设计输入、验证责任表与命中专项资源；每 task 单一目标闭环，不写长篇逐步指令）。
 

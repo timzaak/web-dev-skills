@@ -10,7 +10,6 @@ Preview 属临时审阅产物，落盘 `.ai/preview/`（不入版控，每次运
 | --- | --- | --- |
 | PRD 草稿 | `.ai/prd/<domain>/<feature>.md` | `.ai/preview/<domain>/<feature>.html`（发布后删） |
 | 正式 PRD | `docs/prd/<domain>/<feature>.md` | `.ai/preview/<domain>/<feature>.html` |
-| Decision Brief | `.ai/decision/<feature>.md` | `.ai/preview/decision/<feature>.html` |
 | Tech Research | `.ai/tech-research/<feature>.md` | `.ai/preview/tech-research/<feature>.html` |
 | Design | `.ai/design/<feature>.md` | `.ai/preview/design/<feature>.html` |
 | Task | `.ai/task/<feature>/.../<name>.md` | `.ai/preview/task/<feature>/.../<name>.html` |

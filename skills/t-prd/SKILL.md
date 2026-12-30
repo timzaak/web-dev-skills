@@ -19,7 +19,7 @@ allowed-tools:
 
 # PRD 草稿维护
 
-基于同 feature 的 Decision Brief、Decision Log、Tech Research、已有相关 PRD 与用户补充，补齐必要 draft user story 并创建/更新 `.ai/` 临时候选 PRD 草稿（非长期权威源；严禁写入 `docs/prd/` 或 `docs/user-stories/`）。有用户可见面时把体验需求补齐到可验收粒度，交付前经独立 sub-agent 体验复核；体验取舍仍由用户裁决。
+基于同 feature 的 Decision Log、Tech Research、已有相关 PRD 与用户补充，补齐必要 draft user story 并创建/更新 `.ai/` 临时候选 PRD 草稿（非长期权威源；严禁写入 `docs/prd/` 或 `docs/user-stories/`）。有用户可见面时把体验需求补齐到可验收粒度，交付前经独立 sub-agent 体验复核；体验取舍仍由用户裁决。
 
 - 运行时边界：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`（产物位置或项目事实冲突时读）
 - 需求来源边界：`${T_TOOLS_ROOT}/protocols/requirement-source-contract.md`
@@ -48,7 +48,6 @@ allowed-tools:
 
 | 输入来源 | 存在时动作 | 缺失处理 |
 | --- | --- | --- |
-| `.ai/decision/[feature].md` | 必读；`Verdict` 为 `Needs Clarification \| Park \| Reject` 时停止并转 `/t-decision [feature]` | 核查对话是否已有可追踪产品决策；缺目标/范围/成功标准裁决则提示 `/t-decision [feature]` |
 | `.ai/decision-log/[feature].md` | 必读；提取 Active/Resolved/Deferred/Superseded | 按 `decision-continuity-contract.md` 冷启动补齐已确认决策稳定 `DEC` ID（不升级 Open Questions/风险/假设） |
 | `.ai/tech-research/[feature].md` | 必读；提取 §1.2 技术需求、§2 代码库评估、§5 影响分析、§7 PRD 建议 | 仅当技术未知会改变范围、业务规则、用户流程或验收目标时提示 `/t-tech-research [feature]`，否则继续 |
 | `docs/prd/00-index.md`、`docs/prd/**/*.md`、`.ai/prd/**/*.md` | 必查并读取同名及关联领域/流程/规则 PRD | 正常新建路径，不得要求用户补充文档 |
@@ -65,7 +64,7 @@ allowed-tools:
 ## 执行流程
 
 1. **域判定与基线检查**：按输入表读取上游产物与同名/相关 PRD（无独立需求文档亦不得跳过）；推断 `<domain>`，无法推断则 `AskUserQuestion` 一次；按路径表选定 `create / draft-from-published / update`。
-2. **信息抽取与依据核验**：汇总账本（抵达本阶段最迟解决点的 Deferred Question 须在写 PRD 前解决）、Decision Brief 与 Tech Research；按 Confirmation Evidence 核对产品选择依据（交付端等技术事实先查预研或代码，不默认提问）；新建 user story 须覆盖用户价值、主验收场景与优先级（`P0/P1/P2`）；收集体验基准（设计规范、既有同类页面、术语）与用户已给出的体验要求。
+2. **信息抽取与依据核验**：汇总账本（抵达本阶段最迟解决点的 Deferred Question 须在写 PRD 前解决）与 Tech Research；按 Confirmation Evidence 核对产品选择依据（交付端等技术事实先查预研或代码，不默认提问）；新建 user story 须覆盖用户价值、主验收场景与优先级（`P0/P1/P2`）；收集体验基准（设计规范、既有同类页面、术语）与用户已给出的体验要求。
 3. **澄清门禁**：执行 `decision-continuity-contract.md` 的 PRD Clarification Gate（建立 Snapshot，按 Decision Interview 分轮澄清并刷新覆盖），直至 `needs_user_answer=0` 且确认依据完备。功能有用户可见面而项目未声明无障碍目标等级或体验基准时，该缺口并入本轮澄清（推荐 WCAG 2.2 AA），确认后建议用户将等级沉淀到项目设计规范。
 4. **User Story 补齐与关联**：读取 `guides/product/prd.md`、`user-story.md` 及现有故事索引；已有覆盖直接引用，缺少量场景按 `user-story-template.md`（GWT）写入/追加 `.ai/user-stories/<domain>/<feature>.md`（有用户可见面时场景写法按 `guides/product/ux.md`；其暴露的未规定行为按 Decision Exposure Gate 回步骤 3 澄清，不自行补定）；提取既有 PRD 交叉引用与能力边界。补齐后仍不足：影响产品语义/范围/角色/状态/验收目标则回退步骤 3 停止写入；语义已确认仅缺独立文件则作为追踪覆盖补齐（禁标待用户确认）。
 5. **生成草稿与闭合扫描**：按选定路径写入 `.ai/prd/<domain>/[feature].md`（不适用章节保留并标“不适用”；「前端/交互约束」适用时按 `template.md` 体验小节填写且只写已确认行为），按 `decision-continuity-contract.md` 的 Artifact Trace 将有效决策融入正文并在账本维护 `PRD Trace`（迁移存量决策章节）。写入后执行：
@@ -80,4 +79,4 @@ allowed-tools:
 ## 质量门禁与失败处理
 
 - **门禁**：新增 PRD 草稿前应尽量具备可引用的 user story（软门禁，缺失时按失败分支补齐追踪，不阻塞）；`needs_user_answer=0` 且决策闭合扫描通过；Artifact Trace 合规且正文独立承载有效产品结论；体验复核已完成、复核记录已落盘且 `needs_user_answer=0`（不适用时记 `not_applicable`），复核改动后闭合扫描重跑通过；进入 `/t-design` 前与已有 Tech Research 无未解释冲突。
-- **失败**：参数缺失/非法或写入失败→终止报告；Decision Brief 阻塞→终止并提示 `/t-decision [feature]`；user story 信息不足→影响语义回退步骤 3，否则补齐追踪文件或记录验证动作；体验复核 `failed` 或循环未收敛→保留草稿，报告剩余体验缺口与原因，禁止宣称体验已闭环。
+- **失败**：参数缺失/非法或写入失败→终止报告；user story 信息不足→影响语义回退步骤 3，否则补齐追踪文件或记录验证动作；体验复核 `failed` 或循环未收敛→保留草稿，报告剩余体验缺口与原因，禁止宣称体验已闭环。

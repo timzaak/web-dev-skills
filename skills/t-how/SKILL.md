@@ -1,6 +1,6 @@
 ---
 name: t-how
-description: Interactive guide that teaches how to use the t-tools workflow suite. Explains the Decision -> PRD/Tech Research -> Design -> t-run -> Demo -> Release workflow, maps the user's goal or question to the right /t-tool t-* entry command, and shows preconditions and next steps. Use when the user types "/t-tool t-how" or asks how t-tools works, which command fits a goal, or how stages connect. Teaching only; never executes stages or writes target-project files.
+description: Interactive guide that teaches how to use the t-tools workflow suite. Explains the PRD/Tech Research -> Design -> t-run -> Demo -> Release workflow, maps the user's goal or question to the right /t-tool t-* entry command, and shows preconditions and next steps. Use when the user types "/t-tool t-how" or asks how t-tools works, which command fits a goal, or how stages connect. Teaching only; never executes stages or writes target-project files.
 argument-hint: "[主题或问题]"
 allowed-tools:
   - AskUserQuestion
@@ -19,7 +19,7 @@ allowed-tools:
 ## 主链路
 
 ```text
-t-decision -> t-prd / t-tech-research（无固定顺序，进设计前收敛）
+t-prd / t-tech-research（无固定顺序，进设计前收敛）
 -> t-design -> t-run（实现）
 -> 按需体验、调整并定稿 -> t-run（Demo，按需）-> t-web-demo-* -> t-prd-publish -> t-push -> t-pr -> t-release
 ```
@@ -32,7 +32,8 @@ t-decision -> t-prd / t-tech-research（无固定顺序，进设计前收敛）
 
 | 用户目标 | 入口命令 | 说明 / 下一步 |
 |---|---|---|
-| 从零做新功能 | `/t-tool t-decision <feature>` | 立项门禁；按主未知项进 PRD 或技术预研 |
+| 需求模糊、缺专业术语 | `/t-tool t-reframe [描述]` | 映射到领域术语与相邻领域概念，重写清晰问题 |
+| 任务执行前想做得更深 | `/t-tool t-sharpen [任务]` | 挖掘最原始材料、专家方法与独立验证，重写 prompt |
 | 技术可行性/依赖/成本不明 | `/t-tool t-tech-research <feature>` | 改变产品语义时回 `t-prd` 更新 |
 | 写/更新 PRD 草稿 | `/t-tool t-prd <feature>` | 仅写 `.ai/prd` 候选草稿；含体验需求补齐与独立体验复核 |
 | 已验收需求转正 | `/t-tool t-prd-publish <feature>` | 长期事实合并回 `docs/` |

@@ -1,10 +1,10 @@
 # Decision Continuity Contract
 
-定义 feature 跨越 Decision、PRD、Tech Research、Design、Task 的决策持久化、不确定项暴露与下游追溯契约。
+定义 feature 跨越 PRD、Tech Research、Design、Task 的决策持久化、不确定项暴露与下游追溯契约。
 
 ## Runtime Artifact
 
-- **决策账本**：`.ai/decision-log/<feature>.md`（单轮流程产物）；Decision Brief 仍负责立项、Scope Direction 与初始 D0/D1。
+- **决策账本**：`.ai/decision-log/<feature>.md`（单轮流程产物），记录已确认决策、已解决/延期问题与跨阶段追溯摘要。
 - **内容边界**：以人类决策为主，仅保存用户已确认决策、符合入账条件的跨阶段 AI 决策及已解决/延期问题；PRD/Tech Research/Design/Task 保留各自领域事实，账本仅存防复问与覆写追踪摘要，不复制上游全文。
 - **冷启动初始化**：旧 feature 缺失账本时，从已有产物中的用户已确认决策初始化（历史 AI 决策须满足 Entry Gate）；事实、Open Questions、假设与风险禁止当作决策迁入。
 - **生命周期终止**：止于 `t-prd-publish`——发布时将有效 D0/D1 内化为正式 PRD 产品语义（正式文档不带 `DEC`/`Q` ID），D2 留在所属技术产物，随后移除账本；同 feature 后续轮次从已发布产物重建账本。
@@ -75,7 +75,7 @@
 
 无 `AskUserQuestion` 工具时通过可用提问工具或对话等待回复；空响应、超时、未回复均不视为确认。发起提问前强制执行：
 
-1. 读取 `.ai/decision-log/<feature>.md`、关联 Decision Brief 与当前上游产物。
+1. 读取 `.ai/decision-log/<feature>.md` 与当前上游产物。
 2. 按 `Topic` 检索 `Active Decisions`、`Resolved Questions`、`Deferred Questions`。
 3. 已解决项直接复用，禁止重复提问。
 4. 仅当出现新冲突证据或触发原决定 `Reopen When` 时才重问，问题须附旧 `DEC`、冲突证据与被阻塞动作。
