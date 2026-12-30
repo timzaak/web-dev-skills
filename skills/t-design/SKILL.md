@@ -25,7 +25,7 @@ allowed-tools:
 - 入口前置读 `${T_TOOLS_ROOT}/protocols/runtime-boundaries.md` 与 `${T_TOOLS_ROOT}/protocols/requirement-source-contract.md`；从索引及按 feature 搜索定位 `.ai/prd/`、`docs/prd/`、draft/published 用户故事与技术预研（禁因索引未收录遗漏草稿），草稿与基线并存须核对差异及授权关系。
 - 存在 `.ai/decision-log/<feature>.md` 时必读；提问与闭合遵循 `${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md`，复用已确认决定，禁采 `Superseded` 决策。
 - 仅不改变业务逻辑、产品规则、用户流程或验收目标的纯技术方案，可仅以 `.ai/tech-research/<feature>.md` 为需求来源，并明示无业务变动边界。
-- 涉及范围、公共契约、权限、兼容、测试策略或引入项目新约束的工程偏好时，按决策契约区分事实、工程取舍与用户裁决。`t-prd-check` 为可选前置。
+- 涉及范围、公共契约、权限、兼容、测试策略或引入项目新约束的工程偏好时，按决策契约区分事实、工程取舍与用户裁决。
 
 ## 执行流程
 
@@ -38,4 +38,4 @@ allowed-tools:
 
 ## 输出与恢复
 
-报告文档/状态路径、适用模块、复用/新增 `DEC`/`Q`、验证结果与剩余风险。复杂设计建议先跑可选 `/t-design-check <feature>`，否则进 `/t-run <feature> --phase <phase>`（`<phase>` 见 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md`）。遇状态损坏、来源不足、路径缺失或写入失败时停止并报因，保留中间产物供同命令恢复；结构校验不替代实现后 accept。
+报告文档/状态路径、适用模块、复用/新增 `DEC`/`Q`、验证结果与剩余风险。下一步进入 `/t-run <feature> --phase <phase>`（`<phase>` 见 `${T_TOOLS_ROOT}/protocols/task-phase-execution.md`）。遇状态损坏、来源不足、路径缺失或写入失败时停止并报因，保留中间产物供同命令恢复；结构校验不替代实现后 accept。

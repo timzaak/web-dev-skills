@@ -27,7 +27,7 @@ allowed-tools:
 ```
 
 - `$ARGUMENTS` 必须为已存在的 Markdown 文件路径；拒绝空参数、非文件路径及含 `..` 的路径。
-- 边界消歧：创建/更新 PRD 用 `/t-prd`，PRD 质量检查用 `/t-prd-check`；改变文档语义时先改源文档再重生成 Preview。
+- 边界消歧：创建/更新 PRD 用 `/t-prd`；改变文档语义时先改源文档再重生成 Preview。
 
 ## 执行流程
 

@@ -73,8 +73,8 @@ allowed-tools:
    ```
    命中项按 Decision Exposure Gate 处置；扫描通过后对照 Snapshot 复核 PRD 与 user story，遗漏或无依据结论回退步骤 3；技术细节交 `/t-design`。
 6. **体验复核**：按 `prd-ux-review-contract.md` 判定适用面并派发只读 `prd-ux-reviewer`（无子 agent 能力或派发失败时按契约降级内联），按「调用方消费与循环」处置结果并在收敛后落盘复核记录。
-7. **人机迭代**：表达调整→更新 PRD 草稿；产品语义调整→同步更新 PRD 草稿与必要 draft user story；与既有 Brief/正式 PRD/故事冲突→以用户最新确认意图为准，先在账本新建 `DEC`（设 `Supersedes`，禁复用旧 ID）再更新草稿与 `PRD Trace`。改动「前端/交互约束」或故事验收场景后重跑体验复核。
-8. **收尾输出**：明列 user story 路径与变更方式（若含 draft story，注明属 `.ai/user-stories` 候选来源，需在 `/t-prd-publish` 合并至 `docs/user-stories`）、PRD 草稿路径/域/路径类型、Decision Log 路径与新增/复用/替代的 `DEC`/`Q` ID、澄清覆盖结论与确认依据、体验复核结论（`review_mode` 与结果；跳过或未执行时明示原因）、验证风险/追踪覆盖与 Deferred Questions（`无` 或已登记 `Q` ID）、推断项来源（`现有文档 / 当前对话 / agent 自主决定 / 验证动作`），以及下一步建议（仍有改变范围/规则/流程/验收的技术未知→先 `/t-tech-research [feature]` 再重跑 `/t-prd`；否则高风险/复杂→`/t-prd-check [feature]`，简单→`/t-design [feature]`）。
+7. **人机迭代**：表达调整→更新 PRD 草稿；产品语义调整→同步更新 PRD 草稿与必要 draft user story；与既有正式 PRD/故事冲突→以用户最新确认意图为准，先在账本新建 `DEC`（设 `Supersedes`，禁复用旧 ID）再更新草稿与 `PRD Trace`。改动「前端/交互约束」或故事验收场景后重跑体验复核。
+8. **收尾输出**：明列 user story 路径与变更方式（若含 draft story，注明属 `.ai/user-stories` 候选来源，需在 `/t-prd-publish` 合并至 `docs/user-stories`）、PRD 草稿路径/域/路径类型、Decision Log 路径与新增/复用/替代的 `DEC`/`Q` ID、澄清覆盖结论与确认依据、体验复核结论（`review_mode` 与结果；跳过或未执行时明示原因）、验证风险/追踪覆盖与 Deferred Questions（`无` 或已登记 `Q` ID）、推断项来源（`现有文档 / 当前对话 / agent 自主决定 / 验证动作`），以及下一步建议（仍有改变范围/规则/流程/验收的技术未知→先 `/t-tech-research [feature]` 再重跑 `/t-prd`；否则进入 `/t-design [feature]`）。
 
 ## 质量门禁与失败处理
 

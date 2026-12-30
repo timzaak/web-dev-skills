@@ -42,7 +42,7 @@
 - **视图与技术契约**：遵循 `${T_TOOLS_ROOT}/protocols/prd-preview-contract.md` 与 `${T_TOOLS_ROOT}/protocols/html-show-contract.md`——前端入口聚焦 PRD 目标体验与关键状态，禁复刻代码库已有 UI（已有 UI 仅作入口/约束说明）；纯后端/无 UI 功能用流程图、状态图、调用场景或能力/验收矩阵表达，禁造伪 UI；允许外部样式/脚本/第三方图库，但须在可见区声明依赖来源、用途与打开/运行方式，辅助资源仅落 `.ai/preview/` 禁入目标源码；需用户裁决的产品问题须在生成 Preview 前收敛，可视化假设不得改写产品语义。
 - **同步与发布流转**：
   1. `/t-prd` 生成/更新草稿 Preview 后立即打开供人类审阅，后续沟通围绕 Preview 展开；审阅中调整意图、流程、状态或验收目标时，必须同步更新 Markdown PRD 草稿、draft user story 与 HTML Preview。
-  2. 草稿通过 `/t-prd-check` 后进入 `/t-design`；草稿后续若再修改，须重跑 `/t-prd-check`。
+  2. 草稿收敛后进入 `/t-design`。
   3. 实现、测试与 Demo 验收完成后，由 `/t-prd-publish` 综合草稿、既有正式 PRD/用户故事与实现后证据，语义覆写 `docs/prd` 与 `docs/user-stories`（修补缺失/过期/冲突）并通过 `check-prd-boundary.py` 门禁，随后删除对应 `.ai/prd` 与 `.ai/user-stories` 草稿。
 
 ## 最低结构要求

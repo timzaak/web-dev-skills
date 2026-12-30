@@ -24,7 +24,7 @@ t-prd / t-tech-research（无固定顺序，进设计前收敛）
 -> 按需体验、调整并定稿 -> t-run（Demo，按需）-> t-web-demo-* -> t-prd-publish -> t-push -> t-pr -> t-release
 ```
 
-`t-prd-check`、`t-design-check`、`t-task-check` 为可选质量检查，`t-task-check` 检查已有阶段计划；阶段启用与顺序以 `task-phase-execution.md` 为准。
+阶段启用与顺序以 `task-phase-execution.md` 为准。
 
 ## 场景路由
 

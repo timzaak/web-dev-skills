@@ -1,6 +1,6 @@
 ---
 name: t-run
-description: Plan and execute one specified delivery phase after technical design, with persisted recovery and independent read-only acceptance. Use to implement or resume a phase. For an optional review of an existing plan, use t-task-check.
+description: Plan and execute one specified delivery phase after technical design, with persisted recovery and independent read-only acceptance. Use to implement or resume a phase.
 argument-hint: "[任务名称] --phase <phase>"
 allowed-tools:
   - Agent
@@ -49,7 +49,7 @@ allowed-tools:
 | --- | --- |
 | `[feature]` | 必填单目录名（允许中英文、数字、空格、下划线、连字符；拒绝路径分隔符、`.`、`..`） |
 | `--phase <phase>` | 必填；缺失终止提示 `--phase <phase>`；非法或不适用按 `task-phase-execution.md` 的 `Phases` 提示可选阶段 |
-| 设计来源门禁 | `.ai/design/[feature].md` 存在；首次运行 `python "${T_TOOLS_ROOT}/scripts/check-design.py" ".ai/design/[feature].md" --require-complete --json`，恢复按 `Design Source Gate` 核对状态与文档集；失败即停（`t-prd-check`/`t-design-check`/`t-task-check` 非强制前置） |
+| 设计来源门禁 | `.ai/design/[feature].md` 存在；首次运行 `python "${T_TOOLS_ROOT}/scripts/check-design.py" ".ai/design/[feature].md" --require-complete --json`，恢复按 `Design Source Gate` 核对状态与文档集；失败即停 |
 | 状态隔离 | 严禁读取或修改 `.ai/task/[feature]/` 作为 `t-run` 状态 |
 | Demo 阶段 | 规划、恢复或复用前执行 `Phases` 的「AI UX 体验门禁（Demo 前置）」 |
 | 已完成阶段重入 | 请求 phase 为 `completed | skipped` 时按 `verification-evidence-contract.md` 核对证据；有效则直接报告结果与待验证项，输入变化按状态协议仅重开受影响 task 与验收，不切其他 phase |

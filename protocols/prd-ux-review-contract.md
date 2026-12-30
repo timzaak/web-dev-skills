@@ -1,6 +1,6 @@
 # PRD UX Review Contract
 
-定义 `/t-prd` 交付前只读体验复核的适用面、派发上下文、分类定级、输出结构与循环规则。维度与可测指标 SSOT 见 [体验需求基线](${T_TOOLS_ROOT}/guides/product/ux.md)，角色见 `${T_TOOLS_ROOT}/agents/prd-ux-reviewer.md`，派发见 `${T_TOOLS_ROOT}/protocols/subagent-dispatch.md`，裁决见 `${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md`。本复核只判断体验是否可验收，不做视觉/交互设计，不替代 `/t-prd-check`。
+定义 `/t-prd` 交付前只读体验复核的适用面、派发上下文、分类定级、输出结构与循环规则。维度与可测指标 SSOT 见 [体验需求基线](${T_TOOLS_ROOT}/guides/product/ux.md)，角色见 `${T_TOOLS_ROOT}/agents/prd-ux-reviewer.md`，派发见 `${T_TOOLS_ROOT}/protocols/subagent-dispatch.md`，裁决见 `${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md`。本复核只判断体验是否可验收，不做视觉/交互设计。
 
 ## 触发与适用面
 
@@ -72,6 +72,6 @@
 - **首轮（`review`）**：核验 `changes` 的 `evidence` 与上游已确认来源一致后落笔（不成立项跳过并说明，剔除残留 `DEC`/`Q` ID 或未决表达），重跑 `check-decision-closure.py`。
 - **裁决（`partial`）**：按 Decision Interview 一轮提问，答复入账（`Topic` 以 `ux.` 开头）并刷新 `PRD Trace`；落笔后以 `verify` 模式重派一次。
 - **停止**：`verify` 仍返回 `needs_user_answer` 则停止并报告剩余项；`verify` 的 `changes` 落笔后仅重跑闭合扫描，不再派发；禁自行折中写入。
-- **复核记录**：收敛（`verify` 通过或 `not_applicable`）后落盘 `.ai/quality/prd-ux-review-<feature>-<YYYYMMDD-HHMMSS>.md`（含 `review_mode`、最终 `status`、逐条 findings 含 `metric_refs` 与处置、`needs_user_answer` 收敛结论），供 `/t-prd-check` UX Review Gate 与验收 UX 门禁核验；缺失按「未跑」处理。
+- **复核记录**：收敛（`verify` 通过或 `not_applicable`）后落盘 `.ai/quality/prd-ux-review-<feature>-<YYYYMMDD-HHMMSS>.md`（含 `review_mode`、最终 `status`、逐条 findings 含 `metric_refs` 与处置、`needs_user_answer` 收敛结论），供验收 UX 门禁核验；缺失按「未跑」处理。
 - **`review_mode` 与降级**：`subagent` | `inline` | `skipped`（`not_applicable`）| `unexecuted`。无子 agent 能力或派发失败时降级 `inline`（须额外核对写作时自补的体验行为是否均有确认依据，无依据归 `needs_user_answer`）；无法完成则保留草稿并标 `unexecuted`。
 - **门禁**：复核完成且 `needs_user_answer=0` 方可收尾；`notes` 仅转述，不写入产物。

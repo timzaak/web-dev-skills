@@ -52,4 +52,4 @@
 ## 调用方
 
 - `t-dream`：对范围内已发布文档执行 `verify` 并注入共享上下文包；`drifted`/`missing-file` 以 `验证方式: 脚本` 进入候选问题（消费规则见 `${T_TOOLS_ROOT}/protocols/dream-report-contract.md`）。
-- **PRD 分层例外**：豁免 `guides/product/prd.md` 禁止项“具体代码文件路径列表”，对应 `protocols/prd-check-rubric.md` 相应条款。
+- **PRD 分层例外**：豁免 `guides/product/prd.md` 禁止项“具体代码文件路径列表”。

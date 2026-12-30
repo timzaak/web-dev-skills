@@ -34,9 +34,7 @@ Use t-tech-research first when feasibility, dependencies or costs are the main u
 
 From the initial decision through design, the AI checks facts first and groups independent questions into rounds. Reply by number. Follow-ups cover only choices that still apply and remain unresolved.
 
-`t-prd` completes requirements to a testable level of experience detail (backed by the measurable metrics in [guides/product/ux.md](guides/product/ux.md)). Before delivery an independent read-only subagent reviews the draft for experience gaps: missing expressions are completed from proposed edits, while scope or flow trade-offs are left to you.
-
-`t-prd-check`, `t-design-check` and `t-task-check` remain optional, risk-based checks (`t-prd-check` is coupled with the UX review gate) and do not replace post-implementation acceptance. Post-implementation acceptance includes an independent UX gate for user-visible changes—passing e2e assertions alone is not UX acceptance.
+`t-prd` completes requirements to a testable level of experience detail (backed by the measurable metrics in [guides/product/ux.md](guides/product/ux.md)). Before delivery an independent read-only subagent reviews the draft for experience gaps: missing expressions are completed from proposed edits, while scope or flow trade-offs are left to you. Post-implementation acceptance includes an independent UX gate for user-visible changes—passing e2e assertions alone is not UX acceptance.
 
 ## Phases and project constraints
 
@@ -74,8 +72,8 @@ Close changes with `t-review --fix -> t-simplify -> t-push -> t-pr`. Repairs inv
 | Reframing and sharpening | [t-reframe](skills/t-reframe/SKILL.md), [t-sharpen](skills/t-sharpen/SKILL.md) (adapted from `pstack`) |
 | Technical research | [t-tech-research](skills/t-tech-research/SKILL.md) |
 | Requirements and publishing | [t-prd](skills/t-prd/SKILL.md), [t-prd-publish](skills/t-prd-publish/SKILL.md) |
-| Design and optional checks | [t-design](skills/t-design/SKILL.md), [t-design-check](skills/t-design-check/SKILL.md), [t-prd-check](skills/t-prd-check/SKILL.md) |
-| Planning and execution | [t-run](skills/t-run/SKILL.md), [t-task-check](skills/t-task-check/SKILL.md) |
+| Design | [t-design](skills/t-design/SKILL.md) |
+| Planning and execution | [t-run](skills/t-run/SKILL.md) |
 | Review, cleanup, push and PR | [t-review](skills/t-review/SKILL.md), [t-simplify](skills/t-simplify/SKILL.md), [t-push](skills/t-push/SKILL.md), [t-pr](skills/t-pr/SKILL.md) |
 | Dependency CVE scan | [t-security-deps](skills/t-security-deps/SKILL.md), read-only scan with a remediation plan |
 | Context and consistency | [t-dream](skills/t-dream/SKILL.md) |

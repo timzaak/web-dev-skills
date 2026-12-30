@@ -69,7 +69,6 @@ No argument → run `ls <CLONE_PATH>/skills/` to list available sub-skills, then
 
 ```text
 /t-tool t-prd user-management
-/t-tool t-prd-check user-management
 /t-tool t-design user-management
 /t-tool t-run user-management --phase implementation
 ```

@@ -93,7 +93,7 @@
 
 ## PRD Clarification Gate
 
-`/t-prd` 写 PRD / draft user story 前、`/t-prd-check` 评分前强制执行：
+`/t-prd` 写 PRD / draft user story 前强制执行：
 
 - **六域核查**：按本轮变更检查问题与角色价值、范围与优先级、主流程、业务规则与权限、关键异常、成功与验收目标。
 - **临时快照**：构建内存态 `PRD Grill Snapshot`（不持久化，检查阶段从源文档重建），记录问题陈述、成功信号、事实及逐 `Topic` 的依赖与适用条件、产品选择、结论、确认依据或缺口（不适用须注理由）。

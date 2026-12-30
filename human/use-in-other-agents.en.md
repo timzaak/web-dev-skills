@@ -67,7 +67,6 @@ Every tool triggers commands uniformly as `/t-tool <skill> [args...]`; arguments
 
 ```text
 /t-tool t-prd user-management
-/t-tool t-prd-check user-management
 /t-tool t-design user-management
 /t-tool t-run user-management --phase implementation
 ```

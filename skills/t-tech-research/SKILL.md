@@ -61,7 +61,7 @@ allowed-tools:
   - 缺必要事实（需更多信息） -> 仅报告阻塞证据与补查条件，补齐后重跑 `/t-tech-research <file-name>`，不走以下路由
   - 尚无 PRD 的业务功能 -> `/t-prd <file-name>`
   - 已有 PRD 且预研改变范围、业务规则、用户流程或验收目标 -> 重跑 `/t-prd` 更新草稿
-  - 二者已收敛 -> 按风险进入 `/t-prd-check` 或 `/t-design`
+  - 二者已收敛 -> `/t-design <file-name>`
   - 不涉及业务逻辑变动的纯技术方案 -> `/t-design <file-name>`
 
 ## 失败处理

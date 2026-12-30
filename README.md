@@ -28,9 +28,7 @@ PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> 发布
 
 从立项到设计，AI 先查事实，再把互不依赖的决策合并到同一轮提问。你可以按编号回答，后续只追问仍适用的缺口。
 
-`t-prd` 会把体验需求补到可验收粒度（基于 [体验需求基线](guides/product/ux.md) 可测指标），交付前由独立只读 sub-agent 复核体验缺口：表达缺失按建议补全，涉及范围或流程取舍的体验选择交你裁决。
-
-`t-prd-check`、`t-design-check`、`t-task-check` 是按风险使用的可选检查（`t-prd-check` 与体验复核结果联动），不能替代实现后的 accept。实现后的验收对用户可见面含独立 UX 门禁，仅 e2e 断言通过不算 UX 通过。
+`t-prd` 会把体验需求补到可验收粒度（基于 [体验需求基线](guides/product/ux.md) 可测指标），交付前由独立只读 sub-agent 复核体验缺口：表达缺失按建议补全，涉及范围或流程取舍的体验选择交你裁决。实现后的验收对用户可见面含独立 UX 门禁，仅 e2e 断言通过不算 UX 通过。
 
 ## 阶段与项目约束
 
@@ -68,8 +66,8 @@ PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> 发布
 | 问题重构与任务锐化 | [t-reframe](skills/t-reframe/SKILL.md)、[t-sharpen](skills/t-sharpen/SKILL.md)（引入自 `pstack`） |
 | 技术调研 | [t-tech-research](skills/t-tech-research/SKILL.md) |
 | 需求与发布基线 | [t-prd](skills/t-prd/SKILL.md)、[t-prd-publish](skills/t-prd-publish/SKILL.md) |
-| 设计与可选检查 | [t-design](skills/t-design/SKILL.md)、[t-design-check](skills/t-design-check/SKILL.md)、[t-prd-check](skills/t-prd-check/SKILL.md) |
-| 计划与执行 | [t-run](skills/t-run/SKILL.md)、[t-task-check](skills/t-task-check/SKILL.md) |
+| 设计 | [t-design](skills/t-design/SKILL.md) |
+| 计划与执行 | [t-run](skills/t-run/SKILL.md) |
 | 正确性、清理、提交与 PR | [t-review](skills/t-review/SKILL.md)、[t-simplify](skills/t-simplify/SKILL.md)、[t-push](skills/t-push/SKILL.md)、[t-pr](skills/t-pr/SKILL.md) |
 | 依赖 CVE 扫描 | [t-security-deps](skills/t-security-deps/SKILL.md)，只读扫描并给出修复方案 |
 | 上下文与实现一致性 | [t-dream](skills/t-dream/SKILL.md) |

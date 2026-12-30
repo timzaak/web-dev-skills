@@ -38,7 +38,7 @@
 | 状态 | 裁决与动作 |
 | --- | --- |
 | 草稿与正式一致，或草稿显式声明增量/替换 | 基于草稿继续，产物中同时引用两者并给差异摘要（不得要求先发布至 `docs/`，保留 `.ai/...` 路径） |
-| 核心业务边界、角色、权限、业务状态或验收目标冲突且无法确认覆盖关系 | 停止并提示先修正草稿；必要时运行 `/t-prd-check [feature]` 定位冲突 |
+| 核心业务边界、角色、权限、业务状态或验收目标冲突且无法确认覆盖关系 | 停止并提示先修正草稿 |
 | 无草稿但存在正式来源 | 基于正式来源继续，产物中标记“未发现草稿” |
 
 ## Write Rules
@@ -46,7 +46,6 @@
 | 入口 | 写入边界 |
 | --- | --- |
 | `/t-prd` | 仅写 `.ai/prd/**/*.md`、`.ai/user-stories/**/*.md` |
-| `/t-prd-check` | 仅写质量报告，禁写 `docs/prd` 或 `docs/user-stories` |
 | `/t-design`、`/t-run`、Demo 阶段 | 只读 draft sources，禁止将 draft user story 发布至 `docs/user-stories` |
 | `/t-prd-publish` | 将仍成立的 PRD 草稿与 draft user stories 合并入 `docs/` 的标准发布入口 |
 | `t-dream` | 只读审计 published sources，不读 draft sources 及 `.ai/` 下其他内容（见 `${T_TOOLS_ROOT}/protocols/dream-report-contract.md` 的 `Input Boundary`）；治理建议与已发布文档的建议 `t-anchor` 锚点行（见 `${T_TOOLS_ROOT}/protocols/doc-anchor-contract.md`）仅写入质量报告，零写入副作用 |
