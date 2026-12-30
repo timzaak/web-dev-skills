@@ -24,7 +24,7 @@ allowed-tools:
    # 仅项目未提供 scripts/push.py 时回退套件脚本：
    uv run ${T_TOOLS_ROOT}/scripts/push.py --ci-session "<session-id>" --message "<commit-message>"
    ```
-   脚本前台运行即可：并发执行受影响区域 CI，按仓库+session 在系统临时目录缓存已通过区域的 diff 指纹（不写 `.git/` 或工作区），日志落盘 `t-tools-push-ci/<repo>-<session>.logs/`；控制台每步单行状态并在失败时直接打印尾部日志与路径（`--verbose` 输出全量）。全通过后执行 `git add -A`、`git commit` 与推送（无 diff 时仍核对并补推现有 commit；有未提交变更必传 `--message`）。完成后结束，PR 创建、CI 监听、评审意见处理与合并交由 `/t-tool t-pr`。
+   脚本前台运行即可：并发执行受影响区域 CI，按仓库+session 在系统临时目录缓存已通过区域的 diff 指纹（不写 `.git/` 或工作区），日志落盘 `t-tools-push-ci/<repo>-<session>.logs/`；控制台每步单行状态并在失败时直接打印尾部日志与路径（`--verbose` 输出全量）。全通过后执行 `git add -A`、`git commit` 与推送（无 diff 时仍核对并补推现有 commit；有未提交变更必传 `--message`）。完成后结束。
 
 ## Commit Message 规范
 
