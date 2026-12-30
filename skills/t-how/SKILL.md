@@ -21,7 +21,7 @@ allowed-tools:
 ```text
 t-decision -> t-prd / t-tech-research（无固定顺序，进设计前收敛）
 -> t-design -> t-run（实现）
--> 按需体验、调整并定稿 -> t-run（Demo，按需）-> t-web-demo-* -> t-prd-publish -> t-push -> t-release
+-> 按需体验、调整并定稿 -> t-run（Demo，按需）-> t-web-demo-* -> t-prd-publish -> t-push -> t-pr -> t-release
 ```
 
 `t-prd-check`、`t-design-check`、`t-task-check` 为可选质量检查，`t-task-check` 检查已有阶段计划；阶段启用与顺序以 `task-phase-execution.md` 为准。
@@ -39,7 +39,8 @@ t-decision -> t-prd / t-tech-research（无固定顺序，进设计前收敛）
 | 技术设计 | `/t-tool t-design <feature>` | 主文档 + 真实模块设计，契约源唯一 |
 | 实现 + 测试 | `/t-tool t-run <feature> --phase <phase>` | 合并规划与执行；`--phase` 必填，单次一阶段 |
 | Web Demo / E2E | `/t-tool t-web-demo-run <file>` 或 `/t-tool t-web-demo-run-all` | 后续 `/t-tool t-web-demo-accept <role>` |
-| 提交推送 | `/t-tool t-review`、`/t-tool t-simplify` → `/t-tool t-push` | review 只报告，缺陷先修；push 跑项目实际 CI |
+| 提交推送 | `/t-tool t-review`、`/t-tool t-simplify` → `/t-tool t-push` | review 只报告，缺陷先修；清理多余注释并跑项目实际 CI 后推送 |
+| 创建与合并 PR | `/t-tool t-pr [--base <branch>]` | 创建/复用 PR、监听 CI、评估 Codex/CodeRabbit 等意见、合并并切回 `main` 删旧分支 |
 | 扫描依赖 CVE | `/t-tool t-security-deps [<target>]` | 容器化 Trivy 扫描并出修复方案；只报告不升级，升级后复跑 |
 | 发版 | `/t-tool t-release [版本号]` | semver 不带 `v`，git tag 带 `v`；发布后起草英文 release notes，先确认再更新 |
 | 当前项目建/改 skill | `/t-tool t-skill [名称或能力描述]` | 默认落位 `.agents/skills/`（可另指定）；已规划 skill 交付物走 `t-run` |

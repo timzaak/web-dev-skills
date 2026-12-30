@@ -60,7 +60,7 @@ Decision -> PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> �
 
 ## 质量链与辅助入口
 
-提交前按 `t-review --fix -> t-simplify -> t-push` 收口；修复使证据失效时补跑回归和独立验收。review 默认只报告，存在未修复正确性问题不得 push；push 运行项目 CI 并支持远端失败恢复，见 [t-push](skills/t-push/SKILL.md)。发布由 `scripts/release.py` 和 t-release 约束，正式版和候选版（如 0.8.4-rc、0.8.4-rc.1）写入版本文件时不带 v，git tag 带 v；tag 推送后 t-release 监控发布完成，并按 [release notes 契约](protocols/release-notes-contract.md)起草英文 notes，经用户确认后更新 GitHub Release。
+提交前按 `t-review --fix -> t-simplify -> t-push -> t-pr` 收口；修复使证据失效时补跑回归和独立验收。review 默认只报告，存在未修复正确性问题不得 push；`t-push` 负责注释清理、运行项目本地 CI 并推送（支持远端失败恢复），见 [t-push](skills/t-push/SKILL.md)；`t-pr` 负责创建/复用 PR、监听 CI、评估 Codex/CodeRabbit 等评审意见、合并 PR 并清理本地多余分支，见 [t-pr](skills/t-pr/SKILL.md)。发布由 `scripts/release.py` 和 t-release 约束，正式版和候选版（如 0.8.4-rc、0.8.4-rc.1）写入版本文件时不带 v，git tag 带 v；tag 推送后 t-release 监控发布完成，并按 [release notes 契约](protocols/release-notes-contract.md)起草英文 notes，经用户确认后更新 GitHub Release。
 
 | 目标 | 入口 |
 | --- | --- |
@@ -69,7 +69,7 @@ Decision -> PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> �
 | 需求与发布基线 | [t-prd](skills/t-prd/SKILL.md)、[t-prd-publish](skills/t-prd-publish/SKILL.md) |
 | 设计与可选检查 | [t-design](skills/t-design/SKILL.md)、[t-design-check](skills/t-design-check/SKILL.md)、[t-prd-check](skills/t-prd-check/SKILL.md) |
 | 计划与执行 | [t-run](skills/t-run/SKILL.md)、[t-task-check](skills/t-task-check/SKILL.md) |
-| 正确性、清理与提交 | [t-review](skills/t-review/SKILL.md)、[t-simplify](skills/t-simplify/SKILL.md)、[t-push](skills/t-push/SKILL.md) |
+| 正确性、清理、提交与 PR | [t-review](skills/t-review/SKILL.md)、[t-simplify](skills/t-simplify/SKILL.md)、[t-push](skills/t-push/SKILL.md)、[t-pr](skills/t-pr/SKILL.md) |
 | 依赖 CVE 扫描 | [t-security-deps](skills/t-security-deps/SKILL.md)，只读扫描并给出修复方案 |
 | 上下文与实现一致性 | [t-dream](skills/t-dream/SKILL.md) |
 | skill 创作 | [t-skill](skills/t-skill/SKILL.md)，按当前目录自动识别（项目内默认写入 `.agents/skills/`，`t-tools` 源码仓内写入 `skills/`） |

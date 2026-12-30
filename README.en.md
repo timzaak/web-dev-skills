@@ -66,7 +66,7 @@ Initialization establishes Playwright and logging infrastructure; smoke success 
 
 ## Quality chain and supporting commands
 
-Close changes with `t-review --fix -> t-simplify -> t-push`. Repairs invalidating evidence require regression checks and independent acceptance. Review reports by default; unresolved correctness findings block push. Push uses project CI and preserves recovery after remote failures; see the [push workflow](skills/t-push/SKILL.md). scripts/release.py and t-release govern publishing: stable and candidate versions (e.g. 0.8.4-rc, 0.8.4-rc.1) omit v, Git tags include v. After the tag push, t-release monitors the release pipeline to completion and drafts English release notes under the [release notes contract](protocols/release-notes-contract.md), updating the GitHub Release after user confirmation.
+Close changes with `t-review --fix -> t-simplify -> t-push -> t-pr`. Repairs invalidating evidence require regression checks and independent acceptance. Review reports by default; unresolved correctness findings block push. `t-push` cleans redundant comments, runs local project CI, and pushes with remote failure recovery; see [t-push](skills/t-push/SKILL.md). `t-pr` creates or reuses the PR, watches PR CI, evaluates review comments (such as Codex and CodeRabbit), merges the PR, and cleans up the local branch; see [t-pr](skills/t-pr/SKILL.md). scripts/release.py and t-release govern publishing: stable and candidate versions (e.g. 0.8.4-rc, 0.8.4-rc.1) omit v, Git tags include v. After the tag push, t-release monitors the release pipeline to completion and drafts English release notes under the [release notes contract](protocols/release-notes-contract.md), updating the GitHub Release after user confirmation.
 
 | Goal | Entry |
 | --- | --- |
@@ -75,7 +75,7 @@ Close changes with `t-review --fix -> t-simplify -> t-push`. Repairs invalidatin
 | Requirements and publishing | [t-prd](skills/t-prd/SKILL.md), [t-prd-publish](skills/t-prd-publish/SKILL.md) |
 | Design and optional checks | [t-design](skills/t-design/SKILL.md), [t-design-check](skills/t-design-check/SKILL.md), [t-prd-check](skills/t-prd-check/SKILL.md) |
 | Planning and execution | [t-run](skills/t-run/SKILL.md), [t-task-check](skills/t-task-check/SKILL.md) |
-| Review, cleanup and push | [t-review](skills/t-review/SKILL.md), [t-simplify](skills/t-simplify/SKILL.md), [t-push](skills/t-push/SKILL.md) |
+| Review, cleanup, push and PR | [t-review](skills/t-review/SKILL.md), [t-simplify](skills/t-simplify/SKILL.md), [t-push](skills/t-push/SKILL.md), [t-pr](skills/t-pr/SKILL.md) |
 | Dependency CVE scan | [t-security-deps](skills/t-security-deps/SKILL.md), read-only scan with a remediation plan |
 | Context and consistency | [t-dream](skills/t-dream/SKILL.md) |
 | Skill authoring | [t-skill](skills/t-skill/SKILL.md), auto-detected from cwd (defaults to `.agents/skills/` in projects, `skills/` in the `t-tools` source repo) |
