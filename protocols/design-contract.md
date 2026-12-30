@@ -46,9 +46,9 @@
 
 按 `${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md` 的 Decision Interview 处理缺口。产品语义缺失或改变时暂停受影响设计，交回 `/t-prd` 澄清并更新来源后恢复；普通实现取舍由设计方处理。
 
-## Demo 边界
+## UX 体验与 Demo 边界
 
-主文档与模块设计只记录需演示的故事、业务入口、预期结果和承接阶段。操作步骤、选择器、数据准备与 Demo 文件留到阶段规划，§8 仅汇总实现及其测试文件。
+主文档与模块设计只记录交互适用性、需 `ux-walkthrough` 与 Demo 承接的故事、入口、关键状态与预期结果；具体操作、选择器、数据与 Demo 文件留到阶段规划，`§8` 仅列实现及其测试文件。有交互时 `§6` 须承接 `ux-walkthrough`，不以用户手动定稿为前置。
 
 ## Design State（`.ai/design/<feature>/.state.json`）
 

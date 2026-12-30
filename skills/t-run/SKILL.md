@@ -15,7 +15,14 @@ allowed-tools:
   - mcp__context7__resolve-library-id
   - mcp__context7__query-docs
   - mcp__chrome-devtools__list_pages
+  - mcp__chrome-devtools__new_page
   - mcp__chrome-devtools__select_page
+  - mcp__chrome-devtools__navigate_page
+  - mcp__chrome-devtools__click
+  - mcp__chrome-devtools__fill
+  - mcp__chrome-devtools__press_key
+  - mcp__chrome-devtools__resize_page
+  - mcp__chrome-devtools__wait_for
   - mcp__chrome-devtools__take_snapshot
   - mcp__chrome-devtools__take_screenshot
   - mcp__chrome-devtools__list_console_messages
@@ -44,7 +51,7 @@ allowed-tools:
 | `--phase <phase>` | 必填；缺失终止提示 `--phase <phase>`；非法或不适用按 `task-phase-execution.md` 的 `Phases` 提示可选阶段 |
 | 设计来源门禁 | `.ai/design/[feature].md` 存在；首次运行 `python "${T_TOOLS_ROOT}/scripts/check-design.py" ".ai/design/[feature].md" --require-complete --json`，恢复按 `Design Source Gate` 核对状态与文档集；失败即停（`t-prd-check`/`t-design-check`/`t-task-check` 非强制前置） |
 | 状态隔离 | 严禁读取或修改 `.ai/task/[feature]/` 作为 `t-run` 状态 |
-| Demo 阶段 | 规划、恢复或复用前执行 `Phases` 的「Demo 定稿门禁」 |
+| Demo 阶段 | 规划、恢复或复用前执行 `Phases` 的「AI UX 体验门禁（Demo 前置）」 |
 | 已完成阶段重入 | 请求 phase 为 `completed | skipped` 时按 `verification-evidence-contract.md` 核对证据；有效则直接报告结果与待验证项，输入变化按状态协议仅重开受影响 task 与验收，不切其他 phase |
 
 ## 来源加载与规划
@@ -78,4 +85,4 @@ allowed-tools:
 
 同时满足方报告当前 phase 完成：本 phase 全 task `completed | skipped`；设计来源门禁通过且 `sources.design.documents` 与实际一致；计划验证已执行有证据；`accept` 放行（整 phase `skipped` 须有不适用证据）；`.state.json` 已最终聚合。
 
-按 `Phases` 提示适用的 UX 体验，输出当前 phase、task 状态、主要变更、验证证据与剩余未完成 phase 后停止（剩余 phase 由用户再次显式传 `--phase` 启动）。仅当全部 `active_phases` 完成且按 `verification-evidence-contract.md` 核对全部必要场景均有有效证据时，报告 feature 完成；否则列待验证项并按协议重开承接验收，不宣称交付完成。
+输出当前 phase、task 状态、主要变更、验证证据与剩余未完成 phase（若含用户交互且尚未完成 `ux-walkthrough`，提示下一步显式执行 `--phase ux-walkthrough`）后停止（剩余 phase 由用户再次显式传 `--phase` 启动）。仅当全部 `active_phases` 完成且按 `verification-evidence-contract.md` 核对全部必要场景均有有效证据时，报告 feature 完成；否则列待验证项并按协议重开承接验收，不宣称交付完成。

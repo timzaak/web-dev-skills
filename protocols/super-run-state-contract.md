@@ -27,7 +27,7 @@
 {
   "feature": "sample-feature",
   "current_phase": "implementation",
-  "active_phases": ["implementation", "web-demo"],
+  "active_phases": ["implementation", "ux-walkthrough", "web-demo"],
   "phases": {
     "implementation": {
       "status": "pending",
@@ -73,7 +73,7 @@
 | `feature` | 必填非空字符串，必须与请求目录一致 |
 | `current_phase` | 请求中的 active phase 或 `null`（聚合为 `completed`/`skipped` 后置 `null`） |
 | `active_phases` | 非空无重复的 supported phase 字符串列表 |
-| `phases.<phase>` | 仅含 `active_phases` 已规划成员；含非空 `plan`、合法 `status`、`tasks`（必含 `dev`/`accept`，非 Demo 可含 `test`）、`validation_revision`（初始缺省 `0`，非负整数，禁布尔） |
+| `phases.<phase>` | 仅含 `active_phases` 已规划成员；含非空 `plan`、合法 `status`、`tasks`（必含 `dev`/`accept`，仅实现阶段可含 `test`）、`validation_revision`（初始缺省 `0`，非负整数，禁布尔） |
 | `tasks.<task>` | 必填 `status`、非空字符串 `agent_spec`、字符串列表 `references`/`evidence`；失败/阻塞增 `last_error`；`failures_without_progress`（初始缺省 `0`，非负整数禁布尔）及失败签名/证据持久化于当前 task，仅实质进展后清零 |
 | `sources` | `sources.design` 必含 `main` 与非空 `documents` 列表；`requirements`/`decisions`/`research` 为列表 |
 
@@ -100,7 +100,7 @@ python "${T_TOOLS_ROOT}/scripts/check-design.py" ".ai/design/<feature>.md" --req
 
 ## Phase Plan Contract
 
-`<phase>.md` 仅包含：phase 目标/范围/完成条件与恢复进度（Demo 按阶段协议「Demo 定稿门禁」补充）；`Source Trace`（实际读取的设计、PRD、用户故事、Decision Brief/Log、技术预研与项目事实）；`Decision Trace`（影响本 phase 的 Active Decision 及落点）；task 表（`task | goal | agent spec | related documents | deliverable | validation`）；验证责任表及上游待验证场景（按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md`，无行为验证时记适用性依据）；必要恢复说明与上游 handoff。
+`<phase>.md` 仅包含：phase 目标/范围/完成条件与恢复进度（Demo 按阶段协议「AI UX 体验门禁（Demo 前置）」补充 `ux-walkthrough` 验收依据）；`Source Trace`（实际读取的设计、PRD、用户故事、Decision Brief/Log、技术预研与项目事实）；`Decision Trace`（影响本 phase 的 Active Decision 及落点）；task 表（`task | goal | agent spec | related documents | deliverable | validation`）；验证责任表及上游待验证场景（按 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md`，无行为验证时记适用性依据）；必要恢复说明与上游 handoff。
 
 - Web Demo 在验证责任表下用 `### Expected Test Manifest` 列出测试文件、反引号标记的用例标题、故事与定向命令。可用 `uv run ${T_TOOLS_ROOT}/scripts/check-test-runner-coverage.py <feature>` 静态核对，不能替代执行。
 - 每个 task 为单一目标级闭环；`related documents` 须写出具体路径（覆盖 `Design Inputs`、`Phase Resources` 命中项及 agent Read Order 实需文件），禁止写“按需阅读相关指南”。
@@ -113,9 +113,10 @@ python "${T_TOOLS_ROOT}/scripts/check-design.py" ".ai/design/<feature>.md" --req
 
 | 条件 | 必需资源 |
 | --- | --- |
+| `ux-walkthrough/dev` | `${T_TOOLS_ROOT}/guides/product/ux.md` |
 | `web-demo/dev` | `${T_TOOLS_ROOT}/agents/web-demo-diagnose.md` |
 
-浏览器现场工具仅用于观察；刷新项目环境须由主会话在授权范围内按项目入口执行。
+浏览器现场工具用于 `ux-walkthrough` 真实交互走查与证据采集；刷新项目环境须由主会话在授权范围内按项目入口执行。
 
 ## Role Loading And Accept Dispatch
 
@@ -130,6 +131,7 @@ python "${T_TOOLS_ROOT}/scripts/check-design.py" ".ai/design/<feature>.md" --req
 ## Test And Acceptance Loop
 
 - 实现阶段 `test` 按 `project-test` 规范完成测试资产与定向执行（命令取自目标项目真实入口）。发现生产缺陷时，在当前 `test` task 记录失败证据，主会话切 dev 规范修复后再切回测试边界重跑受影响测试；测试角色不接管生产修复，严禁弱化断言、权限预期或业务规则。修复影响已有验证或其他 phase 时按证据失效规则重开并报告恢复入口，不自动跑其他 phase。
+- `ux-walkthrough/dev` 承担 AI 浏览器走查与证据采集（无 `test` task，不改源码/E2E）；缺陷记 `failed` 交回实现阶段修复，语义缺口记 `blocked` + `needs_user_answer`。
 - `web-demo/dev` 统一承担 Playwright 资产维护与定向执行（无独立 `test` task）；失败时读 `web-demo-diagnose` 归因，再切对应 dev 规范修复并补跑底层定向测试。
 - `accept` 由只读 subagent 执行，允许写验收报告，禁止改生产代码或测试伪造通过；拒绝后重开 `dev` 或已规划 `test`、重置 `accept=pending`，循环至通过或 `blocked`。
 

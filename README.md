@@ -41,10 +41,11 @@ Decision -> PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> �
 
 ## Web Demo
 
-`t-design` 确定演示目标。涉及交互时，先体验实现、调整并确认定稿，再运行 `--phase web-demo` 规划和编写回归测试。
+`t-design` 确定 UX 走查与演示目标。涉及交互时，先跑 `--phase ux-walkthrough` 由 AI 开浏览器完成 UX 验收，再跑 `--phase web-demo` 编写回归测试。
 
 ```text
 /t-tool t-init --web-demo
+/t-tool t-run sample-feature --phase ux-walkthrough
 /t-tool t-run sample-feature --phase web-demo
 /t-tool t-web-demo-run demo/e2e/<role>/<scenario>.e2e.ts
 /t-tool t-web-demo-run-all

@@ -47,10 +47,11 @@ From the initial decision through design, the AI checks facts first and groups i
 
 ## Web Demo
 
-`t-design` defines the demo goals. For interactive features, try the implementation, refine it and confirm the UX before running `--phase web-demo` to plan and write regression tests.
+`t-design` sets UX walkthrough and demo goals. For interactive features, run `--phase ux-walkthrough` for AI browser UX verification before `--phase web-demo`.
 
 ```text
 /t-tool t-init --web-demo
+/t-tool t-run sample-feature --phase ux-walkthrough
 /t-tool t-run sample-feature --phase web-demo
 /t-tool t-web-demo-run demo/e2e/<role>/<scenario>.e2e.ts
 /t-tool t-web-demo-run-all

@@ -50,7 +50,7 @@
 | --- | --- |
 | `$schema_version` | 必填整数，仅支持 `1` |
 | `domains` | 必填非空字符串数组；`core` 恒选，其余按项目事实选定（如 `product`、`web-demo`、`figma`） |
-| `supported_phases` | 必填非空无重复 kebab-case（`^[a-z][a-z0-9-]*$`）数组，按默认执行顺序声明实际交付阶段（如 `["backend", "frontend", "web-demo"]`、`["implementation"]`、`["extension", "web-demo"]`、`["pi"]`）；无默认阶段集，缺失或非法时校验失败并阻断阶段执行 |
+| `supported_phases` | 必填非空无重复 kebab-case（`^[a-z][a-z0-9-]*$`）数组，按默认执行顺序声明实际交付阶段（如 `["backend", "frontend", "ux-walkthrough", "web-demo"]`、`["implementation"]`、`["extension", "ux-walkthrough", "web-demo"]`、`["pi"]`）；无默认阶段集，缺失或非法时校验失败并阻断阶段执行 |
 | `guides` / `protocols` | 对象；非空话题/阶段键 -> 条目数组，每条为 `{"path": "<prefix>:<rel>", "when": "<非空字符串>"}`；标准映射节中 `path` 仅允许 `source:` 前缀 |
 | `custom` | 可选对象，`t-init` 重跑原样保留：`custom.guides.overrides`（`{"source:<rel>": "local:<rel>"}` 替换源指南）、`custom.guides.append`（`{"<topic>": [entry, ...]}` 追加既有或专属话题，允 `local:`/`source:`）、`custom.protocols.append`（`{"<stage>": [entry, ...]}` 追加既有或专属阶段补充约束，允 `local:`/`source:`） |
 

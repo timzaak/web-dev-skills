@@ -4,25 +4,28 @@
 
 阶段名称、启用条件与角色映射的 SSOT；解析参数、生成计划、恢复状态前必读。
 
-- **`supported_phases`（无默认阶段集）**：必须读取目标项目 `.agents/t-tools.json` 的 `supported_phases`（契约见 `${T_TOOLS_ROOT}/protocols/project-routing-contract.md`），数组顺序即默认阶段顺序（如 `["implementation"]`、`["backend", "web-demo"]`、`["backend", "frontend", "web-demo"]`、`["extension", "web-demo"]`、`["backend", "flutter", "flutter-demo"]`、`["pi"]`）。文件或字段缺失时必须停止，提示运行 `t-init` 或显式声明。
-- **阶段分类**：`web-demo` 及 `*-demo` 为 Demo 阶段，其余均为实现阶段。
+- **`supported_phases`（无默认阶段集）**：必须读取目标项目 `.agents/t-tools.json` 的 `supported_phases`（契约见 `${T_TOOLS_ROOT}/protocols/project-routing-contract.md`），数组顺序即默认阶段顺序（如 `["implementation"]`、`["backend", "ux-walkthrough", "web-demo"]`、`["backend", "frontend", "ux-walkthrough", "web-demo"]`、`["extension", "ux-walkthrough", "web-demo"]`、`["backend", "flutter", "flutter-demo"]`、`["pi"]`）。文件或字段缺失时必须停止，提示运行 `t-init` 或显式声明。
+- **阶段分类**：`ux-walkthrough` 为 UX 体验阶段；`web-demo` 及 `*-demo` 为 Demo 阶段；其余均为实现阶段。
 - **`active_phases` 启用规则**（`supported_phases` 中本次设计实际要求的有序子集，不适用跳过）：
   - 分端实现项目（如含 `backend`/`frontend` 或自定义分端）涉及多交付面时，**必须**按交付面拆分为独立阶段（独立开发、测试、只读验收闭环），严禁合并进单一 `implementation`；未单设阶段的附属改动（SDK、文档等）按设计 §4.2 / §8 归属对应实现阶段（通常契约与 SDK 归服务提供方阶段或按依赖归属）。
   - 未分端项目（使用 `implementation`）且设计含实现或测试资产交付时，启用 `implementation`。
+  - 设计涉及用户可见交互面（非纯后端/迁移/内部库）且 `supported_phases` 含 `ux-walkthrough` 时，启用 `ux-walkthrough`（位于相关实现阶段之后、Demo 阶段之前）。
   - 设计 §6 明确要求演示且项目具备真实交付面时启用对应 Demo 阶段，无需 §8 列出 Demo 文件。普通测试不自动启用 Demo。
 - **非法/不适用 `--phase`**：停止并列出项目 `supported_phases` 与当前 `active_phases`；属真实交付面但未登记时提示先更新 `.agents/t-tools.json`。旧状态不自动映射转换，保留原产物并按当前设计重规划与复核证据。业务验证责任与交付门禁见 `${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md`。
 
-**Demo 定稿门禁**（仅对已启用的 Demo 阶段生效）：
+**AI UX 体验门禁（Demo 前置）**（仅对已启用的 Demo 阶段生效）：
 
-- 涉及用户交互时，相关实现通过阶段验收后提示用户体验。调整后复验受影响部分，用户明确确认当前交互定稿后才规划 Demo。仅指定阶段不算确认。无交互时跳过 UX 确认。
-- 涉及交互时，规划、执行、恢复或复用前核对适用流程的确认依据，已有有效确认直接复用，缺失则保留进度并询问。确认后记入 Demo 阶段计划。流程变化仅使相关确认失效，重新确认后更新受影响计划，按验证证据协议重开失效任务及验收。
-- 以用户故事和已确认规则确定断言，对照最终实现规划操作、选择器、数据及文件范围，写入上述计划并覆盖上游待验证场景。实现与预期冲突时保留预期并报告差异。
+- 涉及用户交互时，规划/执行 Demo 前须通过 `ux-walkthrough` 阶段验收（AI 开浏览器按 PRD UX 子节、User Stories 与 `${T_TOOLS_ROOT}/guides/product/ux.md` 走查并获 `ux-accept` 放行），不再由用户手动确认定稿；仅指定 `--phase web-demo` 不替代该证据。无交互则跳过。
+- Demo 规划、恢复或复用前核对 `.ai/super-run/<feature>/.state.json` 中 `ux-walkthrough` 是否 `completed` 且指纹一致；有效则复用写入计划，缺失/失效则停止并提示先运行 `/t-run <feature> --phase ux-walkthrough`（未登记时先补入 `.agents/t-tools.json`）。
+- 发现缺陷路由回实现阶段修复复验；仅 `needs_user_answer` 语义/取舍缺口交用户裁决。
+- 以故事、已确认规则和通过验收的 `ux-walkthrough` 证据规划 Demo 断言、操作、选择器与文件范围；实现与预期冲突时保留预期并报差异。
 
 ## Slot Order
 
 | 阶段类型 | 默认顺序 | `test` slot 启用条件 |
 | --- | --- | --- |
 | 实现阶段 | `dev -> accept` | 仅当需测试角色新增/修改测试、fixture/helper 或专项验证脚本时用 `dev -> test -> accept`；仅跑现有测试或静态检查归 dev（至少一项真实可执行验证），不建 test slot |
+| UX 体验阶段（`ux-walkthrough`） | 固定 `dev -> accept` | 不适用（浏览器走查与证据采集归 `dev`，不改业务代码或编写 E2E 脚本） |
 | Demo 阶段 | 固定 `dev -> accept` | 不适用（测试资产与执行均归 dev） |
 
 阶段计划记录测试选择理由与验证责任；dev 发现需测试编写时先更新计划与状态再插入 `test`。`accept` 独立核查证据，不由前置检查替代。
@@ -39,7 +42,8 @@
 
 | phase 类别 | `dev` | `test`（按需） | `accept` |
 | --- | --- | --- | --- |
-| 实现阶段（`supported_phases` 中非 Demo 阶段） | `project-dev` | `project-test` | `project-accept` |
+| 实现阶段（`supported_phases` 中非 UX 体验 / 非 Demo 阶段） | `project-dev` | `project-test` | `project-accept` |
+| `ux-walkthrough` | `ux-walkthrough` | 不适用 | `ux-accept` |
 | `web-demo` | `web-demo-dev` | 不适用 | `web-demo-accept` |
 | 其他自定义 Demo（`*-demo`） | Web/Playwright 用 `web-demo-dev`，其余 `project-dev` | 不适用 | Web/Playwright 用 `web-demo-accept`，其余 `project-accept` |
 

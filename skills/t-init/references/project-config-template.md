@@ -21,7 +21,7 @@
 | 单一服务、CLI、库或不按分端拆分的仓库 | `["implementation"]` |
 | 独立后端与 Web 前端交付面 | `["backend", "frontend"]`（仅单端时只写对应端） |
 | 其他真实交付端（扩展、移动端、小程序、pi 包、独立 SDK/CLI 等） | 按实际交付端命名（如 `["extension"]`、`["backend", "flutter", "flutter-demo"]`、`["pi"]`、`["backend", "frontend", "sdk"]`） |
-| 存在 `demo/` / Playwright Demo 或传入 `--web-demo` | 末尾追加 `"web-demo"` |
+| 存在 `demo/` / Playwright Demo 或传入 `--web-demo` | 存在用户可见交互面时先追加 `"ux-walkthrough"`，再末尾追加 `"web-demo"` |
 
 ## 域适用性与映射表
 
