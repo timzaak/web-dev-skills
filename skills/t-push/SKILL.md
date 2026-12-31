@@ -14,7 +14,7 @@ allowed-tools:
 1. **变更识别**：执行 `git status --short` 与必要 `git diff`，定位本次变更的源码文件。
 2. **变更文件注释清理**（生成 commit message 与调用脚本前必做，仅限本次变更文件，不做全仓历史清理）：
    - 运行只读预筛：`uv run ${T_TOOLS_ROOT}/scripts/comment-audit.py`。
-   - 依 `code-comment-contract.md` 裁决输出候选：`remove-candidate`（含变更文件内 diff 未触及存量违规 `scope=existing`）默认删除，除非命中必须保留类；`likely-keep` 核实硬保留标记属实；`review-candidate` 与其余全部新增注释须逐条指认必须保留类**及其阻止的具体错误修改**，指不出即删（多行先压缩再判，同约束重复只留一处）。
+   - 依 `code-comment-contract.md` 裁决输出候选：`remove-candidate`（含变更文件内 diff 未触及存量违规 `scope=existing`）默认删除，除非命中必须保留类；`likely-keep` 核实硬保留标记属实（`TODO`/`FIXME` 仍须含明确责任人与具体缺陷/工单/版本指向）；`review-candidate`（含规则/类型抑制指令 `suppression`）与其余全部新增注释须逐条指认必须保留类**及其阻止的具体错误修改**（抑制指令须说明规则有误、纯风格或当前范围无法根治的原因，掩盖正确性/安全问题时停止提交并交回修复），指不出即删（多行先压缩再判，同约束重复只留一处）。
    - 复筛门禁：`uv run ${T_TOOLS_ROOT}/scripts/comment-audit.py --categories remove-candidate --summary` 的 `remove_candidates` 与 `existing_violations` 必须归零；复查必要 `git diff`，确认剩余新增注释（含未被脚本列出项）均满足保留条件。
 3. **生成 Commit Message**：基于清理后的实际 diff 总结，严禁由脚本按目录名猜测。
 4. **分配 Session ID 并调用推送脚本**：为本次 `/t-push` 生成新 session id（如 `YYYYMMDD-HHMMSS` 或短 UUID）；同一次 `/t-push` 内（含 CI 失败修复重跑与中断恢复）复用同一 session id，新 `/t-push` 必须换新 id，`--force-checks` 忽略本 session 缓存。按 Script Entry Rules 调用：

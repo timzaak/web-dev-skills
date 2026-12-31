@@ -41,8 +41,11 @@ NARRATION = re.compile(
 BANNER = re.compile(r"(?:^[-=]{3,}|[-=]{3,}$|[-=]{4,}|#{4,}|~{3,})")
 KEEP_LICENSE = re.compile(r"\b(?:copyright|spdx|@?license)\b", re.IGNORECASE)
 KEEP_LINT = re.compile(
-    r"(?:eslint-disable|stylelint-disable|@ts-ignore|@ts-expect-error|prettier-ignore"
-    r"|rustfmt::skip|noinspection|noqa|pragma once|coverage:|cspell:)",
+    r"(?:prettier-ignore|rustfmt::skip|pragma once|coverage:|cspell:)",
+    re.IGNORECASE,
+)
+SUPPRESSION = re.compile(
+    r"(?:eslint-disable|stylelint-disable|@ts-ignore|@ts-expect-error|noinspection|noqa)",
     re.IGNORECASE,
 )
 KEEP_TODO = re.compile(r"\b(?:TODO|FIXME)\s*\(")
@@ -178,6 +181,8 @@ def keep_marker(text: str, line_no: int) -> str | None:
 
 def classify(text: str, kind: str, line_no: int, block_len: int) -> tuple[str, list[str]]:
     workflow = WORKFLOW_REF.search(text)
+    if SUPPRESSION.search(text) and not workflow:
+        return "review-candidate", ["suppression"]
     keep = keep_marker(text, line_no)
     if keep and not workflow:
         if keep == "traceability" and block_len > TRACE_KEEP_MAX_BLOCK:

@@ -76,7 +76,10 @@ class CommentAuditTests(unittest.TestCase):
             "    a + b",
             "}",
             "// Regression guard for US-142 checkout total",
+            "fn checkout() {}",
+            "// prettier-ignore",
             "// eslint-disable-next-line no-console",
+            "// @ts-ignore upstream type mismatch",
             "",
         ]))
         report = self.run_audit()
@@ -88,13 +91,18 @@ class CommentAuditTests(unittest.TestCase):
         })
         keeps = {f["signals"][0] for f in self.findings(report, category="likely-keep")}
         self.assertEqual(keeps, {"license-header", "todo", "traceability", "lint-directive"})
-        # Ownerless TODOs are not auto-kept; doc comments always surface for arbitration.
+        # Ownerless TODOs are not auto-kept; doc comments and suppressions always surface for arbitration.
         bare_todo = self.findings(report, file="src/app.ts", category="review-candidate")
         self.assertEqual([f["text"] for f in bare_todo], ["TODO clean this up eventually"])
         docs = self.findings(report, file="src/lib.rs", category="review-candidate")
         self.assertEqual(
             [(f["text"], f["signals"]) for f in docs],
-            [("! Crate-level docs.", ["doc"]), ("Sums two values.", ["doc"])],
+            [
+                ("! Crate-level docs.", ["doc"]),
+                ("Sums two values.", ["doc"]),
+                ("eslint-disable-next-line no-console", ["suppression"]),
+                ("@ts-ignore upstream type mismatch", ["suppression"]),
+            ],
         )
 
     def test_density_flagging_and_threshold_override(self) -> None:
