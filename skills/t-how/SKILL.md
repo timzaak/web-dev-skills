@@ -46,7 +46,7 @@ t-prd / t-tech-research（无固定顺序，进设计前收敛）
 | 发版 | `/t-tool t-release [版本号]` | semver 不带 `v`，git tag 带 `v`；发布后起草英文 release notes，先确认再更新 |
 | 当前项目建/改 skill | `/t-tool t-skill [名称或能力描述]` | 默认落位 `.agents/skills/`（可另指定）；已规划 skill 交付物走 `t-run` |
 | t-tools 源仓库建/改 skill | `/t-tool t-skill [名称或能力描述]` | 源码工作树内自动按源规范写 `skills/` |
-| 写项目教程/文档 | `/t-tool t-doc [名称]` | 不用于 PRD 与技术设计 |
+| 写项目教程/文档 | `/t-tool t-doc [名称]` | 自动拟定大纲并直接覆盖本次范围内的已有教程，无需确认。不用于 PRD 与技术设计 |
 | 审计上下文/结构漂移 | `/t-tool t-dream [feature]` | 只读；报告可含 PRD 治理建议，不执行写入 |
 | 阶段收口一致性 | `/t-tool t-dream [feature] --phase <phase>` | 核对指定阶段实现/Demo 与 PRD/故事一致性 |
 | Figma 还原 | `/t-tool t-figma-assets` → `/t-tool t-figma-impl` | 素材未就绪可先 impl，交付前补 assets 并绑定 |

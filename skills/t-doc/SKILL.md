@@ -28,7 +28,7 @@ allowed-tools:
   1. 根目录存在 `docs-web/` → 优先集成进该站点，不写 `docs/tutorials/`。读取 `docs-web/README.md`、`package.json`、站点/内容源配置、路由与现有页面，确认真实内容目录、扩展名（`.md`/`.mdx`）、语言结构与导航（`meta.json`/sidebar/nav/索引页），禁止凭目录名硬编码。无法确认时列候选位置询问用户，禁静默回退 `docs/tutorials/`。
   2. 根目录不存在 `docs-web/` → 输出至 `docs/tutorials/`（默认 `index.md`、`getting-started.md`、`architecture.md`、`api-reference.md`、`configuration.md`、`deployment.md`，按项目实际裁剪，如无 API 层不写 `api-reference.md`，仅 `git push` 部署并入 `getting-started.md` 末尾）。
   3. `docs-web/` 下沿用站点层级、扩展名与元数据导航，不强制建 `tutorials/` 或 `index.md`；多语言站点仅生成用户指定语言，未指定时在大纲中明确拟生成语言。
-- 目标已存在对应教程时先告知现状并询问「覆盖（重写）」或「增量更新（先读旧文仅补改变化部分）」。
+- 写入时直接覆盖重写本次大纲对应的已有教程，缺失的页面新建。复用原路径和导航项，不重复添加，不删除大纲外的页面，不改动其他语言版本。
 
 ## 信息收集
 
@@ -45,16 +45,16 @@ allowed-tools:
 | 数据库 migration | 数据模型 |
 
 - Glob 优先明确路径；使用 `**` 时用 `path` 限定范围，避开 `node_modules`、`vendor`、`.venv`。
-- 扫描深度：`<30` 源文件全扫；`30–200` 先读入口与 README 建骨架再按模块深入；`>200` 先让用户划定范围。连入口文件都找不到时先询问再继续。
+- 扫描深度：`<30` 源文件全扫；`30–200` 先读入口与 README 建骨架再按模块深入；`>200` 按指定项目或模块从入口和关键依赖分模块扫描，仅在无法界定范围时询问。连入口文件都找不到时先询问再继续。
 
 ## 执行流程
 
-1. **目标判定与查重**：确定 `docs-web/` 实际内容源或 `docs/tutorials/`，处理已有教程的覆盖/增量策略。
+1. **确定写入目标**：确定 `docs-web/` 实际内容源或 `docs/tutorials/`，定位对应的已有页面。
 2. **扫描与摘要**：收集项目事实，向用户汇报一句话定位、关键模块与缺失信息。
-3. **大纲确认（禁跳过）**：列出拟写章节、覆盖内容及（多语言站点的）目标语言，经用户确认或调整后动笔。
+3. **自动拟定大纲**：根据扫描结果确定章节、覆盖内容及目标语言，直接进入编写，无需等待用户确认。
 4. **逐章编写**：推荐顺序 `index` → `getting-started` → `architecture` → `api-reference` → `configuration` → `deployment`（按大纲裁剪）。可按 `subagent-dispatch.md` 派发 subagent 分章编写，每个 subagent 必传：① 扫描所得项目上下文；② 本章目标、输出路径与待读源文件路径；③ `doc-templates.md` 对应骨架；④ `humanizer.md` 与 `writing-style.md` 风格与自检要求。
 5. **文风修订与站点验证**：按 `humanizer.md` 编辑流程与 `writing-style.md` 自检清单修订，先清词汇句式，再处理其中「检测器残留信号」。修订仅动文风，禁增项目文件不存在的事实或删减仍成立主张；使用 `docs-web/` 时运行站点既有类型检查/构建命令，确认页面可生成且导航可达。
-6. **AI 味双站验证**：按 `doc-ai-flavor-gate.md` 跑 `${T_TOOLS_ROOT}/scripts/detect-ai-flavor.py`（ZeroGPT + HF 中文检测器，双站免费免注册）。一致未过回第 5 步只改被标红句，两轮仍超标交用户裁决；分歧结果按契约提示不强制；站点不可达按契约降级并告知，禁静默跳过。朱雀为可选人工复核（`scripts/zhuque-detect.js`，需用户过验证码）。
+6. **AI 味双站验证**：按 `doc-ai-flavor-gate.md` 跑 `${T_TOOLS_ROOT}/scripts/detect-ai-flavor.py`（ZeroGPT + HF 中文检测器，双站免费免注册）。一致未过回第 5 步只改被标红句，两轮仍超标按契约报告并交付；分歧结果按契约提示不强制；站点不可达按契约降级并告知，禁静默跳过。朱雀为可选人工复核（`scripts/zhuque-detect.js`，需用户过验证码）。
 
 ## 写作约束
 

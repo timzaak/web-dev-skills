@@ -72,7 +72,7 @@ PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> 发布
 | 依赖 CVE 扫描 | [t-security-deps](skills/t-security-deps/SKILL.md)，只读扫描并给出修复方案 |
 | 上下文与实现一致性 | [t-dream](skills/t-dream/SKILL.md) |
 | skill 创作 | [t-skill](skills/t-skill/SKILL.md)，按当前目录自动识别（项目内默认写入 `.agents/skills/`，`t-tools` 源码仓内写入 `skills/`） |
-| 文档与预览 | [t-doc](skills/t-doc/SKILL.md)、[t-html-show](skills/t-html-show/SKILL.md) |
+| 文档与预览 | [t-doc](skills/t-doc/SKILL.md)（自动拟定大纲并直接覆盖本次范围内的已有教程，无需确认）、[t-html-show](skills/t-html-show/SKILL.md) |
 | 接入与发版 | [t-init](skills/t-init/SKILL.md)、[t-release](skills/t-release/SKILL.md) |
 
 ## 可选领域模板
