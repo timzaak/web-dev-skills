@@ -47,5 +47,6 @@
 
 ## 最低结构要求
 
-- **PRD**：相关用户故事、范围界定（In / Out）、需求概述、业务规则与状态、功能需求、API 相关约束（如适用）、前端/交互约束（如适用；有用户可见面时含体验小节与体验成功信号）、参考资料。
+- **草稿 PRD**：生成或核查草稿时按 `${T_TOOLS_ROOT}/skills/t-prd/template.md` 检查章节，有用户可见面时含体验小节与体验成功信号。
+- **正式 PRD**：发布或治理时按 `${T_TOOLS_ROOT}/protocols/prd-publish-contract.md`组织正文。
 - **HTML Preview**：`Overview`、`Scope`、`Flow`、`States`、`Rules`、`Acceptance`、`Assumptions`。

@@ -22,7 +22,7 @@
 
 1. **盘点范围**：列目标目录 PRD 文件、体积、标题与状态；grep 重复/过期信号（`row_index`、`indexed`、`仅支持 xlsx`、旧 provider/存储名、`当前`、`迁移`、`实现`、`替换`）；区分现态权威规则、历史背景与过程记录。
 2. **设计合并映射**：每能力域收敛为 2–5 份权威 PRD，保留边界清晰的独立安全/集成 PRD；每份旧 PRD 映射到「新 PRD / 归档 / 授权删除」之一，输出映射表，未决产品冲突单列决策项。
-3. **拟定权威 PRD 骨架**：标题/状态/创建时间/优先级/权威范围；相关用户故事表（仅 ID/标题/影响）；范围界定（In/Out）；现态业务规则与状态；API/前端用户可见约束；验收目标；参考资料（旧术语历史最多留一句非权威说明）。有实现支撑的关键规则建议在治理执行时按 `${T_TOOLS_ROOT}/protocols/doc-anchor-contract.md` 回填 `t-anchor`（哈希由脚本 `print` 子命令生成），供 `t-dream` 机械检漂移。
+3. **拟定权威 PRD 骨架**：按 `${T_TOOLS_ROOT}/protocols/prd-publish-contract.md`提出结构和内容迁移建议。有实现支撑的关键规则建议在治理执行时按 `${T_TOOLS_ROOT}/protocols/doc-anchor-contract.md` 回填 `t-anchor`（哈希由脚本 `print` 子命令生成），供 `t-dream` 机械检漂移。
 4. **旧 PRD 处置**：默认移入 `docs/prd/archive/...` 且顶部标注“不再作为权威需求源”；仅获明确授权才建议删除；均须从正式索引移除旧入口。
 5. **引用修正清单**：`docs/prd/00-index.md` 仅列正式权威 PRD（保留 archive 时分区标注非权威）；列举 `01-product-overview.md`、`02-domain-model.md`、关联 chat/integration/core PRD 及旧文件参考（如 `api-token-auth.md`）待改项；grep 确认无旧文件名/路径/术语以权威规则残留。
 6. **执行后验证清单**：

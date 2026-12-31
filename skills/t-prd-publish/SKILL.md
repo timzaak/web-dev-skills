@@ -19,6 +19,7 @@ allowed-tools:
 
 - 运行时边界：`${T_TOOLS_ROOT}/protocols/runtime-boundaries.md`
 - 需求来源与故事追溯：`${T_TOOLS_ROOT}/protocols/requirement-source-contract.md`
+- 正式 PRD 输出：规划发布摘要及写入正文时按 `${T_TOOLS_ROOT}/protocols/prd-publish-contract.md` 组织内容。删除草稿前复核结构、引用和验收目标，遗漏时保留草稿，补齐后重新扫描并核查追溯关系。
 - 决策连续性与 Artifact Trace：`${T_TOOLS_ROOT}/protocols/decision-continuity-contract.md`
 - 草稿-实现一致性契约：`${T_TOOLS_ROOT}/protocols/prd-code-consistency.md`
 - 验证证据核对：`${T_TOOLS_ROOT}/protocols/verification-evidence-contract.md`
