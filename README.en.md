@@ -77,7 +77,7 @@ Close changes with `t-review --fix -> t-simplify -> t-push -> t-pr`. Repairs inv
 | Dependency CVE scan | [t-security-deps](skills/t-security-deps/SKILL.md), read-only scan with a remediation plan |
 | Context and consistency | [t-dream](skills/t-dream/SKILL.md) |
 | Skill authoring | [t-skill](skills/t-skill/SKILL.md), auto-detected from cwd (defaults to `.agents/skills/` in projects, `skills/` in the `t-tools` source repo) |
-| Documents and previews | [t-doc](skills/t-doc/SKILL.md) (automatically outlines and overwrites matching tutorials without confirmation), [t-html-show](skills/t-html-show/SKILL.md) |
+| Documents and previews | [t-doc](skills/t-doc/SKILL.md) (automatically outlines and overwrites matching tutorials without confirmation, then checks prose locally and selects online detectors by language, with offline checks and optional [Zhuque via kyz](protocols/doc-ai-flavor-gate.md)), [t-html-show](skills/t-html-show/SKILL.md) |
 | Onboarding and release | [t-init](skills/t-init/SKILL.md), [t-release](skills/t-release/SKILL.md) |
 
 ## Optional domain templates

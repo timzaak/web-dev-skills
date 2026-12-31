@@ -7,6 +7,7 @@ import json
 import shutil
 import subprocess
 import tempfile
+import sys
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
@@ -15,6 +16,7 @@ from unittest.mock import patch
 from PIL import Image, ImageDraw
 
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 SPEC = importlib.util.spec_from_file_location("figma_assets", Path(__file__).resolve().parents[1] / "figma-assets.py")
 assert SPEC and SPEC.loader
 assets = importlib.util.module_from_spec(SPEC)

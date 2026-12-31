@@ -1,0 +1,15 @@
+[[proxy.rules]]
+name = "zhuque"
+host = "ai-gateway.edgeone.link"
+path_prefix = "/v1/providers/zhuque-text/classify"
+methods = ["POST"]
+upstream = "https://ai-gateway.edgeone.link"
+
+[[proxy.rules.credentials]]
+alias = "zhuque"
+service = "zhuque"
+key = "api-key"
+fields = ["value"]
+
+[proxy.rules.headers]
+Authorization = "Bearer {{zhuque.value}}"

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Zhuque (matrix.tencent.com/ai-detect) AI-flavor check for drafted docs
- * (t-doc step 6, gate: protocols/doc-ai-flavor-gate.md). No public API and
+ * (t-doc step 6, gate: protocols/doc-ai-flavor-gate.md). For this manual web flow,
  * every submission needs a Tencent captcha: the script fills the text and
  * clicks submit, the USER completes the captcha popup, then it scrapes the
  * sentence-level verdict.

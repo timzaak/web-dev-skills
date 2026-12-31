@@ -54,7 +54,7 @@ allowed-tools:
 3. **自动拟定大纲**：根据扫描结果确定章节、覆盖内容及目标语言，直接进入编写，无需等待用户确认。
 4. **逐章编写**：推荐顺序 `index` → `getting-started` → `architecture` → `api-reference` → `configuration` → `deployment`（按大纲裁剪）。可按 `subagent-dispatch.md` 派发 subagent 分章编写，每个 subagent 必传：① 扫描所得项目上下文；② 本章目标、输出路径与待读源文件路径；③ `doc-templates.md` 对应骨架；④ `humanizer.md` 与 `writing-style.md` 风格与自检要求。
 5. **文风修订与站点验证**：按 `humanizer.md` 编辑流程与 `writing-style.md` 自检清单修订，先清词汇句式，再处理其中「检测器残留信号」。修订仅动文风，禁增项目文件不存在的事实或删减仍成立主张；使用 `docs-web/` 时运行站点既有类型检查/构建命令，确认页面可生成且导航可达。
-6. **AI 味双站验证**：按 `doc-ai-flavor-gate.md` 跑 `${T_TOOLS_ROOT}/scripts/detect-ai-flavor.py`（ZeroGPT + HF 中文检测器，双站免费免注册）。一致未过回第 5 步只改被标红句，两轮仍超标按契约报告并交付；分歧结果按契约提示不强制；站点不可达按契约降级并告知，禁静默跳过。朱雀为可选人工复核（`scripts/zhuque-detect.js`，需用户过验证码）。
+6. **AI 味验证**：按大纲中的正文语言分批，读取 `doc-ai-flavor-gate.md`，按契约选择离线或在线模式，显式传入语言运行 `${T_TOOLS_ROOT}/scripts/detect-ai-flavor.py`。复核本地命中，按分块结果决定是否回第 5 步修订。交付时说明实际覆盖范围、分歧和未完成项。
 
 ## 写作约束
 

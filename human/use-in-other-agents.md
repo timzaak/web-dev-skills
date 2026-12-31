@@ -75,7 +75,7 @@ No argument → run `ls <CLONE_PATH>/skills/` to list available sub-skills, then
 
 从立项到设计，AI 先查事实，再按依赖分轮提问。可按编号回答或明确接受全部推荐。工具不支持多题时可拆批，没有提问工具时直接在对话中回答。
 
-`/t-tool t-doc user-management` 自动拟定大纲并直接覆盖本次范围内的已有教程，无需确认。
+`/t-tool t-doc user-management` 自动拟定大纲并直接覆盖本次范围内的已有教程，无需确认，随后本地检查文风并按语言联网复核，支持仅离线检查。需要离线时在请求中注明“仅本地检查文风”。中文可按[朱雀接入说明](../protocols/doc-ai-flavor-gate.md)配置 kyz 代理，密钥由代理注入。
 
 计划和执行统一使用 `t-run`，重跑可恢复。涉及交互时，先跑 `/t-tool t-run user-management --phase ux-walkthrough` 完成 AI 浏览器 UX 验收，再跑 `/t-tool t-run user-management --phase web-demo`。
 
