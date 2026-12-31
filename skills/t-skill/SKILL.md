@@ -22,7 +22,7 @@ allowed-tools:
 | 模式 | 判定条件 | 落位与命名 | 规则归属 | 验证与同步 |
 | --- | --- | --- | --- | --- |
 | 项目模式（默认） | 当前目录非 `t-tools` 源码工作树 | `<cwd>/.agents/skills/<name>/`（仅用户显式指定如 `.claude/skills/` 或全局目录时写指定目录，目录按需创建），沿用项目命名 | 遵守项目 `AGENTS.md`；无约定时收敛于 skill 目录内 | 核对引用文件存在，只写目标 skill 根目录 |
-| 源码模式 | `resolve-ttools-source.py .` 返回 `ok`（位于已核实 `t-tools` Git 源码工作树） | 该源码工作树根 `skills/t-<name>/` | 按源码工作树 `AGENTS.md` 归位，检查消费者与相关索引 | 源码根运行 `uv run scripts/check-markdown-links.py`；命令入口变化同步 `t-how` 与中英文 README |
+| 源码模式 | `resolve-ttools-source.py .` 返回 `ok`（位于已核实 `t-tools` Git 源码工作树） | 该源码工作树根 `skills/t-<name>/` | 按源码工作树 `AGENTS.md` 归位，检查消费者与相关索引 | 源码根运行 `uv run scripts/check-markdown-links.py`；命令入口变化按源码工作树 `AGENTS.md` 同步文档 |
 
 - **项目模式**：内部资源用相对路径，确需依赖源仓库用 `${T_TOOLS_ROOT}` 并声明前提；项目与源仓库约束冲突按 [运行时边界](${T_TOOLS_ROOT}/protocols/runtime-boundaries.md) 报告。
 - **源码模式**：仅操作当前已核实源码工作树，禁跨目录改写其他源码克隆；核实失败（如非 Git 工作树或关键文件未跟踪）停止写入并提示切换至真实源码工作树或目标项目目录。

@@ -20,7 +20,7 @@ Read the [structure overview](human/structure.en.md) and [intent template](human
 - **Humans decide, AI executes.** Product trade-offs are confirmed by humans — `t-prd` proactively clarifies choices lacking evidence before writing. AI handles execution, testing, and evidence.
 - **Web Demo and Figma reconstruction.** User-story demo acceptance and design reconstruction each get dedicated entries.
 
-Users explicitly invoke commands. Use `/t-tool t-how` for routing. From an existing project root:
+Users explicitly invoke commands. From an existing project root:
 
 ```text
 /t-tool t-init
@@ -68,7 +68,6 @@ Close changes with `t-review --fix -> t-simplify -> t-push -> t-pr`. Repairs inv
 
 | Goal | Entry |
 | --- | --- |
-| Workflow guidance | [t-how](skills/t-how/SKILL.md) |
 | Reframing and sharpening | [t-reframe](skills/t-reframe/SKILL.md), [t-sharpen](skills/t-sharpen/SKILL.md) (adapted from `pstack`) |
 | Technical research | [t-tech-research](skills/t-tech-research/SKILL.md) |
 | Requirements and publishing | [t-prd](skills/t-prd/SKILL.md), [t-prd-publish](skills/t-prd-publish/SKILL.md) |

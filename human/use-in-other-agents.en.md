@@ -137,13 +137,7 @@ After the three steps above, run from any target project directory:
 /t-tool
 ```
 
-It should list every `t-*` skill under `skills/`. Then try a lightweight command:
-
-```
-/t-tool t-how
-```
-
-If it reads `<CLONE_PATH>/skills/t-how/SKILL.md` and runs its flow, the dispatcher, `${T_TOOLS_ROOT}` substitution, and Context7 are all wired up.
+The output should match the `t-*` directories under `<CLONE_PATH>/skills/`.
 
 ## Verified Tools
 

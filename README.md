@@ -14,7 +14,7 @@ PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> 发布
 
 ## 快速上手
 
-命令均由用户显式触发；不知道入口时用 `/t-tool t-how`。在已有项目根目录执行：
+命令均由用户显式触发。在已有项目根目录执行：
 
 ```text
 /t-tool t-init
@@ -62,7 +62,6 @@ PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> 发布
 
 | 目标 | 入口 |
 | --- | --- |
-| 理解工作流 | [t-how](skills/t-how/SKILL.md) |
 | 问题重构与任务锐化 | [t-reframe](skills/t-reframe/SKILL.md)、[t-sharpen](skills/t-sharpen/SKILL.md)（引入自 `pstack`） |
 | 技术调研 | [t-tech-research](skills/t-tech-research/SKILL.md) |
 | 需求与发布基线 | [t-prd](skills/t-prd/SKILL.md)、[t-prd-publish](skills/t-prd-publish/SKILL.md) |

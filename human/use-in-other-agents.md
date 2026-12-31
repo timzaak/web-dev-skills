@@ -143,13 +143,7 @@ http_headers = { "CONTEXT7_API_KEY" = "ctx7sk-..." }
 /t-tool
 ```
 
-应该列出 `skills/` 下所有 `t-*` skill。再试一个轻量命令:
-
-```
-/t-tool t-how
-```
-
-如果它能正常读取 `<CLONE_PATH>/skills/t-how/SKILL.md` 并按其流程执行,说明 dispatcher、`${T_TOOLS_ROOT}` 替换和 Context7 都已就绪。
+输出应与 `<CLONE_PATH>/skills/` 下的 `t-*` 目录列表一致。
 
 ## 已验证可用的工具
 
