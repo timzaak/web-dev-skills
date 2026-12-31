@@ -4,6 +4,8 @@
 
 所有工具都从统一的 skill 目录 `~/.agents/skills/` 发现并加载 skill（这是 [open agent skills 生态](https://github.com/vercel-labs/skills) 的约定）。t-tools 不通过插件市场分发：接入方式是在 `~/.agents/skills/` 下放一个**薄路由 skill**，把 `/t-tool <skill-name>` 路由到本仓库 `git clone` 后的 `skills/<skill-name>/SKILL.md`。
 
+运行 `/t-tool t-pr` 可直接从未提交的变更开始。它先切到新功能分支或复用当前功能分支，再调用 `/t-tool t-push` 完成注释清理、本地 CI、提交和推送，确认成功后进入 PR 流程。只需提交推送时单独运行 `/t-tool t-push`。
+
 例如，`/t-tool t-release 0.8.4-rc` 发布候选版，`/t-tool t-release 0.8.4` 发布正式版。
 
 ## 为什么这样设计

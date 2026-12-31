@@ -64,7 +64,11 @@ Initialization establishes Playwright and logging infrastructure; smoke success 
 
 ## Quality chain and supporting commands
 
-Close changes with `t-review --fix -> t-simplify -> t-push -> t-pr`. Repairs invalidating evidence require regression checks and independent acceptance. Review reports by default; unresolved correctness findings block push. `t-push` cleans redundant comments, runs local project CI, and pushes with remote failure recovery; see [t-push](skills/t-push/SKILL.md). `t-pr` creates or reuses the PR, watches PR CI, evaluates review comments (such as Codex and CodeRabbit), merges the PR, and cleans up the local branch; see [t-pr](skills/t-pr/SKILL.md). scripts/release.py and t-release govern publishing: stable and candidate versions (e.g. 0.8.4-rc, 0.8.4-rc.1) omit v, Git tags include v. After the tag push, t-release monitors the release pipeline to completion and drafts English release notes under the [release notes contract](protocols/release-notes-contract.md), updating the GitHub Release after user confirmation.
+Close changes with `t-review --fix -> t-simplify -> t-pr`. Review reports by default. Unresolved correctness findings block push. Repairs invalidating evidence require regression checks and independent acceptance.
+
+[`t-pr`](skills/t-pr/SKILL.md) creates and switches to a feature branch or reuses the current feature branch. It runs [`t-push`](skills/t-push/SKILL.md) to clean up comments, run local CI, commit, and push. Once the push is confirmed, it creates or reuses the PR, watches CI, evaluates feedback from reviewers such as Codex and CodeRabbit, merges the PR, and cleans up the branch. Run `t-push` alone to commit and push without opening a PR.
+
+scripts/release.py and t-release govern publishing: stable and candidate versions (e.g. 0.8.4-rc, 0.8.4-rc.1) omit v, Git tags include v. After the tag push, t-release monitors the release pipeline to completion and drafts English release notes under the [release notes contract](protocols/release-notes-contract.md), updating the GitHub Release after user confirmation.
 
 | Goal | Entry |
 | --- | --- |

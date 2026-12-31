@@ -1,6 +1,6 @@
 ---
 name: t-pr
-description: 创建 GitHub PR（或复用当前分支已有 open PR），监听 PR 的 CI 完结，读取并逐条评估 Codex、CodeRabbit 等 reviewer/bot 的 comment 意见，按需修复重推并复验，最终合并 PR、切回 main 并删除本地多余分支。仅负责 PR 生命周期；代码注释清理、本地 CI、commit 与 push 请先使用 t-push。
+description: 从本地变更到 GitHub PR 合并。先切到功能分支，调用 t-push 完成注释清理、本地 CI、commit 和 push，再创建或复用 PR、监听 CI、评估评审意见并按需修复重推，合并后切回 base 并清理分支。仅提交推送时使用 t-push。
 argument-hint: "[--base <branch>]"
 allowed-tools:
   - Bash
@@ -13,29 +13,39 @@ allowed-tools:
 
 # PR 创建、评审闭环与合并收口
 
-不向 `.git/` 或工作区写入持久化状态文件；所有进度、恢复点与重跑行为均由本地 git 状态与 GitHub 远端 PR 状态推导。
+不额外写入工作流进度文件；所有进度、恢复点与重跑行为均由本地 git 状态与 GitHub 远端 PR 状态推导。
 
 ## 前置检查
 
 1. 确认 `origin` 为 GitHub、`gh` 可用且已认证（`gh auth status`）；不满足则报告原因与手动操作指引后停止。
-2. 确认当前工作区干净（`git status --short` 为空）；若存在未提交变更，提示先运行 `/t-tool t-push` 或手动整理后停止。
-3. 确认当前不在 `main` / 目标 base 分支（默认 `main`，可通过 `--base <branch>` 指定）且不是 detached HEAD；否则停止并提示先切到功能分支。
-4. 确认当前分支已推送到远端且远端包含当前 HEAD（无 upstream 或本地领先时，提示先运行 `/t-tool t-push` 后停止；严禁在本 skill 中强推）。
+2. 解析 `--base`（默认 `main`），用 `git fetch --no-tags origin refs/heads/<base>` 确认目标存在，记下 `FETCH_HEAD` 的提交 ID 为 `<base-sha>`。读取 `git branch --show-current`、`git status --short` 和 `git log <base-sha>..HEAD --oneline`。工作区干净且没有待合入提交时直接结束。
 
 ## 执行流程
 
+### 0. 切到功能分支并执行 t-push
+
+1. **先确定 PR 分支**。在 `main`、目标 base 或 detached HEAD 时，根据本次变更选取本地和 origin 均未占用的分支名，执行 `git switch --no-track -c <branch>`，保留当前 HEAD 和未提交变更。已在功能分支时复用当前分支（含重跑）。切换失败或无法确认分支时停止，禁止在 main / base 上提交或推送。
+2. **确认推送目标**。读取 `branch.<branch>.remote` 和 `branch.<branch>.merge`。用 `git ls-remote --exit-code origin refs/heads/<branch>` 查询远端，仅退出码 2 表示分支不存在。两者均缺失且 origin 同名分支不存在时，只配置本地跟踪目标：
+   ```bash
+   git config --local "branch.<branch>.remote" origin &&
+   git config --local "branch.<branch>.merge" "refs/heads/<branch>"
+   ```
+   已配置时核对目标为 `origin` 的同名分支。配置不完整、目标不符、无跟踪关系却已有同名远端分支或查询失败时停止并报告，交用户确认目标。不得覆盖已有配置或提前 push。
+3. **完整执行 `/t-tool t-push`**。读取并遵循 `${T_TOOLS_ROOT}/skills/t-push/SKILL.md`，由其负责注释清理、本地 CI、commit、push 和失败恢复。工作区干净时仍由它确认或补推 HEAD，不创建空提交。失败或中断时留在当前分支，禁止进入 PR 步骤。
+4. **推送后核验**。仅当工作区干净、仍在选定分支且 `git ls-remote --exit-code origin refs/heads/<branch>` 返回的提交 ID 与 `git rev-parse HEAD` 一致时继续。否则停止并报告差异，禁止强推。
+
 ### 1. 创建或复用 PR
 
-先检查当前分支是否已有 open PR：
+先检查当前分支是否已有 open PR，已有 PR 的目标与指定 base 不一致时停止并交用户确认：
 
 ```bash
 gh pr view --json number,url,state,isDraft,mergeable,mergeStateStatus,headRefName,baseRefName
 ```
 
 - **已存在 open PR**：直接复用该 PR，进入下一步（支持中断恢复与重复执行）。
-- **不存在 open PR**：基于 `git log <base>..HEAD --oneline` 与 `git diff <base>...HEAD` 生成简洁准确的标题（优先 Conventional Commits，≤72 字符）和正文（概述改动与验证结果，不虚构未执行的检查），执行：
+- **不存在 open PR**：基于 `git log <base-sha>..HEAD --oneline` 与 `git diff <base-sha>...HEAD` 生成简洁准确的标题（优先 Conventional Commits，≤72 字符）和正文（概述改动与验证结果，不虚构未执行的检查），执行：
   ```bash
-  gh pr create --base <base> --title "<title>" --body "<body>"
+  gh pr create --base <base> --head <branch> --title "<title>" --body "<body>"
   ```
   记录返回的 PR 编号与 URL。
 
@@ -75,7 +85,7 @@ gh api repos/<owner>/<repo>/issues/<number>/comments --paginate
 - 若存在**需用户裁决**项：暂停合并，向用户展示意见摘要、影响与可选方案，等待裁决后再继续。
 - 若存在**采纳并修改**项：
   1. 在当前 PR 分支做最小必要修改。
-  2. 完成修复后通过 `/t-tool t-push`（或按项目要求完成注释清理、本地 CI、commit 与 push）推送新 commit。
+  2. 完成修复后复用第 0 步的目标检查、`/t-tool t-push` 和推送后核验。
   3. **推送新 HEAD 后，必须回到第 2 步重新监听 CI 并复核新 HEAD 对应的 comment**，不得沿用旧 HEAD 的通过状态。
 - 所有实质性意见均已处理（或有充分理由不采纳）且无未裁决项时，进入合并收口。
 
@@ -107,7 +117,9 @@ gh api repos/<owner>/<repo>/issues/<number>/comments --paginate
 | 状态 / 失败场景 | 恢复动作 |
 | --- | --- |
 | `origin` 非 GitHub / `gh` 不可用或未认证 | 停止并报告原因与手动命令，不影响已推送代码 |
-| 当前在 `main` / detached HEAD / 工作区脏 / 分支未推送 | 停止并指引先切分支或运行 `/t-tool t-push` |
+| base 查询、切分支或跟踪配置失败 | 报告当前分支和失败原因，修正后重跑，复用已建功能分支 |
+| `t-push` 失败或中断 | 按其恢复规则在原分支续跑，成功后从推送后核验继续 |
+| 推送后核验失败 | 核对工作区与远端差异，整合后在原分支重跑 `/t-tool t-pr` |
 | PR GitHub Actions CI 失败 / 取消 | 报告失败 run/check 与日志摘要，禁止合并；修复并通过 `/t-tool t-push` 推送后重跑 `/t-tool t-pr` |
 | PR CI 超时 / 需审批 | 报告 PR URL 与手动查看/等待命令，禁止合并 |
 | Review bot（Codex / CodeRabbit 等）提出需修改意见 | 修复并经 `/t-tool t-push` 推送后重新执行第 2–3 步复验 |

@@ -58,7 +58,11 @@ PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> 发布
 
 ## 质量链与辅助入口
 
-提交前按 `t-review --fix -> t-simplify -> t-push -> t-pr` 收口；修复使证据失效时补跑回归和独立验收。review 默认只报告，存在未修复正确性问题不得 push；`t-push` 负责注释清理、运行项目本地 CI 并推送（支持远端失败恢复），见 [t-push](skills/t-push/SKILL.md)；`t-pr` 负责创建/复用 PR、监听 CI、评估 Codex/CodeRabbit 等评审意见、合并 PR 并清理本地多余分支，见 [t-pr](skills/t-pr/SKILL.md)。发布由 `scripts/release.py` 和 t-release 约束，正式版和候选版（如 0.8.4-rc、0.8.4-rc.1）写入版本文件时不带 v，git tag 带 v；tag 推送后 t-release 监控发布完成，并按 [release notes 契约](protocols/release-notes-contract.md)起草英文 notes，经用户确认后更新 GitHub Release。
+按 `t-review --fix -> t-simplify -> t-pr` 收口。review 默认只报告，存在未修复正确性问题不得 push。修复使证据失效时补跑回归和独立验收。
+
+[`t-pr`](skills/t-pr/SKILL.md) 先创建并切换到功能分支或复用当前功能分支，再调用 [`t-push`](skills/t-push/SKILL.md) 清理注释、运行本地 CI、提交并推送。推送确认后创建或复用 PR、监听 CI、评估 Codex/CodeRabbit 等评审意见、合并并清理分支。只需提交和推送时可单独运行 `t-push`。
+
+发布由 `scripts/release.py` 和 t-release 约束，正式版和候选版（如 0.8.4-rc、0.8.4-rc.1）写入版本文件时不带 v，git tag 带 v；tag 推送后 t-release 监控发布完成，并按 [release notes 契约](protocols/release-notes-contract.md)起草英文 notes，经用户确认后更新 GitHub Release。
 
 | 目标 | 入口 |
 | --- | --- |
