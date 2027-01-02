@@ -1,6 +1,6 @@
 # Demo Run Repair Contract
 
-`t-web-demo-run` 与 `t-web-demo-run-all` 共享的单文件 Playwright Demo E2E 运行、诊断、修复、回归与机器可解析 Result 契约。批次发现、断点持久化与汇总由批次 skill 编排。
+`t-web-demo-run` 与 `t-web-demo-run-all` 共享的单文件 Playwright Demo E2E 运行、诊断、修复、回归与机器可解析 Result 契约。批次发现、断点持久化、自动推进与汇总由 `web-demo-run-all.py` 子命令与批次 skill 编排。
 
 ## 1. 共享 Result 输出契约
 
@@ -34,7 +34,7 @@ Web Demo runner 以末行 `Result: {json}` 输出机器可解析结果：
 - **自动环境模式**：仅在项目根调用目标项目 `scripts/demo-health.py`、`demo-start.py`（退出码 `0` 为健康/成功），由 hook 定义真实服务与依赖；缺失 hook 立即停止，无源仓库应用环境回退。
 - **外部/fixture 模式**：每次 runner 强制保留 `--no-auto-env`，仍须核验 URL、身份与服务就绪；缺失报受阻，禁止以 smoke 替代故事验证。
 - **实现生效核验**：修复前后比对真实文件变化，按项目构建/刷新规则确认运行中服务已加载新实现（必要时执行本地启停），禁止仅凭 `change_scope` 或推荐角色判定刷新范围。
-- **数据隔离与证据留存**：项目 fixture/清理入口仅清理本次可追踪测试数据；批次文件间核查清理，失败时 block 保留断点，恢复先清遗留数据，禁止删全库或重建未知服务。环境刷新禁止删除 `demo/test-results/runs/<run-id>/` 历史证据，每次验证使用新 run ID。
+- **数据隔离与证据留存**：项目 fixture/清理入口仅清理本次可追踪测试数据；批次文件间清理仅经 `run --cleanup-hook <path>` 显式指向项目声明的确定性清理入口（退出码 0 为成功；禁止按名猜测清理脚本），失败时 block 保留断点，恢复先清遗留数据，禁止删全库或重建未知服务。文件间存在共享可变数据且无确定性清理入口时禁用自动推进（先补入口或回退主会话逐文件驱动）。环境刷新禁止删除 `demo/test-results/runs/<run-id>/` 历史证据，每次验证使用新 run ID。
 
 ### 日志、Run ID 与编排结果
 
@@ -48,3 +48,12 @@ Result: {"success":"true|false","fixed":"true|false","logs":"demo/test-results/r
 ```
 
 `logs` 与 `run_id` 指向最终整文件验证；未进入终验时指向最后一次失败定向验证。
+
+### 批量自动推进与失败接管（`run`）
+
+`t-web-demo-run-all` 默认模式由 `web-demo-run-all.py run` 驱动（非嵌套 AI CLI）：
+
+- **自动推进**：逐文件「写断点 → fast 整文件首跑 → 成功记 `passed` 落盘并前进」，首跑 run ID 为 `<批次ID>-<文件全路径slug>-initial`；文件间按需执行显式传入的清理 hook（见上文数据隔离）。全部文件记录后脚本自动 `finalize`（全过退出 0，存在 `failed` 条目退出 1）。
+- **失败即停**：整文件首跑失败不落 entry、保留断点，退出码 3，stdout 末行输出停止 JSON（`stopped/reason=test_failure/test_file/run_id/logs/exit_code/error`）；主会话接管，按上文单文件闭环修复（最多 6 轮、整文件终验）后以 `record --status passed --fixed`（超限 `--status failed --error`）落盘，再重跑 `run` 自下一文件续跑；已是末文件时重跑直接收尾。
+- **受阻（退出码 4）**：runner 无合法 `Result` 行或清理 hook 失败时写 `last_error` 保留断点停止；runner 启动失败禁记为文件失败；处置后重跑 `run` 恢复（恢复先清遗留数据）。
+- **单文件入口解析**：`run` 调用 `<项目>/scripts/web-demo-test-runner.py`，缺失回退源仓库同名脚本（项目本地脚本存在但失败时禁止回退）；项目特有参数经 `--runner-arg` 透传，外部/fixture 环境每次强制 `--no-auto-env`。停止 JSON 行独立于单文件编排的 `Result:` 末行契约。

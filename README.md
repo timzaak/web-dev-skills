@@ -50,7 +50,7 @@ PRD / 技术预研 -> 设计 -> 实现 / 测试 -> 独立验收 -> 发布
 /t-tool t-web-demo-accept <role>
 ```
 
-初始化仅建立独立 Playwright 与日志通路，smoke 不代表真实故事已验收。URL、身份、数据隔离和清理由项目定义；自动环境管理需要项目本地 `scripts/demo-start.py`、`demo-health.py`、`demo-stop.py`（退出码 0 为成功）。fixture/外部管理环境时 runner 使用 `--no-auto-env`，不存在源仓库应用环境回退。细则见 [Web Demo 指南](guides/web-demo/e2e-testing.md) 与 [修复契约](protocols/demo-run-repair-contract.md)。
+初始化仅建立独立 Playwright 与日志通路，smoke 不代表真实故事已验收。URL、身份、数据隔离和清理由项目定义；自动环境管理需要项目本地 `scripts/demo-start.py`、`demo-health.py`、`demo-stop.py`（退出码 0 为成功）。批量文件间数据清理可在 `run` 时经 `--cleanup-hook` 显式指向项目声明的确定性清理入口（仅显式传入，不按名猜测）。fixture/外部管理环境时 runner 使用 `--no-auto-env`，不存在源仓库应用环境回退。细则见 [Web Demo 指南](guides/web-demo/e2e-testing.md) 与 [修复契约](protocols/demo-run-repair-contract.md)。
 
 ## Figma
 

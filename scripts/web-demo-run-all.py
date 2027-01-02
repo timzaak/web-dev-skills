@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """
-Discovery + reporting helper for batch Demo E2E runs.
+Discovery + fail-stop auto-advance + reporting helper for batch Demo E2E runs.
 
-This script is intentionally side-effect-free at execution time: it does NOT
-run tests or spawn nested AI CLI processes. The actual per-file loop, the
-diagnose -> fix -> rerun repair cycle, and the demo-environment restart are
-driven by the `/t-tool t-web-demo-run-all`
-skill in the main session. Driving the batch
-from the main session (short, observable Bash/Agent calls with file-backed
-checkpoints) replaces the old blocking nested-CLI workflow
-subprocess loop, which froze the parent session for up to hours.
+The batch loop lives in the `run` subcommand: it advances file by file
+(checkpoint -> fast full-file run -> record), stops at the first failing file
+so the main session can take over the repair, and resumes from the next file
+once the repaired result is recorded via `record`. It never skips past a
+failure and never spawns nested AI CLI subprocesses; the diagnose -> fix ->
+rerun repair cycle and the demo-environment restart stay in the main session,
+driven by the `/t-tool t-web-demo-run-all` skill.
 
 Batch state transitions and persistence are shared with
 `flutter-demo-run-all.py` through `lib/batch_state.py`.
@@ -21,6 +20,17 @@ Subcommands:
       compute the resume index. Prints a single JSON line on stdout that the
       skill consumes (discovered_files, batch_run_id, json_report, md_report,
       resume_index, resumed_from).
+
+  run [--json <path>] [--cleanup-hook <path>] [--runner-arg <arg>]... [--verbose]
+      Fail-stop auto-advance over the discovered files of a running batch
+      (default: the latest one for --report-prefix). Each file is checkpointed,
+      run once in fast mode via web-demo-test-runner.py, and recorded as
+      passed. On the first test failure the checkpoint is kept and the script
+      exits 3 after printing a stop JSON line (test_file/run_id/logs/error);
+      repair in the main session, `record` the outcome, then re-run `run` to
+      continue. Runner startup errors and cleanup-hook failures block (exit 4,
+      last_error recorded). When every file is recorded, the batch is
+      finalized automatically (exit 0 all passed, 1 with failures).
 
   finalize --json <path>
       Read the batch JSON written/updated by the skill, render the Markdown
@@ -46,6 +56,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 from dataclasses import asdict, dataclass
 from datetime import datetime
@@ -59,6 +70,7 @@ from lib.batch_state import (
     display_now,
     ensure_quality_dir,
     latest_report,
+    latest_running_report,
     load_report,
     record_result,
     resolve_report_path,
@@ -67,7 +79,7 @@ from lib.batch_state import (
     tally,
     total_duration,
 )
-from lib.paths import REPO_ROOT
+from lib.paths import REPO_ROOT, SCRIPTS_DIR
 
 # Configure UTF-8 encoding for Windows console
 if sys.platform == "win32":
@@ -435,14 +447,317 @@ def cmd_block(args: argparse.Namespace) -> int:
 
 
 # --------------------------------------------------------------------------- #
+# Subcommand: run (fail-stop auto-advance)
+#
+# The loop runs tests via web-demo-test-runner.py but never spawns an AI CLI
+# and never advances past a failure: the first failing file keeps its
+# checkpoint so the main session can repair it (demo-run-repair-contract.md),
+# `record` the outcome, and re-run `run` to continue from the next file.
+# --------------------------------------------------------------------------- #
+
+EXIT_TEST_FAILURE = 3  # stopped at a failing file; repair handoff
+EXIT_BLOCKED = 4       # runner produced no Result line / cleanup hook failed
+
+TEST_RUNNER_NAME = "web-demo-test-runner.py"
+RESULT_LINE_PREFIX = "Result:"
+
+
+def file_slug(rel_path: str) -> str:
+    """Stable run-ID slug derived from the full file path (never just the stem)."""
+    slug = re.sub(r"[^A-Za-z0-9]+", "-", rel_path.replace("\\", "/"))
+    return slug.strip("-").lower()
+
+
+def resolve_test_runner() -> Path:
+    """Script Entry Rules: prefer the project-local runner, else the source one."""
+    local_runner = REPO_ROOT / "scripts" / TEST_RUNNER_NAME
+    if local_runner.is_file():
+        return local_runner
+    return SCRIPTS_DIR / TEST_RUNNER_NAME
+
+
+def parse_result_line(output: str) -> dict[str, object] | None:
+    """Return the last `Result: {json}` line of a runner output, or None."""
+    for raw_line in reversed(output.splitlines()):
+        line = raw_line.strip()
+        if not line.startswith(RESULT_LINE_PREFIX):
+            continue
+        try:
+            parsed = json.loads(line[len(RESULT_LINE_PREFIX):].strip())
+        except json.JSONDecodeError:
+            return None
+        if isinstance(parsed, dict):
+            return parsed
+        return None
+    return None
+
+
+def normalize_result_logs(logs: str) -> str:
+    """Runner `logs` is demo/-relative; batch entries need the repo-relative path."""
+    logs = logs.replace("\\", "/").strip()
+    if logs and not logs.startswith("demo/"):
+        return f"demo/{logs}"
+    return logs
+
+
+def execute_test_file(
+    test_file: str,
+    run_id: str,
+    runner_args: list[str],
+    verbose: bool,
+) -> dict[str, object]:
+    """Run one file via the resolved test runner and parse its Result contract.
+
+    Returns {parsed, success, exit_code, duration, run_id, logs, error,
+    output_tail}. `parsed=False` means the runner produced no valid Result
+    line (startup/crash) and the caller must block instead of judging.
+    """
+    command = [
+        sys.executable,
+        str(resolve_test_runner()),
+        test_file,
+        "--run-id",
+        run_id,
+        "--mode",
+        "fast",
+        *runner_args,
+    ]
+    output_lines: list[str] = []
+    try:
+        proc = subprocess.Popen(
+            command,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+        assert proc.stdout is not None
+        for line in proc.stdout:
+            output_lines.append(line)
+            if verbose:
+                print(line, end="")
+        exit_code = proc.wait()
+    except OSError as exc:
+        return {
+            "parsed": False,
+            "success": False,
+            "exit_code": -1,
+            "duration": 0.0,
+            "run_id": run_id,
+            "logs": "",
+            "error": f"failed to start test runner: {exc}",
+            "output_tail": "",
+        }
+
+    output = "".join(output_lines)
+    tail = " | ".join(
+        stripped for stripped in (line.strip() for line in output_lines[-5:]) if stripped
+    )
+    result = parse_result_line(output)
+    if result is None:
+        return {
+            "parsed": False,
+            "success": False,
+            "exit_code": exit_code,
+            "duration": 0.0,
+            "run_id": run_id,
+            "logs": "",
+            "error": f"test runner produced no valid Result line (exit {exit_code})",
+            "output_tail": tail,
+        }
+
+    return {
+        "parsed": True,
+        "success": str(result.get("success", "false")).lower() == "true",
+        "exit_code": int(result.get("exitCode", exit_code)),
+        "duration": float(result.get("duration", 0.0) or 0.0),
+        "run_id": str(result.get("runId", run_id) or run_id),
+        "logs": normalize_result_logs(str(result.get("logs", "") or "")),
+        "error": str(result.get("error", "") or ""),
+        "output_tail": tail,
+    }
+
+
+def run_cleanup_hook(hook_path: Path) -> tuple[bool, str]:
+    """Execute the project-declared between-file cleanup entry (exit 0 = clean)."""
+    try:
+        result = subprocess.run(
+            [sys.executable, str(hook_path)],
+            cwd=str(REPO_ROOT),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=600,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return False, str(exc)
+    if result.returncode == 0:
+        return True, ""
+    detail = (result.stderr or result.stdout or "").strip().splitlines()
+    tail = " | ".join(detail[-3:])
+    return False, f"exit {result.returncode}: {tail}" if tail else f"exit {result.returncode}"
+
+
+def print_stop_payload(payload: dict[str, object]) -> None:
+    """One machine-parsable JSON line on stdout as the run's last output."""
+    print_json_stdout(payload)
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    if args.json is not None:
+        report_path = resolve_report_path(args.json)
+        if not report_path.exists():
+            print(f"ERROR: batch JSON not found: {report_path}")
+            return 1
+    else:
+        report_path = latest_running_report(args.report_prefix)
+        if report_path is None:
+            print(
+                "ERROR: no running batch for prefix "
+                f"'{args.report_prefix}'; run `discover` (fresh) or `discover continue` first"
+            )
+            return 1
+
+    try:
+        payload = load_report(report_path)
+        discovered = discovered_files(payload)
+        entries = payload["entries"]
+        if not isinstance(entries, list):
+            raise BatchError("batch report does not contain entries")
+    except BatchError as exc:
+        print(f"ERROR: {exc}")
+        return 1
+
+    if payload.get("batch_status") != "running":
+        print(f"ERROR: batch is not running (status: {payload.get('batch_status')})")
+        return 1
+
+    total = len(discovered)
+    if len(entries) == total:
+        print(f"Batch {report_path.stem}: all {total} files recorded; finalizing")
+        return finalize_report(report_path)
+
+    try:
+        index = determine_resume_index(payload)
+    except ValueError as exc:
+        print(f"ERROR: {exc}")
+        return 1
+
+    cleanup_hook: Path | None = None
+    if args.cleanup_hook is not None:
+        cleanup_hook = (
+            args.cleanup_hook
+            if args.cleanup_hook.is_absolute()
+            else REPO_ROOT / args.cleanup_hook
+        )
+        if not cleanup_hook.is_file():
+            print(f"ERROR: cleanup hook not found: {cleanup_hook}")
+            return 1
+
+    batch_run_id = report_path.stem
+    remaining = total - index
+    print(
+        f"Batch {batch_run_id}: {remaining}/{total} files to run"
+        + (f"; cleanup hook: {cleanup_hook.name}" if cleanup_hook else "; cleanup hook: none")
+    )
+
+    while index < total:
+        test_file = discovered[index]
+        start_file(payload, index)
+        save_report(report_path, payload)
+
+        run_id = f"{batch_run_id}-{file_slug(test_file)}-initial"
+        outcome = execute_test_file(test_file, run_id, list(args.runner_arg or []), args.verbose)
+
+        if not outcome["parsed"]:
+            error = str(outcome["error"])
+            tail = str(outcome["output_tail"])
+            payload["last_error"] = error
+            save_report(report_path, payload)
+            print(f"[{index + 1}/{total}] BLOCKED {test_file}: {error}")
+            if tail:
+                print(f"  Runner output tail: {tail}")
+            print("  Next: resolve the runner/environment issue, then re-run `run`.")
+            print_stop_payload({
+                "stopped": True,
+                "reason": "runner_error",
+                "test_file": test_file,
+                "run_id": outcome["run_id"],
+                "error": error,
+                "json_report": report_path.as_posix(),
+                "next": "fix runner startup, then re-run `run`",
+            })
+            return EXIT_BLOCKED
+
+        if outcome["success"]:
+            record_result(
+                payload,
+                status="passed",
+                exit_code=int(outcome["exit_code"]),
+                duration=float(outcome["duration"]),
+                run_id=str(outcome["run_id"]),
+                logs=str(outcome["logs"]),
+            )
+            payload["passed_files"], payload["failed_files"] = tally(payload["entries"])
+            payload["total_duration"] = total_duration(payload["entries"])
+            save_report(report_path, payload)
+            print(f"[{index + 1}/{total}] PASS {test_file} ({outcome['duration']}s)")
+            index += 1
+
+            if index < total and cleanup_hook is not None:
+                ok, detail = run_cleanup_hook(cleanup_hook)
+                if not ok:
+                    error = f"cleanup hook failed ({cleanup_hook.as_posix()}): {detail}"
+                    payload["last_error"] = error
+                    save_report(report_path, payload)
+                    print(f"[{index}/{total}] BLOCKED before {discovered[index]}: {error}")
+                    print("  Next: clean per the project entry, then re-run `run`.")
+                    print_stop_payload({
+                        "stopped": True,
+                        "reason": "cleanup_failed",
+                        "test_file": discovered[index],
+                        "cleanup_hook": cleanup_hook.as_posix(),
+                        "error": detail,
+                        "json_report": report_path.as_posix(),
+                        "next": "clean leftover data per project entry, then re-run `run`",
+                    })
+                    return EXIT_BLOCKED
+            continue
+
+        error = str(outcome["error"]) or f"exit {outcome['exit_code']}"
+        print(f"[{index + 1}/{total}] FAIL {test_file} ({outcome['duration']}s): {error}")
+        if outcome["logs"]:
+            print(f"  Playwright log: {outcome['logs']}/playwright-output.log")
+        print(
+            "  Next: repair per demo-run-repair-contract.md, then `record` the outcome "
+            "and re-run `run`."
+        )
+        print_stop_payload({
+            "stopped": True,
+            "reason": "test_failure",
+            "test_file": test_file,
+            "run_id": outcome["run_id"],
+            "logs": outcome["logs"],
+            "exit_code": int(outcome["exit_code"]),
+            "error": error,
+            "json_report": report_path.as_posix(),
+            "next": "repair, record --status passed --fixed (or --status failed), re-run `run`",
+        })
+        return EXIT_TEST_FAILURE
+
+    return finalize_report(report_path)
+
+
+# --------------------------------------------------------------------------- #
 # Subcommand: scan / scan-record / cluster (shared-root-cause optimization)
 #
-# Like discover/checkpoint/record, these stay side-effect-free re: test
-# execution: the script never runs tests or spawns an AI CLI. The skill
-# `/t-tool t-web-demo-run-all scan` drives `web-demo-test-runner.py` via Bash and calls
-# `scan` to initialize `scan_results[]`, `scan --file ...` to record each
-# file's outcome, then `cluster` to read the failing runs' Playwright logs
-# and group them by normalized error fingerprint.
+# These stay side-effect-free re: test execution and never spawn an AI CLI.
+# The skill `/t-tool t-web-demo-run-all scan` drives `web-demo-test-runner.py`
+# via Bash and calls `scan` to initialize `scan_results[]`, `scan --file ...`
+# to record each file's outcome, then `cluster` to read the failing runs'
+# Playwright logs and group them by normalized error fingerprint.
 # --------------------------------------------------------------------------- #
 
 def build_scan_entry(test_file: str) -> dict[str, object]:
@@ -731,7 +1046,11 @@ def cmd_cluster(args: argparse.Namespace) -> int:
 # --------------------------------------------------------------------------- #
 
 def cmd_finalize(args: argparse.Namespace) -> int:
-    json_report_path = resolve_report_path(args.json)
+    return finalize_report(resolve_report_path(args.json))
+
+
+def finalize_report(json_report_path: Path) -> int:
+    """Validate entries, render the Markdown report and complete the batch."""
     if not json_report_path.exists():
         print(f"ERROR: batch JSON not found: {json_report_path}")
         return 1
@@ -890,6 +1209,53 @@ def build_parser() -> argparse.ArgumentParser:
     p_block.add_argument("--error", required=True)
     p_block.set_defaults(func=cmd_block)
 
+    p_run = sub.add_parser(
+        "run",
+        help=(
+            "Fail-stop auto-advance: run each remaining file once in fast mode, "
+            "record passes, stop at the first failure for repair handoff, and "
+            "auto-finalize when every file is recorded. Exit codes: 0 all passed, "
+            "1 completed with failures, 3 stopped at a failing file, 4 blocked "
+            "(runner error / cleanup hook failure)."
+        ),
+    )
+    p_run.add_argument(
+        "--json",
+        type=Path,
+        default=None,
+        help="Batch JSON path (default: latest running batch for --report-prefix).",
+    )
+    p_run.add_argument(
+        "--report-prefix",
+        default="web-demo-run-all",
+        help="Report prefix used to auto-locate the running batch (default: web-demo-run-all).",
+    )
+    p_run.add_argument(
+        "--cleanup-hook",
+        type=Path,
+        default=None,
+        help=(
+            "Project cleanup entry executed between files (exit 0 = clean). "
+            "Explicit only; the script never guesses a cleanup script by name."
+        ),
+    )
+    p_run.add_argument(
+        "--runner-arg",
+        action="append",
+        default=[],
+        dest="runner_arg",
+        help=(
+            "Extra argument forwarded to web-demo-test-runner.py (repeatable, "
+            "e.g. --runner-arg --no-auto-env for fixture/external environments)."
+        ),
+    )
+    p_run.add_argument(
+        "--verbose",
+        action="store_true",
+        help="Forward the full test-runner output instead of one line per file.",
+    )
+    p_run.set_defaults(func=cmd_run)
+
     p_scan = sub.add_parser(
         "scan",
         help=(
@@ -952,15 +1318,17 @@ def main() -> int:
     args = parser.parse_args()
 
     if not getattr(args, "command", None):
-        # No subcommand: do NOT execute any batch. The old default mode spawned
-        # nested AI CLI subprocesses and locked the parent session for up
-        # to hours. Direct batch execution must go through a Demo run-all skill.
+        # No subcommand: do NOT execute any batch here. The old default mode
+        # spawned nested AI CLI subprocesses and locked the parent session for
+        # up to hours; batch execution must stay inside a Demo run-all skill,
+        # which drives the fail-stop `run` loop and handles repairs.
         parser.print_help()
         print("")
-        print("Direct batch execution is driven by /t-tool t-web-demo-run-all")
-        print("in the main session. Use `continue` to resume.")
-        print("This script only provides discovery,")
-        print("checkpoint persistence, and reporting helpers.")
+        print("Batch execution is driven by /t-tool t-web-demo-run-all")
+        print("in the main session: `run` auto-advances and stops at the first")
+        print("failure; repairs and `record` happen in the main session, then")
+        print("`run` is re-invoked to continue. Use `discover continue` first")
+        print("to resume an interrupted batch. This entry never spawns AI CLIs.")
         return 1
 
     return args.func(args)

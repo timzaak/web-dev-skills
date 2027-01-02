@@ -16,7 +16,8 @@
 ```powershell
 uv run scripts/web-demo-test-runner.py demo/e2e/[test-file].e2e.ts
 uv run scripts/web-demo-test-runner.py demo/e2e/[test-file].e2e.ts --log-level verbose
-uv run scripts/web-demo-run-all.py discover   # 批量编排由 /t-tool t-web-demo-run-all 主会话驱动；脚本仅负责发现、断点写盘与汇总
+uv run scripts/web-demo-run-all.py discover   # 发现批次；批量编排入口为 /t-tool t-web-demo-run-all
+uv run scripts/web-demo-run-all.py run --json <batch.json> [--cleanup-hook <path>] [--runner-arg <arg>]...   # 失败即停自动推进：过则记录前进，失败停在断点交主会话修复后续跑
 ```
 
 ## 交付自检与索引

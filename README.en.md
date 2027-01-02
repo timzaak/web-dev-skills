@@ -56,7 +56,7 @@ From the initial decision through design, the AI checks facts first and groups i
 /t-tool t-web-demo-accept <role>
 ```
 
-Initialization establishes Playwright and logging infrastructure; smoke success does not accept real stories. The project defines URLs, identities, isolation and cleanup. Automatic environment management requires local scripts/demo-start.py, demo-health.py and demo-stop.py, with exit code 0 indicating success. Fixture/external management uses --no-auto-env. No application environment falls back to the source repo. See the [Web Demo guide](guides/web-demo/e2e-testing.md) and the [repair contract](protocols/demo-run-repair-contract.md).
+Initialization establishes Playwright and logging infrastructure; smoke success does not accept real stories. The project defines URLs, identities, isolation and cleanup. Automatic environment management requires local scripts/demo-start.py, demo-health.py and demo-stop.py, with exit code 0 indicating success. Between-file batch cleanup can be wired only explicitly via `run --cleanup-hook <declared project cleanup entry>`; the runner never guesses a cleanup script by name. Fixture/external management uses --no-auto-env. No application environment falls back to the source repo. See the [Web Demo guide](guides/web-demo/e2e-testing.md) and the [repair contract](protocols/demo-run-repair-contract.md).
 
 ## Figma
 

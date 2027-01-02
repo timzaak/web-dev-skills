@@ -215,6 +215,184 @@ class ScanRecordTests(unittest.TestCase):
             self.assertEqual(demo_run_all.cmd_scan(args), 1)
 
 
+class RunCommandTests(unittest.TestCase):
+    """Fail-stop auto-advance (`run`): pass -> record and continue; fail -> stop."""
+
+    @staticmethod
+    def _run_args(report: Path, **overrides) -> Namespace:
+        defaults = {
+            "json": report,
+            "report_prefix": "web-demo-run-all",
+            "cleanup_hook": None,
+            "runner_arg": [],
+            "verbose": False,
+        }
+        defaults.update(overrides)
+        return Namespace(**defaults)
+
+    @staticmethod
+    def _stub_executor(results: dict[str, dict[str, object]], calls: list[tuple]):
+        def fake(test_file: str, run_id: str, runner_args: list[str], verbose: bool):
+            calls.append((test_file, run_id, list(runner_args), verbose))
+            outcome = dict(results.get(test_file, {
+                "parsed": True, "success": True, "exit_code": 0, "duration": 1.0,
+                "run_id": run_id, "logs": f"demo/test-results/runs/{run_id}",
+                "error": "", "output_tail": "",
+            }))
+            outcome.setdefault("run_id", run_id)
+            return outcome
+        return fake
+
+    def test_run_advances_passing_files_and_auto_finalizes(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            report = root / "batch.json"
+            state = payload()
+            state["markdown_report"] = "batch.md"
+            report.write_text(json.dumps(state), encoding="utf-8")
+            calls: list[tuple] = []
+            with patch.object(demo_run_all, "REPO_ROOT", root), \
+                    patch.object(demo_run_all, "execute_test_file", self._stub_executor({}, calls)):
+                result = demo_run_all.cmd_run(self._run_args(report))
+            self.assertEqual(result, 0)
+            self.assertEqual(len(calls), 2)
+            saved = json.loads(report.read_text(encoding="utf-8"))
+            self.assertEqual(saved["batch_status"], "completed")
+            self.assertEqual([entry["status"] for entry in saved["entries"]], ["passed", "passed"])
+            self.assertEqual(saved["passed_files"], 2)
+            self.assertTrue((root / "batch.md").exists())
+            # Run IDs carry the batch stem plus a full-path slug.
+            self.assertTrue(calls[0][1].startswith("batch-demo-e2e-a-e2e-ts-initial"))
+
+    def test_run_stops_at_first_failure_and_keeps_checkpoint(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            report = root / "batch.json"
+            report.write_text(json.dumps(payload()), encoding="utf-8")
+            calls: list[tuple] = []
+            results = {"demo/e2e/b.e2e.ts": {
+                "parsed": True, "success": False, "exit_code": 1, "duration": 2.5,
+                "run_id": "batch-b-initial", "logs": "demo/test-results/runs/batch-b-initial",
+                "error": "1 failed", "output_tail": "",
+            }}
+            with patch.object(demo_run_all, "REPO_ROOT", root), \
+                    patch.object(demo_run_all, "execute_test_file", self._stub_executor(results, calls)):
+                result = demo_run_all.cmd_run(self._run_args(report))
+            self.assertEqual(result, demo_run_all.EXIT_TEST_FAILURE)
+            self.assertEqual(len(calls), 2)
+            saved = json.loads(report.read_text(encoding="utf-8"))
+            self.assertEqual([entry["status"] for entry in saved["entries"]], ["passed"])
+            # Checkpoint stays on the failing file for the repair handoff.
+            self.assertEqual(saved["current_file"], "demo/e2e/b.e2e.ts")
+            self.assertEqual(saved["current_index"], 1)
+
+    def test_run_resumes_after_manual_repair_record(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            report = root / "batch.json"
+            state = payload(entries=[{
+                "test_file": "demo/e2e/a.e2e.ts", "status": "passed", "exit_code": 0,
+                "duration": 1.0, "run_id": "batch-a-initial",
+                "logs": "demo/test-results/runs/batch-a-initial", "error": "", "fixed": False,
+            }])
+            state["current_index"] = 1
+            report.write_text(json.dumps(state), encoding="utf-8")
+            calls: list[tuple] = []
+            with patch.object(demo_run_all, "REPO_ROOT", root), \
+                    patch.object(demo_run_all, "execute_test_file", self._stub_executor({}, calls)):
+                result = demo_run_all.cmd_run(self._run_args(report))
+            self.assertEqual(result, 0)
+            self.assertEqual([call[0] for call in calls], ["demo/e2e/b.e2e.ts"])
+            saved = json.loads(report.read_text(encoding="utf-8"))
+            self.assertEqual(saved["batch_status"], "completed")
+
+    def test_run_cleanup_hook_failure_blocks_before_next_file(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            hook = root / "cleanup.py"
+            hook.write_text("import sys\nsys.exit(3)\n", encoding="utf-8")
+            report = root / "batch.json"
+            report.write_text(json.dumps(payload()), encoding="utf-8")
+            calls: list[tuple] = []
+            with patch.object(demo_run_all, "REPO_ROOT", root), \
+                    patch.object(demo_run_all, "execute_test_file", self._stub_executor({}, calls)):
+                result = demo_run_all.cmd_run(self._run_args(report, cleanup_hook=hook))
+            self.assertEqual(result, demo_run_all.EXIT_BLOCKED)
+            saved = json.loads(report.read_text(encoding="utf-8"))
+            self.assertEqual([entry["status"] for entry in saved["entries"]], ["passed"])
+            self.assertIn("cleanup hook failed", saved["last_error"])
+            # Cursor cleared after the record; resume restarts at file b.
+            self.assertEqual(saved["current_index"], 1)
+
+    def test_run_blocks_when_runner_produces_no_result_line(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            report = root / "batch.json"
+            report.write_text(json.dumps(payload()), encoding="utf-8")
+            calls: list[tuple] = []
+            results = {"demo/e2e/a.e2e.ts": {
+                "parsed": False, "success": False, "exit_code": 1, "duration": 0.0,
+                "run_id": "batch-a-initial", "logs": "", "error": "no valid Result line",
+                "output_tail": "Traceback",
+            }}
+            with patch.object(demo_run_all, "REPO_ROOT", root), \
+                    patch.object(demo_run_all, "execute_test_file", self._stub_executor(results, calls)):
+                result = demo_run_all.cmd_run(self._run_args(report))
+            self.assertEqual(result, demo_run_all.EXIT_BLOCKED)
+            saved = json.loads(report.read_text(encoding="utf-8"))
+            self.assertEqual(saved["entries"], [])
+            self.assertEqual(saved["current_file"], "demo/e2e/a.e2e.ts")
+            self.assertIn("Result line", saved["last_error"])
+
+    def test_run_finalizes_only_when_all_entries_recorded(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            report = root / "batch.json"
+            state = payload(entries=[
+                {"test_file": "demo/e2e/a.e2e.ts", "status": "passed", "exit_code": 0},
+                {"test_file": "demo/e2e/b.e2e.ts", "status": "failed", "exit_code": 1},
+            ])
+            state["markdown_report"] = "batch.md"
+            report.write_text(json.dumps(state), encoding="utf-8")
+            calls: list[tuple] = []
+            with patch.object(demo_run_all, "REPO_ROOT", root), \
+                    patch.object(demo_run_all, "execute_test_file", self._stub_executor({}, calls)):
+                result = demo_run_all.cmd_run(self._run_args(report))
+            self.assertEqual(result, 1)  # completed with failures
+            self.assertEqual(calls, [])
+            saved = json.loads(report.read_text(encoding="utf-8"))
+            self.assertEqual(saved["batch_status"], "completed")
+
+    def test_run_without_running_batch_fails(self) -> None:
+        with patch.object(demo_run_all, "latest_running_report", lambda prefix: None):
+            result = demo_run_all.cmd_run(self._run_args(None))
+        self.assertEqual(result, 1)
+
+    def test_resolve_test_runner_prefers_project_local(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            local = root / "scripts" / "web-demo-test-runner.py"
+            local.parent.mkdir(parents=True)
+            local.write_text("", encoding="utf-8")
+            with patch.object(demo_run_all, "REPO_ROOT", root):
+                self.assertEqual(demo_run_all.resolve_test_runner(), local)
+            with patch.object(demo_run_all, "REPO_ROOT", root / "elsewhere"):
+                self.assertEqual(
+                    demo_run_all.resolve_test_runner(),
+                    demo_run_all.SCRIPTS_DIR / "web-demo-test-runner.py",
+                )
+
+    def test_parse_result_line_and_logs_normalization(self) -> None:
+        output = "noise\nResult: {\"success\":\"true\",\"logs\":\"test-results/runs/r1\",\"exitCode\":0,\"duration\":2}\n"
+        parsed = demo_run_all.parse_result_line(output)
+        assert parsed is not None
+        self.assertEqual(demo_run_all.normalize_result_logs(str(parsed["logs"])),
+                         "demo/test-results/runs/r1")
+        self.assertEqual(demo_run_all.normalize_result_logs("demo/x"), "demo/x")
+        self.assertIsNone(demo_run_all.parse_result_line("no result here"))
+        self.assertIsNone(demo_run_all.parse_result_line("Result: not-json"))
+
+
 class ClusterTests(unittest.TestCase):
     @staticmethod
     def _make_log(root: Path, run_id: str, *, case_title: str, error_line: str,
